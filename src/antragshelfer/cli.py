@@ -46,7 +46,7 @@ from antragshelfer.report import evaluate, write_report
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import USER_AGENT, fetch, read_passages, summarize
 from antragshelfer.testset import load_testset
-from antragshelfer.tipps import TIP_TASK, ledger_cost, write_page_files, write_tips
+from antragshelfer.tipps import TIP_TASKS, ledger_cost, write_page_files, write_tips
 from antragshelfer.tipps import requests as tip_requests
 
 logger = logging.getLogger("antragshelfer")
@@ -109,12 +109,12 @@ def cmd_tips(args: argparse.Namespace) -> None:
             gateway,
             args.raw,
             budget_usd=Decimal(args.budget),
-            spent=lambda: ledger_cost(ledger, TIP_TASK),
+            spent=lambda: ledger_cost(ledger, TIP_TASKS),
             concurrency=args.concurrency,
         )
     finally:
         gateway.close()
-    cost = ledger_cost(ledger, TIP_TASK)
+    cost = ledger_cost(ledger, TIP_TASKS)
     write_page_files(forms, read_hints(args.forms), read_records(args.raw), args.pdfs, cost)
     print(f"{written} tips written, {missing} without a backed tip, page data in {args.pdfs}")
 

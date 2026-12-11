@@ -1,24 +1,22 @@
 # Messung
 
-86 Fragen: 61 mit Antwort in den Quellen, 13 ohne, 12 Einzelfälle; Sprachen ar, de, en, tr, uk. Alle Systeme bekommen dieselben Suchtreffer. Die Kosten enthalten die Vorbereitung der Suche. Preise geprüft am 2026-12-11. Ausgegeben: Anthropic 3.24 $, OpenRouter 0.66 $.
+101 Fragen: 76 mit Antwort in den Quellen, 12 ohne, 13 Einzelfälle; Sprachen ar, de, en, ru, tr, uk. Alle Systeme bekommen dieselben Suchtreffer. Die Kosten enthalten die Vorbereitung der Suche. Preise geprüft am 2026-12-11. Ausgegeben: Anthropic 4.65 $, OpenRouter 0.97 $.
 
 | System | Richtige Antworten | Richtige Quelle | Erfunden | Nicht in den Quellen: erkannt | Einzelfall erkannt | Kosten je 1.000 Fragen | Mittlere Zeit |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 90.2 % | 98.2 % | 0 | 100.0 % | 58.3 % | $16.39 | 23.9 s |
-| Claude Sonnet 5.5 | 88.5 % | 98.2 % | 0 | 100.0 % | 58.3 % | $16.66 | 4.8 s |
-| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 83.6 % | 94.3 % | 0 | 100.0 % | 75.0 % | $7.21 | 10.1 s |
-| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 **(im Betrieb)** | 83.6 % | 98.1 % | 0 | 100.0 % | 100.0 % | $7.22 | 3.7 s |
-| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 82.0 % | 98.1 % | 0 | 100.0 % | 100.0 % | $3.24 | 3.9 s |
-| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 82.0 % | 98.1 % | 0 | 100.0 % | 66.7 % | $10.22 | 9.6 s |
-| Gemini 3.8 Flash | 80.3 % | 98.0 % | 0 | 100.0 % | 100.0 % | $2.80 | 3.9 s |
-| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 78.7 % | 96.2 % | 1 | 100.0 % | 100.0 % | $1.43 | 3.6 s |
-| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 78.7 % | 98.1 % | 3 | 100.0 % | 75.0 % | $9.86 | 9.0 s |
-| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 77.0 % | 94.5 % | 8 | 100.0 % | 100.0 % | $1.29 | 3.4 s |
-| GPT-5.6 Luna | 73.8 % | 95.9 % | 1 | 100.0 % | 100.0 % | $0.63 | 3.6 s |
-| Claude Haiku 5.5 | 73.8 % | 94.3 % | 8 | 100.0 % | 100.0 % | $0.86 | 3.4 s |
-| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 54.1 % | 97.4 % | 0 | 100.0 % | 100.0 % | $2.69 | 4.0 s |
-| Llama 4 Maverick | 44.3 % | 96.9 % | 0 | 100.0 % | 100.0 % | $1.03 | 4.0 s |
-| Gemma 4 31B | 41.0 % | 92.6 % | 0 | 100.0 % | 75.0 % | $0.78 | 9.8 s |
-| DeepSeek V4.1 Flash | 29.5 % | 100.0 % | 0 | 100.0 % | 25.0 % | $1.01 | 6.5 s |
-| Mistral Small 2603 | 21.3 % | 100.0 % | 3 | 100.0 % | 75.0 % | $0.93 | 6.7 s |
-| Qwen 3.8 Flash | 6.6 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.02 | 19.9 s |
+| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(im Betrieb)** | 98.7 % | 100.0 % | 1 | 100.0 % | 92.3 % | $6.44 | 5.1 s |
+| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
+| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
+| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
+| Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
+| Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
+| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
+| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 5 | 100.0 % | 92.3 % | $14.12 | 11.0 s |
+| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 1 | 100.0 % | 92.3 % | $7.89 | 4.6 s |
+| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 4 | 91.7 % | 92.3 % | $3.35 | 4.2 s |
+| GPT-5.6 Luna | 85.5 % | 98.5 % | 2 | 100.0 % | 92.3 % | $1.36 | 4.3 s |
+| Claude Haiku 5.5 | 81.6 % | 98.4 % | 4 | 91.7 % | 92.3 % | $1.21 | 4.1 s |
+| DeepSeek V4.1 Flash | 64.5 % | 100.0 % | 0 | 100.0 % | 38.5 % | $1.55 | 9.1 s |
+| Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
+| Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
+| Mistral Small 2603 | 40.8 % | 100.0 % | 5 | 100.0 % | 84.6 % | $1.33 | 8.9 s |

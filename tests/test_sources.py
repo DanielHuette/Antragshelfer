@@ -98,11 +98,16 @@ Mehr Text folgt hier.</p>
 </main></body></html>"""
 
 
-def test_ba_page_takes_faqs_out_of_the_passages() -> None:
+def test_ba_page_keeps_each_faq_as_its_own_passage() -> None:
     passages, faqs = ba_page(BA_HTML, "/grundsicherung/wohnen", "abgerufen")
-    assert [p.id for p in passages] == ["BA: Wohnen und Miete – Wohnen zur Miete"]
+    assert [p.id for p in passages] == [
+        "BA: Wohnen und Miete – Wohnen zur Miete",
+        "BA: Wohnen und Miete – Frage: Was ist mit den Stromkosten?",
+    ]
     assert "angemessener Höhe." in passages[0].text
     assert "Erster Punkt" in passages[0].text
+    assert "Strom" not in passages[0].text
+    assert passages[1].text == "Was ist mit den Stromkosten? Strom gehört zum Regelbedarf."
     assert [(f.question, f.answer) for f in faqs] == [
         ("Was ist mit den Stromkosten?", "Strom gehört zum Regelbedarf.")
     ]

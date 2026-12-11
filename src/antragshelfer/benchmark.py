@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from antragshelfer.answering import ANSWERED, Helper, Query, Result
-from antragshelfer.errors import BudgetExceededError, ProviderError
+from antragshelfer.errors import BudgetExceededError, ProviderError, ResponseFormatError
 from antragshelfer.models import HAIKU, SONNET, Gateway, ModelSpec
 from antragshelfer.prompts import JUDGE_SYSTEM, judge_prompt
 from antragshelfer.search import SearchIndex
@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 QUERIES_FILE = "queries.jsonl"
 JUDGE_FILE = "judge.jsonl"
 JUDGE_MAX_TOKENS = 1000
+JUDGE_ATTEMPTS = 2
 
 MoneyLeft = Callable[[], Decimal]
 
@@ -96,13 +97,15 @@ def prepare_queries(
             {
                 "key": item.id,
                 "language": query.language,
-                "search": query.search,
+                "searches": list(query.searches),
+                "individual": query.individual,
                 "cost_usd": str(cost),
                 "latency_ms": round(latency),
             }
         )
     return {
-        key: Query(record["language"], record["search"]) for key, record in store.records.items()
+        key: Query(record["language"], tuple(record["searches"]), record["individual"])
+        for key, record in store.records.items()
     }
 
 
@@ -175,8 +178,16 @@ def judge_answers(
             raise BudgetExceededError("Anthropic budget used up while judging")
         cited = list({c["source"]: by_passage[c["source"]] for c in record["citations"]}.values())
         prompt = judge_prompt(item.question, item.reference, record["answer"], cited)
-        reply = gateway.ask("judge", SONNET, JUDGE_SYSTEM, prompt, JUDGE_MAX_TOKENS)
-        verdict = reply.payload
+        cost = Decimal(0)
+        for attempt in range(1, JUDGE_ATTEMPTS + 1):
+            reply = gateway.ask("judge", SONNET, JUDGE_SYSTEM, prompt, JUDGE_MAX_TOKENS)
+            cost += reply.cost_usd
+            try:
+                verdict = reply.payload
+                break
+            except ResponseFormatError:
+                if attempt == JUDGE_ATTEMPTS:
+                    raise
         if not isinstance(verdict.get("correct"), bool) or not isinstance(
             verdict.get("invented"), bool
         ):
@@ -187,7 +198,7 @@ def judge_answers(
                 "correct": verdict["correct"],
                 "invented": verdict["invented"],
                 "reason": str(verdict.get("reason", "")),
-                "cost_usd": str(reply.cost_usd),
+                "cost_usd": str(cost),
             }
         )
 

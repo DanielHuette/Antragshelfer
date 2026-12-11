@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from decimal import Decimal
@@ -18,11 +18,21 @@ from antragshelfer.sources import Passage
 
 logger = logging.getLogger(__name__)
 
-TARGET_LANGUAGES = ("en", "uk", "ar", "tr")
+TARGET_LANGUAGES = ("en", "uk", "ar", "tr", "ru")
+TRANSLATION_MAX_TOKENS = 1500
+LANGUAGE_NAMES = {
+    "en": "Englische",
+    "uk": "Ukrainische",
+    "ar": "Arabische",
+    "tr": "Türkische",
+    "ru": "Russische",
+}
 MOODS = ("erklaert", "warnt")
 BACKGROUND_PASSAGES = 3
 TIP_MAX_TOKENS = 3000
 TIP_TASK = "tip"
+TRANSLATION_TASK = "tip-translation"
+TIP_TASKS = (TIP_TASK, TRANSLATION_TASK)
 META_TALK = re.compile(r"\bQuelle|\bDatenabgleich", re.IGNORECASE)
 
 TIP_SYSTEM = """Du begleitest Menschen beim Ausfüllen eines amtlichen Formulars zum \
@@ -38,16 +48,24 @@ Bieten die Quellen nichts Hilfreiches, erkläre nur kurz, was gefragt ist, \
 gestützt auf die Formularquelle.
 
 Übersetze außerdem die Frage, deinen Tipp und die Antwortmöglichkeiten (in derselben Reihenfolge) \
-ins Englische (en), Ukrainische (uk), Arabische (ar) und Türkische (tr). Amtliche deutsche \
-Begriffe wie Grundsicherungsgeld oder Anlage KDU bleiben in Klammern erhalten.
+ins Englische (en), Ukrainische (uk), Arabische (ar), Türkische (tr) und Russische (ru). Amtliche \
+deutsche Begriffe wie Grundsicherungsgeld oder Anlage KDU bleiben in Klammern erhalten.
 
 Antworte nur mit JSON:
 {"tip": "<Tipp auf Deutsch>",
  "evidence": [{"source": "<Quellen-ID>", "quote": "<wörtliches Zitat, mindestens 20 Zeichen>"}],
  "mood": "erklaert" | "warnt",
  "translations": {"en": {"question": "...", "tip": "...", "options": ["..."]}, "uk": {...}, \
-"ar": {...}, "tr": {...}}}
+"ar": {...}, "tr": {...}, "ru": {...}}}
 "mood" ist "warnt", wenn der Tipp vor einem häufigen Fehler warnt oder Nachweise verlangt."""
+
+
+TRANSLATION_SYSTEM = """Du übersetzt eine Frage aus einem amtlichen Formular zum \
+Grundsicherungsgeld, einen Tipp dazu und die Antwortmöglichkeiten ins {language} ({code}). \
+Übersetze genau, ohne etwas wegzulassen oder hinzuzufügen. Amtliche deutsche Begriffe wie \
+Grundsicherungsgeld oder Anlage KDU bleiben in Klammern erhalten. Die Antwortmöglichkeiten \
+behalten Anzahl und Reihenfolge.
+Antworte nur mit JSON: {{"question": "...", "tip": "...", "options": ["..."]}}"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,16 +147,72 @@ def tip_problems(payload: dict[str, Any], request: TipRequest) -> list[str]:
         if not quotes_whole_source(quote, by_id) and (problem := quote_problem(quote, by_id)):
             problems.append(problem)
     translations = payload.get("translations")
-    options = sum(1 for f in request.question.fields if f.kind in {"check", "radio"})
     for language in TARGET_LANGUAGES:
         text = translations.get(language) if isinstance(translations, dict) else None
-        if not isinstance(text, dict) or not text.get("question") or not text.get("tip"):
-            problems.append(f"translation {language} missing")
-        elif options and len(text.get("options") or []) != options:
-            problems.append(f"translation {language} has the wrong number of options")
+        if problem := translation_problem(text, request, language):
+            problems.append(problem)
     if payload.get("mood") not in MOODS:
         problems.append("unknown mood")
     return problems
+
+
+def translation_problem(text: object, request: TipRequest, language: str) -> str | None:
+    if not isinstance(text, dict) or not text.get("question") or not text.get("tip"):
+        return f"translation {language} missing"
+    options = sum(1 for f in request.question.fields if f.kind in {"check", "radio"})
+    if options and len(text.get("options") or []) != options:
+        return f"translation {language} has the wrong number of options"
+    return None
+
+
+def missing_languages(record: dict[str, Any], request: TipRequest) -> list[str]:
+    translations = record.get("translations") or {}
+    return [
+        language
+        for language in TARGET_LANGUAGES
+        if translation_problem(translations.get(language), request, language)
+    ]
+
+
+def translation_prompt(request: TipRequest, tip: str) -> str:
+    options = json.dumps(
+        [f.label for f in request.question.fields if f.kind in {"check", "radio"}],
+        ensure_ascii=False,
+    )
+    return (
+        f"<frage>{request.question.text}</frage>\n<tipp>{tip}</tipp>\n"
+        f"<antwortmoeglichkeiten>{options}</antwortmoeglichkeiten>"
+    )
+
+
+def add_translations(
+    record: dict[str, Any], request: TipRequest, languages: Sequence[str], gateway: Gateway
+) -> dict[str, Any]:
+    translations = dict(record["translations"])
+    cost = Decimal(record["cost_usd"])
+    for language in languages:
+        system = TRANSLATION_SYSTEM.format(language=LANGUAGE_NAMES[language], code=language)
+        for spec in (HAIKU, SONNET):
+            try:
+                reply = gateway.ask(
+                    TRANSLATION_TASK,
+                    spec,
+                    system,
+                    translation_prompt(request, record["tip"]),
+                    TRANSLATION_MAX_TOKENS,
+                )
+            except ProviderError as error:
+                logger.warning("%s failed on %s: %s", spec.key, request.key, error)
+                continue
+            cost += reply.cost_usd
+            try:
+                text = reply.payload
+            except ResponseFormatError:
+                continue
+            if not translation_problem(text, request, language):
+                translations[language] = text
+                break
+    return {**record, "translations": translations, "cost_usd": str(cost)}
 
 
 def tip_record(
@@ -182,6 +256,14 @@ def needs_tip(record: dict[str, Any] | None, request: TipRequest) -> bool:
     return record is None or bool(record.get("missing")) or bool(tip_problems(record, request))
 
 
+def only_translations_missing(record: dict[str, Any] | None, request: TipRequest) -> bool:
+    if record is None or record.get("missing"):
+        return False
+    gaps = {f"translation {language} missing" for language in missing_languages(record, request)}
+    problems = tip_problems(record, request)
+    return bool(gaps) and set(problems) <= gaps
+
+
 def write_tips(
     items: Sequence[TipRequest],
     gateway: Gateway,
@@ -197,8 +279,11 @@ def write_tips(
     def run(item: TipRequest) -> None:
         if spent() >= budget_usd:
             return
-        record = write_tip(item, gateway)
         previous = store.records.get(item.key)
+        if previous is not None and only_translations_missing(previous, item):
+            store.add(add_translations(previous, item, missing_languages(previous, item), gateway))
+            return
+        record = write_tip(item, gateway)
         if previous is not None:
             record["cost_usd"] = str(Decimal(record["cost_usd"]) + Decimal(previous["cost_usd"]))
         store.add(record)
@@ -210,12 +295,12 @@ def write_tips(
     return len(store.records) - missing, missing
 
 
-def ledger_cost(directory: Path, task: str) -> Decimal:
+def ledger_cost(directory: Path, tasks: Collection[str]) -> Decimal:
     total = Decimal(0)
     for path in sorted(directory.glob("*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
             entry = json.loads(line)
-            if entry["task"] == task:
+            if entry["task"] in tasks:
                 total += Decimal(entry["cost_usd"])
     return total
 

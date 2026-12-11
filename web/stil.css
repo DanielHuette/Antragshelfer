@@ -34,13 +34,10 @@ img { max-width: 100%; display: block; }
 .mm-name { font-weight: 700; }
 .mm-name::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--rot); vertical-align: 1px; }
 @media (min-width: 861px) {
-  .mm { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); }
+  .mm { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
   .mm .mm-name { justify-self: start; }
   .mm .schalter { margin-left: 0; }
-  .mm-knopf { display: none; }
-  .mm-liste { position: static; display: flex; gap: 2px; min-width: 0; max-height: none; padding: 0; opacity: 1; visibility: visible; transform: none; background: transparent; box-shadow: none; overflow: visible; }
-  .mm-liste a { padding: 8px 12px; font-size: 15px; border-radius: 999px; }
-  .mm-liste .mm-trenner { margin: 0; padding: 0; border: 0; }
+  .mm .sprachwahl { justify-self: end; }
 }
 
 .blatt { width: min(1120px, 100% - 40px); margin: 0 auto; }
@@ -74,15 +71,28 @@ h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .schalter a[aria-current="page"] small { color: var(--tinte); }
 .mm .mm-name { margin-right: 0; }
 .schalter .kurz { display: none; }
+.sprachwahl { position: relative; display: inline-flex; align-items: center; margin-left: 8px; border-radius: 999px; background: var(--gelb); border: 2px solid var(--apricot-kraeftig); cursor: pointer; }
+.sprachwahl:hover { background: #fbe08f; }
+.sprachwahl:focus-within { outline: 3px solid var(--apricot-kraeftig); outline-offset: 2px; }
+.sprachwahl .globus { position: absolute; left: 11px; width: 20px; height: 20px; fill: none; stroke: var(--tinte); stroke-width: 1.7; pointer-events: none; }
+.sprachwahl::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--tinte); border-bottom: 2px solid var(--tinte); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.sprachwahl select { appearance: none; padding: 7px 34px 7px 38px; border: 0; border-radius: 999px; background: transparent; color: var(--tinte); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.sprachwahl select:focus { outline: none; }
+.sichtbar-nur-leser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) {
-  .mm { gap: 8px; padding-left: 12px; }
-  .mm .mm-name { font-size: 0; }
-  .mm .mm-name::before { margin-right: 0; }
+  .mm { gap: 6px; padding-left: 8px; }
   .schalter { margin-left: 0; }
-  .schalter a { padding: 7px 12px; font-size: 14px; }
+  .schalter a { padding: 7px 10px; font-size: 14px; }
   .schalter a small, .schalter .lang { display: none; }
   .schalter .kurz { display: inline; }
   .mm-knopf { padding: 8px 10px; }
+  .sprachwahl { margin-left: 0; }
+  .mm .mm-name { display: none; }
+  .sprachwahl select { padding: 7px 24px 7px 32px; font-size: 14px; max-width: 116px; }
+  .sprachwahl .globus { left: 9px; }
+  .mm-knopf span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mm-knopf { gap: 0; }
+  .sprachwahl::after { right: 11px; }
 }
 
 .bereich-leiste { position: fixed; right: 22px; top: 50%; z-index: 40; display: grid; gap: 12px; transform: translateY(-50%); list-style: none; padding: 0; }
@@ -108,6 +118,7 @@ h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
   .mm-knopf { order: -1; }
   .mm .mm-name { order: 0; }
   .mm .schalter { order: 1; margin-left: auto; }
+  .mm .sprachwahl { order: 2; }
   .mm-liste { left: 0; right: auto; }
 }
 @media (max-width: 860px) {

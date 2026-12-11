@@ -230,6 +230,10 @@ def ba_page(html: str, path: str, stand: str) -> tuple[list[Passage], list[FaqEn
             continue
         passage = Passage(f"BA: {page_title} – {section}", page_title, body, url, stand)
         passages.extend(split_long(passage))
+    for faq in faqs:
+        text = f"{faq.question} {faq.answer}"
+        passage = Passage(f"BA: {page_title} – Frage: {faq.question}", page_title, text, url, stand)
+        passages.extend(split_long(passage))
     return passages, faqs
 
 

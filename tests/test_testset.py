@@ -76,4 +76,4 @@ def test_every_expected_source_exists_in_the_passages() -> None:
 def test_testset_covers_all_kinds_and_languages() -> None:
     items = load_testset(DATA / "pruefsatz.jsonl")
     assert {item.kind for item in items} == {"answerable", "not_covered", "individual_case"}
-    assert {item.language for item in items} == {"de", "en", "uk", "ar", "tr"}
+    assert {item.language for item in items} == {"de", "en", "uk", "ar", "tr", "ru"}

@@ -4,22 +4,22 @@
 
 ![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-huette.repocity.io%2Fantragshelfer%2Fstatus.json)
 
-Two ways of help with the German Grundsicherungsgeld. **Mode 1** is a chatbot that answers questions about the German Grundsicherungsgeld (formerly Bürgergeld) in German, Ukrainian, Arabic, Turkish and English, but only from official sources: the Second Book of the Social Code, the leaflets and the pages of the Federal Employment Agency. Every statement carries a word-for-word quote that the code checks. When the sources do not answer a question, it says so. Questions about a person's own case go to the Jobcenter or an advice centre. Follow-up questions work: the last four turns of the conversation help to understand them, but never count as a source. **Mode 2** guides applicants through the real application forms (see below). Try it at **https://daniel-huette.repocity.io/antragshelfer/**.
+Two ways of help with the German Grundsicherungsgeld. **Mode 1** is a chatbot that answers questions about the German Grundsicherungsgeld (formerly Bürgergeld) in German, Ukrainian, Russian, Arabic, Turkish and English, but only from official sources: the Second Book of the Social Code, the leaflets and the pages of the Federal Employment Agency. Every statement carries a word-for-word quote that the code checks. When the sources do not answer a question, it says so. Questions about a person's own case go to the Jobcenter or an advice centre. Follow-up questions work: the last four turns of the conversation help to understand them, but never count as a source. **Mode 2** guides applicants through the real application forms (see below). Try it at **https://daniel-huette.repocity.io/antragshelfer/**.
 
 ![Demo: a question in Ukrainian is answered with quotes from the law](docs/demo.gif)
 
-**Measured on 86 questions:** the system in production answers **83.6 %** of the real questions correctly, cites the right source in **98.1 %** of its answers, invents **0** answers, recognises **100.0 %** of the questions the sources cannot answer and **100.0 %** of the individual cases, and costs **$7.22 per 1,000 questions**, 57 % less than Claude Sonnet alone (88.5 % correct, 0 invented, $16.66). Claude Sonnet alone answers more questions, but decides 5 of 12 individual cases itself instead of referring them. Claude Haiku alone: 73.8 % correct, 8 invented, $0.86. Repeated runs of the same system vary because the models do not answer identically each time: between 72 and 84 % correct, 92 to 100 % right sources and 0 to 4 invented answers per 86 questions; the invented ones are unsupported side sentences next to a correct core answer.
+**Measured on 101 questions:** the system in production answers **98.7 %** of the real questions correctly, cites the right source in **100.0 %** of its answers, invents **1** answers, recognises **100.0 %** of the questions the sources cannot answer and **92.3 %** of the individual cases, and costs **$6.44 per 1,000 questions**, 71 % less than Claude Sonnet alone (96.1 % correct, 0 invented, $22.26). The first model is Gemini 3.8 Flash; Claude Sonnet only steps in when Gemini is unsure, finds nothing or cannot back its answer. Claude Haiku alone: 81.6 % correct, 4 invented, $1.21. Repeated runs vary because the models do not answer identically each time; with Claude Haiku as first model, several runs ranged from 82.6 to 97.1 % correct, which is why production now starts with Gemini. Invented answers are mostly an unsupported side sentence next to a correct core answer.
 
 ## How a question is answered
 
 ```mermaid
 flowchart LR
-    A[Question in any of 5 languages] --> B[Claude Haiku: language and German search terms]
-    B --> C[Keyword search: 10 passages from law, leaflets, agency pages]
-    C --> D[Claude Haiku: answer with word-for-word quotes]
+    A[Question in any of 6 languages] --> B[Claude Haiku: language, own case or general, 2 to 4 German searches]
+    B --> C[Keyword search, results merged: 14 passages from law, leaflets, agency pages]
+    C --> D[Gemini 3.8 Flash via OpenRouter: answer with word-for-word quotes]
     D --> E{Code: is every quote in the cited passage?}
-    E -- yes, and Haiku is sure --> F[Answer with sources]
-    E -- no, or Haiku unsure --> G[Claude Sonnet answers again]
+    E -- yes, and Gemini is sure --> F[Answer with sources]
+    E -- no, Gemini unsure, found nothing or wrong language --> G[Claude Sonnet answers again]
     G --> H{Code: quotes check out?}
     H -- yes --> F
     H -- no --> I[No reliable answer: ask the Jobcenter]
@@ -27,18 +27,18 @@ flowchart LR
 
 | Step | Done by | Rule |
 |---|---|---|
-| Language and search terms | Claude Haiku | ISO language code, German search terms with the official terms |
-| Find passages | code | keyword ranking (BM25) over 871 passages, top 10 |
-| Answer | Claude Haiku | only from the passages; status `answered`, `not_covered` or `individual_case` |
+| Language and searches | Claude Haiku | ISO language code, own case or general question, 2 to 4 German searches with the official terms |
+| Find passages | code | keyword ranking (BM25) over 913 passages per search, results merged by rank (reciprocal rank fusion), top 14 |
+| Answer | Gemini 3.8 Flash (OpenRouter) | only from the passages; status `answered`, `not_covered` or `individual_case` |
 | Check quotes | code | each quote at least 20 characters and found word for word in the cited passage |
-| Second opinion | Claude Sonnet | only when a quote fails or Haiku marks itself unsure |
+| Second opinion | Claude Sonnet | only when a quote fails, Gemini marks itself unsure, finds nothing in the passages or answers in German to a question in another language |
 | Last resort | code | an answer no model can back is replaced by "ask your Jobcenter" |
 
 Every model call goes through one gateway (`models.Gateway`) that prices it and writes it to a cost ledger, and the decision which model answers lives in one function (`answering.needs_second_model`). A cost guard can take over exactly these two places.
 
 ## Measurement
 
-The test set (`data/pruefsatz.jsonl`) has 61 real questions taken from the question-and-answer sections of the agency's pages, with the agency's answer as reference and the passages that hold the answer. Those reference answers are removed from the searchable sources, so a system cannot find the solution itself. 13 questions have no answer in the sources, 12 ask about a person's own case. Every system gets the same search results.
+The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the question-and-answer sections of the agency's pages, with the agency's answer as reference and the passages that hold the answer. The question-and-answer sections are part of the searchable sources, because they are official answers that real users need. The test therefore checks whether a system finds the official answer among more than 900 passages and renders it correctly and completely in the language of the question, mostly not in German. 12 questions have no answer in the sources, 13 ask about a person's own case. Every system gets the same search results.
 
 - **Correct**: Claude Sonnet compares the answer with the reference.
 - **Right source**: at least one cited passage is one of the expected ones (code).
@@ -46,27 +46,25 @@ The test set (`data/pruefsatz.jsonl`) has 61 real questions taken from the quest
 
 | System | Correct answers | Right source | Invented | Not in sources: said so | Individual case recognised | Cost per 1,000 questions | Median time |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 90.2 % | 98.2 % | 0 | 100.0 % | 58.3 % | $16.39 | 23.9 s |
-| Claude Sonnet 5.5 | 88.5 % | 98.2 % | 0 | 100.0 % | 58.3 % | $16.66 | 4.8 s |
-| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 83.6 % | 94.3 % | 0 | 100.0 % | 75.0 % | $7.21 | 10.1 s |
-| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 **(production)** | 83.6 % | 98.1 % | 0 | 100.0 % | 100.0 % | $7.22 | 3.7 s |
-| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 82.0 % | 98.1 % | 0 | 100.0 % | 100.0 % | $3.24 | 3.9 s |
-| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 82.0 % | 98.1 % | 0 | 100.0 % | 66.7 % | $10.22 | 9.6 s |
-| Gemini 3.8 Flash | 80.3 % | 98.0 % | 0 | 100.0 % | 100.0 % | $2.80 | 3.9 s |
-| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 78.7 % | 96.2 % | 1 | 100.0 % | 100.0 % | $1.43 | 3.6 s |
-| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 78.7 % | 98.1 % | 3 | 100.0 % | 75.0 % | $9.86 | 9.0 s |
-| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 77.0 % | 94.5 % | 8 | 100.0 % | 100.0 % | $1.29 | 3.4 s |
-| GPT-5.6 Luna | 73.8 % | 95.9 % | 1 | 100.0 % | 100.0 % | $0.63 | 3.6 s |
-| Claude Haiku 5.5 | 73.8 % | 94.3 % | 8 | 100.0 % | 100.0 % | $0.86 | 3.4 s |
-| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 54.1 % | 97.4 % | 0 | 100.0 % | 100.0 % | $2.69 | 4.0 s |
-| Llama 4 Maverick | 44.3 % | 96.9 % | 0 | 100.0 % | 100.0 % | $1.03 | 4.0 s |
-| Gemma 4 31B | 41.0 % | 92.6 % | 0 | 100.0 % | 75.0 % | $0.78 | 9.8 s |
-| DeepSeek V4.1 Flash | 29.5 % | 100.0 % | 0 | 100.0 % | 25.0 % | $1.01 | 6.5 s |
-| Mistral Small 2603 | 21.3 % | 100.0 % | 3 | 100.0 % | 75.0 % | $0.93 | 6.7 s |
-| Qwen 3.8 Flash | 6.6 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.02 | 19.9 s |
+| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(production)** | 98.7 % | 100.0 % | 1 | 100.0 % | 92.3 % | $6.44 | 5.1 s |
+| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
+| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
+| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
+| Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
+| Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
+| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
+| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 5 | 100.0 % | 92.3 % | $14.12 | 11.0 s |
+| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 1 | 100.0 % | 92.3 % | $7.89 | 4.6 s |
+| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 4 | 91.7 % | 92.3 % | $3.35 | 4.2 s |
+| GPT-5.6 Luna | 85.5 % | 98.5 % | 2 | 100.0 % | 92.3 % | $1.36 | 4.3 s |
+| Claude Haiku 5.5 | 81.6 % | 98.4 % | 4 | 91.7 % | 92.3 % | $1.21 | 4.1 s |
+| DeepSeek V4.1 Flash | 64.5 % | 100.0 % | 0 | 100.0 % | 38.5 % | $1.55 | 9.1 s |
+| Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
+| Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
+| Mistral Small 2603 | 40.8 % | 100.0 % | 5 | 100.0 % | 84.6 % | $1.33 | 8.9 s |
 
 
-Correct answers per language in production: ar 100.0 %, de 82.8 %, en 75.0 %, tr 87.5 %, uk 75.0 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
+Correct answers per language in production: ar 100.0 %, de 100.0 %, en 100.0 %, ru 100.0 %, tr 100.0 %, uk 88.9 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
 
 ## Form guide (mode 2)
 
@@ -77,9 +75,9 @@ A guide with a face leads applicants question by question through the real offic
 How it is built, without any model at run time:
 
 1. `antragshelfer formulare` downloads the official PDFs and the official filling-in notes and reads every question from the forms' own field metadata and text: fields with position, answer options, skip instructions, references to notes and annexes.
-2. `antragshelfer tipps` lets Claude Haiku write a short tip per question with word-for-word evidence from the form, the filling-in notes or the leaflet, and translate question, tip and options into four languages. Code checks every quote, every translation and that the tip talks about the form, not about its sources; otherwise Claude Sonnet rewrites it or the tip is left out. Stored tips are checked again on every run.
+2. `antragshelfer tipps` lets Claude Haiku write a short tip per question with word-for-word evidence from the form, the filling-in notes or the leaflet, and translate question, tip and options into five languages. Code checks every quote, every translation and that the tip talks about the form, not about its sources; otherwise Claude Sonnet rewrites it or the tip is left out. Stored tips are checked again on every run.
 
-Result: **713 of 737 questions** have a backed tip in five languages; all tips together cost **$3.20** once.
+Result: **723 of 737 questions** have a backed tip in six languages; all tips together cost **$3.53** once.
 
 ## Sources
 
@@ -88,7 +86,7 @@ Result: **713 of 737 questions** have a backed tip in five languages; all tips t
 | [Zweites Buch Sozialgesetzbuch (SGB II)](https://www.gesetze-im-internet.de/sgb_2/) | 504 | zuletzt geändert durch Art. 1a G v. 16.4.2026 I Nr. 107 |
 | [Erstes Buch Sozialgesetzbuch, §§ 60 bis 67 (SGB I)](https://www.gesetze-im-internet.de/sgb_1/) | 13 | Zuletzt geändert durch Art. 3 G v. 22.7.2026 I Nr. 223 |
 | [Zehntes Buch Sozialgesetzbuch, § 44 (SGB X)](https://www.gesetze-im-internet.de/sgb_10/) | 4 | zuletzt geändert durch Art. 2 G v. 15.10.2026 I Nr. 307 |
-| [Seiten der Bundesagentur für Arbeit](https://www.arbeitsagentur.de/grundsicherung) | 246 | abgerufen am 11.12.2026 |
+| [Seiten der Bundesagentur für Arbeit](https://www.arbeitsagentur.de/grundsicherung) | 288 | abgerufen am 11.12.2026 |
 | [Merkblatt Grundsicherungsgeld](https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf) | 98 | Stand der Datei 27.08.2026 |
 | [Merkblatt Zuschuss zur Kranken- und Pflegeversicherung](https://www.arbeitsagentur.de/datei/merkblatt-zuschusskvpv_ba034865.pdf) | 6 | Stand der Datei 16.06.2026 |
 

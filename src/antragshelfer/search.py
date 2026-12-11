@@ -103,6 +103,7 @@ STOPWORDS = frozenset(
 )
 SUFFIXES = ("ungen", "ung", "heit", "keit", "en", "er", "es", "e", "n", "s")
 MIN_STEM = 4
+RANK_FUSION_OFFSET = 60
 K1 = 1.5
 B = 0.75
 
@@ -148,3 +149,13 @@ class SearchIndex:
                 scored.append((score, position))
         scored.sort(key=lambda item: (-item[0], item[1]))
         return [self.passages[position] for _, position in scored[:limit]]
+
+    def search_many(self, queries: Sequence[str], limit: int) -> list[Passage]:
+        fused: dict[str, float] = {}
+        found: dict[str, Passage] = {}
+        for query in queries:
+            for rank, passage in enumerate(self.search(query, limit)):
+                fused[passage.id] = fused.get(passage.id, 0.0) + 1 / (RANK_FUSION_OFFSET + rank)
+                found[passage.id] = passage
+        ranked = sorted(fused, key=lambda key: -fused[key])
+        return [found[key] for key in ranked[:limit]]

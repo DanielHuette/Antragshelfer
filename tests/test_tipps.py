@@ -6,9 +6,13 @@ import pytest
 from antragshelfer.formulare import Field, Question
 from antragshelfer.sources import Passage
 from antragshelfer.tipps import (
+    TIP_TASKS,
     TipRequest,
+    add_translations,
     ledger_cost,
+    missing_languages,
     needs_tip,
+    only_translations_missing,
     page_tips,
     tip_problems,
     write_tip,
@@ -47,7 +51,7 @@ def _payload(**changes: object) -> dict[str, object]:
             {"source": "Ausfüllhinweis: Konto", "quote": "Die IBAN finden Sie in der Regel"}
         ],
         "mood": "erklaert",
-        "translations": {language: _translation() for language in ("en", "uk", "ar", "tr")},
+        "translations": {language: _translation() for language in ("en", "uk", "ar", "tr", "ru")},
     }
     return {**payload, **changes}
 
@@ -160,14 +164,15 @@ def test_write_tips_rewrites_only_stored_tips_that_fail_the_checks(scripted, tmp
     assert (rewritten["key"], rewritten["cost_usd"]) == ("HA:18", "0.501")
 
 
-def test_ledger_cost_adds_only_the_given_task(tmp_path) -> None:
+def test_ledger_cost_adds_only_the_given_tasks(tmp_path) -> None:
     lines = [
         {"task": "tip", "cost_usd": "0.25"},
         {"task": "answer", "cost_usd": "1"},
         {"task": "tip", "cost_usd": "0.5"},
+        {"task": "tip-translation", "cost_usd": "0.125"},
     ]
     (tmp_path / "2026-12-11.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n")
-    assert ledger_cost(tmp_path, "tip") == Decimal("0.75")
+    assert ledger_cost(tmp_path, TIP_TASKS) == Decimal("0.875")
 
 
 def test_write_tips_stops_when_the_budget_is_spent(scripted, tmp_path) -> None:
@@ -181,3 +186,40 @@ def test_write_tips_stops_when_the_budget_is_spent(scripted, tmp_path) -> None:
         concurrency=1,
     )
     assert (written, missing, gateway.calls) == (0, 0, [])
+
+
+def test_stored_tip_without_a_new_language_gets_only_that_translation(scripted, tmp_path) -> None:
+    out = tmp_path / "tipps.jsonl"
+    old = _payload()
+    old["translations"] = {k: v for k, v in old["translations"].items() if k != "ru"}
+    out.write_text(json.dumps({"key": "HA:18", **old, "cost_usd": "0.5"}) + "\n")
+    russian = {"question": "IBAN", "tip": "Совет", "options": []}
+    gateway = scripted({"haiku": [russian]})
+    written, missing = write_tips(
+        [_request()],
+        gateway,
+        out,
+        budget_usd=Decimal(1),
+        spent=lambda: Decimal(0),
+        concurrency=1,
+    )
+    record = json.loads(out.read_text().splitlines()[-1])
+    assert (written, missing, gateway.calls) == (1, 0, [("tip-translation", "haiku")])
+    assert record["translations"]["ru"] == russian
+    assert (record["tip"], record["cost_usd"]) == (old["tip"], "0.501")
+
+
+def test_translation_with_the_wrong_option_count_goes_to_the_second_model(scripted) -> None:
+    record = {"key": "HA:18", **_payload(translations={}), "cost_usd": "0"}
+    wrong = {"question": "Q", "tip": "T", "options": ["Да"]}
+    right = {"question": "Q", "tip": "T", "options": ["Да", "Нет"]}
+    gateway = scripted({"haiku": [wrong], "sonnet": [right]})
+    result = add_translations(record, _request(options=2), ["ru"], gateway)
+    assert result["translations"] == {"ru": right}
+
+
+def test_failing_tip_is_rewritten_not_just_translated() -> None:
+    record = {"key": "HA:18", **_payload(tip="Laut Quelle steht hier die IBAN."), "cost_usd": "0"}
+    record["translations"] = {}
+    assert not only_translations_missing(record, _request())
+    assert missing_languages(record, _request()) == ["en", "uk", "ar", "tr", "ru"]

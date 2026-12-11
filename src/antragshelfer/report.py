@@ -10,6 +10,7 @@ from antragshelfer.answering import ANSWERED, INDIVIDUAL_CASE
 from antragshelfer.benchmark import JUDGE_FILE, QUERIES_FILE, judge_key, read_records
 from antragshelfer.models import (
     COMPARED_MODELS,
+    FIRST_ANSWER,
     HAIKU,
     MODELS_BY_KEY,
     PRICES_CHECKED,
@@ -20,7 +21,7 @@ from antragshelfer.testset import ANSWERABLE, INDIVIDUAL_CASE_ITEM, NOT_COVERED_
 from antragshelfer.testset import cites_expected_source as cites_expected
 
 EVIDENCE_ONLY = "@belege"
-PRODUCTION = f"{HAIKU.key}>{SONNET.key}"
+PRODUCTION = f"{FIRST_ANSWER.key}>{SONNET.key}"
 Records = Mapping[str, dict[str, Any]]
 
 

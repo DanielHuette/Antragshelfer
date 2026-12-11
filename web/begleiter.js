@@ -1,10 +1,11 @@
 import * as pdfjs from './lib/pdf.min.js';
+import { direction, language } from './sprache.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
 
 const TEXT = {
   de: {
-    sprache: 'Sprache', vorzeile: 'Modus 2 · Antrag ausfüllen', titel: 'Ich führe Sie durch Ihren Antrag.',
+    vorzeile: 'Modus 2 · Antrag ausfüllen', titel: 'Ich führe Sie durch Ihren Antrag.',
     einleitung: 'Wir gehen das echte amtliche Formular Frage für Frage durch. Ich erkläre jede Frage in Ihrer Sprache und sage Ihnen, welche Anlagen Sie zusätzlich brauchen.',
     marke_geraet: 'Ihre Eingaben bleiben auf Ihrem Gerät', marke_ki: 'Tipps von einer KI, geprüft am amtlichen Text', marke_inoffiziell: 'Inoffiziell – kein Angebot des Jobcenters',
     wahl_ha: 'Ich stelle den Antrag zum ersten Mal', wahl_ha_text: 'Hauptantrag – danach die Anlagen, die Sie brauchen',
@@ -22,7 +23,7 @@ const TEXT = {
     fehler: 'Das Formular konnte nicht geladen werden. Bitte laden Sie die Seite neu.', zeile: 'Zeile',
   },
   en: {
-    sprache: 'Language', vorzeile: 'Mode 2 · Fill in the application', titel: 'I will guide you through your application.',
+    vorzeile: 'Mode 2 · Fill in the application', titel: 'I will guide you through your application.',
     einleitung: 'We go through the real official form question by question. I explain every question in your language and tell you which annexes you also need.',
     marke_geraet: 'Your entries stay on your device', marke_ki: 'Tips written by an AI, checked against the official text', marke_inoffiziell: 'Unofficial – not a Jobcenter service',
     wahl_ha: 'I am applying for the first time', wahl_ha_text: 'Main application – then the annexes you need',
@@ -40,7 +41,7 @@ const TEXT = {
     fehler: 'The form could not be loaded. Please reload the page.', zeile: 'Row',
   },
   uk: {
-    sprache: 'Мова', vorzeile: 'Режим 2 · Заповнення заяви', titel: 'Я проведу вас через вашу заяву.',
+    vorzeile: 'Режим 2 · Заповнення заяви', titel: 'Я проведу вас через вашу заяву.',
     einleitung: 'Ми пройдемо справжню офіційну форму питання за питанням. Я поясню кожне питання вашою мовою і скажу, які додатки (Anlagen) вам ще потрібні.',
     marke_geraet: 'Ваші дані залишаються на вашому пристрої', marke_ki: 'Поради написав ШІ, перевірено за офіційним текстом', marke_inoffiziell: 'Неофіційно – не послуга Jobcenter',
     wahl_ha: 'Я подаю заяву вперше', wahl_ha_text: 'Основна заява (Hauptantrag) – потім потрібні додатки',
@@ -58,7 +59,7 @@ const TEXT = {
     fehler: 'Не вдалося завантажити форму. Оновіть сторінку.', zeile: 'Рядок',
   },
   ar: {
-    sprache: 'اللغة', vorzeile: 'الوضع 2 · تعبئة الطلب', titel: 'سأرشدك خلال طلبك.',
+    vorzeile: 'الوضع 2 · تعبئة الطلب', titel: 'سأرشدك خلال طلبك.',
     einleitung: 'سنمرّ على النموذج الرسمي الحقيقي سؤالاً بسؤال. أشرح لك كل سؤال بلغتك وأخبرك بالملاحق (Anlagen) التي تحتاجها أيضاً.',
     marke_geraet: 'بياناتك تبقى على جهازك', marke_ki: 'نصائح كتبها ذكاء اصطناعي ومُراجَعة وفق النص الرسمي', marke_inoffiziell: 'غير رسمي – ليس خدمة من Jobcenter',
     wahl_ha: 'أقدّم الطلب لأول مرة', wahl_ha_text: 'الطلب الرئيسي (Hauptantrag) – ثم الملاحق التي تحتاجها',
@@ -76,7 +77,7 @@ const TEXT = {
     fehler: 'تعذّر تحميل النموذج. يرجى إعادة تحميل الصفحة.', zeile: 'سطر',
   },
   tr: {
-    sprache: 'Dil', vorzeile: 'Mod 2 · Başvuruyu doldurma', titel: 'Başvurunuzda size eşlik ediyorum.',
+    vorzeile: 'Mod 2 · Başvuruyu doldurma', titel: 'Başvurunuzda size eşlik ediyorum.',
     einleitung: 'Gerçek resmi formu soru soru birlikte dolduruyoruz. Her soruyu kendi dilinizde açıklıyor ve ek olarak hangi eklere (Anlagen) ihtiyacınız olduğunu söylüyorum.',
     marke_geraet: 'Girdileriniz cihazınızda kalır', marke_ki: 'İpuçlarını bir yapay zekâ yazdı, resmi metne göre kontrol edildi', marke_inoffiziell: 'Resmi değil – Jobcenter hizmeti değildir',
     wahl_ha: 'İlk kez başvuruyorum', wahl_ha_text: 'Ana başvuru (Hauptantrag) – ardından gereken ekler',
@@ -93,9 +94,26 @@ const TEXT = {
     feld_datum: 'GG.AA.YYYY', verlassen: 'Sayfadan çıkınca girdileriniz kaybolur. Önce formu indirin.', laden: 'Form yükleniyor …',
     fehler: 'Form yüklenemedi. Lütfen sayfayı yenileyin.', zeile: 'Satır',
   },
+  ru: {
+    vorzeile: 'Режим 2 · Заполнение заявления', titel: 'Я проведу вас через ваше заявление.',
+    einleitung: 'Мы пройдём настоящий официальный бланк вопрос за вопросом. Я объясню каждый вопрос на вашем языке и скажу, какие приложения вам ещё понадобятся.',
+    marke_geraet: 'Ваши данные остаются на вашем устройстве', marke_ki: 'Подсказки написал ИИ, проверены по официальному тексту', marke_inoffiziell: 'Неофициально – не услуга Jobcenter',
+    wahl_ha: 'Я подаю заявление впервые', wahl_ha_text: 'Основное заявление (Hauptantrag) – затем нужные вам приложения',
+    wahl_wba: 'Я подаю заявление на продление', wahl_wba_text: 'Заявление на продление (Weiterbewilligungsantrag), когда заканчивается период выплат',
+    wahl_anlage: 'Мне нужно только одно приложение', original: 'Оригинал Федерального агентства по труду', zurueck: 'Назад', weiter: 'Далее',
+    abschnitt: 'Пропустить раздел', herunterladen: 'Скачать бланк', abschnitt_ort: 'Раздел', frage: 'Вопрос', von: 'из',
+    kein_tipp: 'К этому вопросу у меня нет проверенной подсказки. Внимательно прочитайте вопрос в бланке.',
+    ki: 'Подсказка ИИ · источник', hinweis: 'Официальная подсказка по заполнению', stand: 'Редакция', seite: 'Страница',
+    anlage_dazu: (forms) => `Для этого вам также нужно: ${forms}. Я добавила это в ваш список.`,
+    sprung: (n) => `Затем переходите к вопросу ${n}.`,
+    liste: 'Ваши бланки', fertig_titel: 'Готово!',
+    fertig_text: 'Скачайте заполненный бланк, распечатайте и подпишите его. Сдайте его в Jobcenter вместе с копиями подтверждающих документов.',
+    naechstes: 'Далее', alle_fertig: 'Все бланки из вашего списка заполнены.', name_frau: 'Ваша помощница · изображение создано ИИ', name_mann: 'Ваш помощник · изображение создано ИИ',
+    feld_datum: 'ДД.ММ.ГГГГ', verlassen: 'При уходе со страницы ваши данные пропадут. Сначала скачайте бланк.', laden: 'Бланк загружается …',
+    fehler: 'Не удалось загрузить бланк. Пожалуйста, обновите страницу.', zeile: 'Строка',
+  },
 };
 
-const LANGUAGES = Object.keys(TEXT);
 const CHOICE_KINDS = new Set(['check', 'radio']);
 const FORM_REFERENCE = /Anlage ([A-Z][A-Z0-9]{1,3})\b/g;
 const REQUIRED_FORM = /Anlage ([A-Z][A-Z0-9]{1,3}): Dieses Formular füllen Sie/g;
@@ -105,7 +123,7 @@ const FIELD_FONT_SHARE = 0.62;
 const MAX_FIELD_FONT_PX = 15;
 
 const state = {
-  lang: pickLanguage(),
+  lang: language(),
   overview: [],
   queue: [],
   done: new Set(),
@@ -123,18 +141,10 @@ const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 const t = (key) => TEXT[state.lang][key] ?? TEXT.de[key];
 const person = () => (state.lang === 'ar' ? 'mann' : 'frau');
 
-function pickLanguage() {
-  const wanted = new URLSearchParams(location.search).get('sprache') || (navigator.language || 'de').slice(0, 2);
-  return LANGUAGES.includes(wanted) ? wanted : 'de';
-}
-
 function applyLanguage() {
-  $('modus2').lang = state.lang;
-  $('sprache').value = state.lang;
   document.querySelectorAll('[data-t]').forEach((node) => { node.textContent = t(node.dataset.t); });
-  const rtl = state.lang === 'ar';
-  $('start-text').dir = rtl ? 'rtl' : 'ltr';
-  $('begleitung').dir = rtl ? 'rtl' : 'ltr';
+  $('start-text').dir = direction(state.lang);
+  $('begleitung').dir = direction(state.lang);
   $('start-bild').src = `bilder/${person()}_grundbild.webp`;
   $('person-name').textContent = t(person() === 'mann' ? 'name_mann' : 'name_frau');
   if (state.form) showStep();
@@ -213,7 +223,6 @@ async function openForm(key) {
   state.finished = false;
   state.renderedPage = null;
   for (const required of requiredForms(state.form.form)) addToQueue(required);
-  $('formular-kopf').append(document.querySelector('.leiste'));
   $('formular-titel').textContent = state.form.form.title;
   $('original').href = state.form.form.url;
   window.scrollTo({ top: 0 });
@@ -500,7 +509,7 @@ async function start() {
     return button;
   }));
   document.querySelectorAll('.wahl [data-form]').forEach((button) => button.addEventListener('click', () => openForm(button.dataset.form)));
-  $('sprache').addEventListener('change', (event) => { state.lang = event.target.value; applyLanguage(); });
+  window.addEventListener('pagelanguage', (event) => { state.lang = event.detail; applyLanguage(); });
   $('weiter').addEventListener('click', next);
   $('zurueck').addEventListener('click', previous);
   $('abschnitt').addEventListener('click', skipSection);

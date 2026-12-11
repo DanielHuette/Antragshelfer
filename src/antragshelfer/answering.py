@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any
 
 from antragshelfer.errors import ResponseFormatError
-from antragshelfer.models import HAIKU, SONNET, Gateway, ModelSpec
+from antragshelfer.models import FIRST_ANSWER, HAIKU, SONNET, Gateway, ModelSpec
 from antragshelfer.prompts import ANSWER_SYSTEM, QUERY_SYSTEM, Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import Passage, normalize
@@ -16,9 +16,20 @@ INDIVIDUAL_CASE = "individual_case"
 UNDERSTOOD = "understood"
 UNREADABLE = "unreadable"
 STATUSES = frozenset({ANSWERED, NOT_COVERED, INDIVIDUAL_CASE})
-SEARCH_LIMIT = 10
-QUERY_MAX_TOKENS = 300
-ANSWER_MAX_TOKENS = 1500
+SEARCH_LIMIT = 14
+MAX_SEARCHES = 4
+GENERAL = "general"
+INDIVIDUAL = "individual"
+CASES = frozenset({GENERAL, INDIVIDUAL})
+GERMAN_WORDS = frozenset(
+    {"und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "nicht"}
+    | {"sie", "ihr", "ihre", "ist", "sind", "wird", "werden", "wenn", "mit", "für", "auf"}
+    | {"bei", "zu", "von", "im", "dann", "auch"}
+)
+PARENTHESES = re.compile(r"\([^)]*\)")
+GERMAN_SHARE_LIMIT = 0.15
+QUERY_MAX_TOKENS = 400
+ANSWER_MAX_TOKENS = 2500
 MIN_QUOTE_CHARS = 20
 LANGUAGE_CODE = re.compile(r"[a-z]{2}")
 DEFAULT_LANGUAGE = "de"
@@ -30,13 +41,16 @@ ABSTAIN_MESSAGES = {
     "свого Jobcenter.",
     "ar": "لا أجد في المصادر إجابة موثوقة على هذا السؤال. يرجى السؤال في الـ Jobcenter الخاص بك.",
     "tr": "Kaynaklarda bu soruya güvenilir bir yanıt bulamıyorum. Lütfen Jobcenter'ınıza sorun.",
+    "ru": "В источниках я не нахожу надёжного ответа на этот вопрос. Пожалуйста, обратитесь в "
+    "свой Jobcenter.",
 }
 
 
 @dataclass(frozen=True, slots=True)
 class Query:
     language: str
-    search: str
+    searches: tuple[str, ...]
+    individual: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,10 +106,15 @@ def query_from_payload(payload: dict[str, Any]) -> Query:
     language = _text(payload, "language").lower()
     if not LANGUAGE_CODE.fullmatch(language):
         raise ResponseFormatError(f"language must be a two-letter code, got {language!r}")
-    search = _text(payload, "search")
-    if not search:
-        raise ResponseFormatError("search must not be empty")
-    return Query(language, search)
+    searches = payload.get("searches")
+    if not isinstance(searches, list) or not 1 <= len(searches) <= MAX_SEARCHES:
+        raise ResponseFormatError(f"searches must list 1 to {MAX_SEARCHES} texts, got {searches!r}")
+    if not all(isinstance(search, str) and search.strip() for search in searches):
+        raise ResponseFormatError(f"every search must be non-empty text, got {searches!r}")
+    case = payload.get("case")
+    if case not in CASES:
+        raise ResponseFormatError(f"case must be one of {sorted(CASES)}, got {case!r}")
+    return Query(language, tuple(search.strip() for search in searches), case == INDIVIDUAL)
 
 
 def draft_from_payload(payload: dict[str, Any]) -> Draft:
@@ -135,6 +154,17 @@ def quote_problem(item: Evidence, passages_by_id: dict[str, Passage]) -> str | N
     return None
 
 
+def german_share(text: str) -> float:
+    words = re.findall(r"\w+", PARENTHESES.sub(" ", text).casefold())
+    return sum(word in GERMAN_WORDS for word in words) / len(words) if words else 0.0
+
+
+def language_problems(draft: Draft, language: str) -> list[str]:
+    if language == DEFAULT_LANGUAGE or german_share(draft.answer) <= GERMAN_SHARE_LIMIT:
+        return []
+    return [f"answer is in German, the question in {language!r}"]
+
+
 def evidence_problems(draft: Draft, passages: Sequence[Passage]) -> list[str]:
     if draft.status != ANSWERED:
         return []
@@ -151,9 +181,11 @@ def needs_second_model(
 ) -> bool:
     if draft is None:
         return True
-    if draft.status != ANSWERED:
+    if problems:
+        return True
+    if draft.status == INDIVIDUAL_CASE:
         return False
-    return bool(problems) or (on_doubt and not draft.confident)
+    return on_doubt and (draft.status == NOT_COVERED or not draft.confident)
 
 
 def abstain_message(language: str) -> str:
@@ -165,7 +197,7 @@ class Helper:
         self,
         gateway: Gateway,
         index: SearchIndex,
-        first: ModelSpec = HAIKU,
+        first: ModelSpec = FIRST_ANSWER,
         second: ModelSpec | None = SONNET,
         *,
         escalate_on_doubt: bool = True,
@@ -183,7 +215,7 @@ class Helper:
         return query_from_payload(reply.payload), reply.cost_usd, reply.latency_ms
 
     def search(self, query: Query) -> list[Passage]:
-        return self._index.search(query.search, SEARCH_LIMIT)
+        return self._index.search_many(query.searches, SEARCH_LIMIT)
 
     def ask(self, question: str, history: Sequence[Turn] = ()) -> Result:
         query, cost, latency = self.understand(question, history)
@@ -209,7 +241,7 @@ class Helper:
         draft: Draft | None = None
         problems: list[str] = []
         for spec in self._chain:
-            draft, problems, step = self._draft(spec, question, query.language, passages, history)
+            draft, problems, step = self._draft(spec, question, query, passages, history)
             steps.append(step)
             if not needs_second_model(draft, problems, on_doubt=self._escalate_on_doubt):
                 break
@@ -239,11 +271,11 @@ class Helper:
         self,
         spec: ModelSpec,
         question: str,
-        language: str,
+        query: Query,
         passages: Sequence[Passage],
         history: Sequence[Turn],
     ) -> tuple[Draft | None, list[str], Step]:
-        prompt = answer_prompt(question, language, passages, history)
+        prompt = answer_prompt(question, query.language, query.individual, passages, history)
         reply = self._gateway.ask("answer", spec, ANSWER_SYSTEM, prompt, ANSWER_MAX_TOKENS)
         try:
             draft = draft_from_payload(reply.payload)
@@ -252,7 +284,7 @@ class Helper:
                 spec.key, UNREADABLE, (str(error),), reply.cost_usd, reply.latency_ms, True, False
             )
             return None, [str(error)], step
-        problems = evidence_problems(draft, passages)
+        problems = evidence_problems(draft, passages) + language_problems(draft, query.language)
         step = Step(
             spec.key,
             draft.status,

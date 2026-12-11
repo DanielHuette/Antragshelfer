@@ -51,9 +51,11 @@ SONNET = ModelSpec(
     Decimal("10"),
     "between_tools",
 )
+GEMINI_FLASH = ModelSpec("gemini_flash", "Gemini 3.8 Flash", OPENROUTER, "google/gemini-3.8-flash")
+FIRST_ANSWER = GEMINI_FLASH
 COMPARED_MODELS = (
     ModelSpec("gpt_luna", "GPT-5.6 Luna", OPENROUTER, "openai/gpt-5.6-luna"),
-    ModelSpec("gemini_flash", "Gemini 3.8 Flash", OPENROUTER, "google/gemini-3.8-flash"),
+    GEMINI_FLASH,
     ModelSpec("deepseek_flash", "DeepSeek V4.1 Flash", OPENROUTER, "deepseek/deepseek-v4.1-flash"),
     ModelSpec("mistral_small", "Mistral Small 2603", OPENROUTER, "mistralai/mistral-small-2603"),
     ModelSpec("gemma", "Gemma 4 31B", OPENROUTER, "google/gemma-4-31b-it"),

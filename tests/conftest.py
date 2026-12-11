@@ -58,7 +58,11 @@ def answered() -> dict[str, object]:
 
 @pytest.fixture
 def query_reply() -> dict[str, object]:
-    return {"language": "de", "search": "Strom Haushaltsenergie Regelbedarf"}
+    return {
+        "language": "de",
+        "case": "general",
+        "searches": ["Strom Haushaltsenergie", "Regelbedarf"],
+    }
 
 
 @pytest.fixture

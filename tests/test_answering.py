@@ -13,6 +13,7 @@ from antragshelfer.answering import (
     abstain_message,
     draft_from_payload,
     evidence_problems,
+    language_problems,
     needs_second_model,
     query_from_payload,
 )
@@ -21,13 +22,28 @@ from antragshelfer.prompts import Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
 
 
-def test_query_from_payload_reads_language_and_search() -> None:
-    assert query_from_payload({"language": "UK", "search": "Strom"}) == Query("uk", "Strom")
+def test_query_from_payload_reads_language_and_searches() -> None:
+    payload = {"language": "UK", "case": "general", "searches": [" Strom ", "Haushaltsenergie"]}
+    assert query_from_payload(payload) == Query("uk", ("Strom", "Haushaltsenergie"), False)
+
+
+def test_query_from_payload_reads_an_individual_case() -> None:
+    payload = {"language": "de", "case": "individual", "searches": ["Vermögen"]}
+    assert query_from_payload(payload).individual is True
 
 
 @pytest.mark.parametrize(
     "payload",
-    [{"language": "deu", "search": "x"}, {"language": "de", "search": " "}, {"search": "x"}],
+    [
+        {"language": "deu", "case": "general", "searches": ["x"]},
+        {"language": "de", "case": "general", "searches": [" "]},
+        {"language": "de", "case": "general", "searches": []},
+        {"language": "de", "case": "general", "searches": ["a", "b", "c", "d", "e"]},
+        {"language": "de", "case": "general", "searches": "x"},
+        {"case": "general", "searches": ["x"]},
+        {"language": "de", "searches": ["x"]},
+        {"language": "de", "case": "personal", "searches": ["x"]},
+    ],
 )
 def test_query_from_payload_rejects_bad_fields(payload: dict[str, object]) -> None:
     with pytest.raises(ResponseFormatError):
@@ -105,8 +121,9 @@ def test_evidence_problems_requires_evidence_for_answers(passages) -> None:
         (Draft(ANSWERED, "a", (), True), [], False),
         (Draft(ANSWERED, "a", (), True), ["x"], True),
         (Draft(ANSWERED, "a", (), False), [], True),
-        (Draft(NOT_COVERED, "a", (), False), [], False),
-        (Draft(INDIVIDUAL_CASE, "a", (), True), [], False),
+        (Draft(NOT_COVERED, "a", (), False), [], True),
+        (Draft(INDIVIDUAL_CASE, "a", (), False), [], False),
+        (Draft(INDIVIDUAL_CASE, "a", (), True), ["x"], True),
     ],
 )
 def test_needs_second_model(draft, problems, expected) -> None:
@@ -121,11 +138,11 @@ def test_abstain_message_falls_back_to_german() -> None:
 def test_helper_stops_after_a_backed_first_answer(
     scripted, passages, answered, query_reply
 ) -> None:
-    gateway = scripted({"haiku": [query_reply, answered]})
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [answered]})
     result = Helper(gateway, SearchIndex(passages)).ask("Was ist mit Strom?")
     assert result.status == ANSWERED
     assert [c.passage.id for c in result.citations] == ["SGB II § 20 Abs. 1"]
-    assert gateway.calls == [("understand", "haiku"), ("answer", "haiku")]
+    assert gateway.calls == [("understand", "haiku"), ("answer", "gemini_flash")]
     assert result.cost_usd == Decimal("0.002")
 
 
@@ -133,17 +150,17 @@ def test_helper_asks_the_second_model_when_a_quote_is_wrong(
     scripted, passages, answered, query_reply
 ) -> None:
     wrong = {**answered, "evidence": [{"source": "SGB II § 20 Abs. 1", "quote": "erfunden " * 4}]}
-    gateway = scripted({"haiku": [query_reply, wrong], "sonnet": [answered]})
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [wrong], "sonnet": [answered]})
     result = Helper(gateway, SearchIndex(passages)).ask("Was ist mit Strom?")
     assert result.status == ANSWERED
-    assert [step.model for step in result.steps] == ["haiku", "haiku", "sonnet"]
+    assert [step.model for step in result.steps] == ["haiku", "gemini_flash", "sonnet"]
 
 
 def test_helper_abstains_when_no_model_can_back_its_answer(
     scripted, passages, answered, query_reply
 ) -> None:
     wrong = {**answered, "evidence": []}
-    gateway = scripted({"haiku": [query_reply, wrong], "sonnet": ["kein JSON"]})
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [wrong], "sonnet": ["kein JSON"]})
     result = Helper(gateway, SearchIndex(passages)).ask("Was ist mit Strom?")
     assert result.status == NOT_COVERED
     assert result.answer == abstain_message("de")
@@ -157,18 +174,41 @@ def test_helper_keeps_an_individual_case_from_the_first_model(
         "status": INDIVIDUAL_CASE,
         "answer": "Fragen Sie Ihr Jobcenter.",
         "evidence": [],
-        "confident": True,
+        "confident": False,
     }
-    gateway = scripted({"haiku": [query_reply, case]})
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [case]})
     result = Helper(gateway, SearchIndex(passages)).ask("Steht mir Geld zu?")
     assert result.status == INDIVIDUAL_CASE
     assert ("answer", "sonnet") not in gateway.calls
 
 
+def test_helper_lets_the_second_model_check_a_not_covered_draft(
+    scripted, passages, query_reply
+) -> None:
+    gap = {"status": NOT_COVERED, "answer": "Weiß ich nicht.", "evidence": [], "confident": True}
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [gap], "sonnet": [gap]})
+    result = Helper(gateway, SearchIndex(passages)).ask("Was gilt?")
+    assert result.status == NOT_COVERED
+    assert gateway.calls[-1] == ("answer", "sonnet")
+
+
+def test_helper_keeps_a_referral_when_doubt_is_ignored(scripted, passages, query_reply) -> None:
+    case = {
+        "status": NOT_COVERED,
+        "answer": "Fragen Sie Ihr Jobcenter.",
+        "evidence": [],
+        "confident": True,
+    }
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [case]})
+    result = Helper(gateway, SearchIndex(passages), escalate_on_doubt=False).ask("Was gilt?")
+    assert result.status == NOT_COVERED
+    assert ("answer", "sonnet") not in gateway.calls
+
+
 def test_helper_without_second_model_abstains_on_doubt(scripted, passages, answered) -> None:
-    gateway = scripted({"haiku": [{**answered, "confident": False}]})
+    gateway = scripted({"gemini_flash": [{**answered, "confident": False}]})
     helper = Helper(gateway, SearchIndex(passages), second=None)
-    result = helper.answer("Strom?", Query("de", "Strom"), passages)
+    result = helper.answer("Strom?", Query("de", ("Strom",)), passages)
     assert result.status == ANSWERED
     assert result.steps[-1].escalate is True
 
@@ -180,11 +220,11 @@ def test_needs_second_model_can_ignore_doubt() -> None:
 
 
 def test_helper_can_keep_doubtful_backed_answers(scripted, passages, answered) -> None:
-    gateway = scripted({"haiku": [{**answered, "confident": False}]})
+    gateway = scripted({"gemini_flash": [{**answered, "confident": False}]})
     helper = Helper(gateway, SearchIndex(passages), escalate_on_doubt=False)
-    result = helper.answer("Strom?", Query("de", "Strom"), passages)
+    result = helper.answer("Strom?", Query("de", ("Strom",)), passages)
     assert result.status == ANSWERED
-    assert [step.model for step in result.steps] == ["haiku"]
+    assert [step.model for step in result.steps] == ["gemini_flash"]
     assert result.steps[-1].backed is True
 
 
@@ -203,22 +243,61 @@ def test_helper_shows_only_checked_quotes_beside_a_referral(scripted, passages) 
         ],
         "confident": True,
     }
-    gateway = scripted({"haiku": [case]})
-    helper = Helper(gateway, SearchIndex(passages))
-    result = helper.answer("Steht mir das zu?", Query("de", "Strom"), passages)
+    gateway = scripted({"gemini_flash": [case]})
+    helper = Helper(gateway, SearchIndex(passages), second=None)
+    result = helper.answer("Steht mir das zu?", Query("de", ("Strom",)), passages)
     assert result.status == INDIVIDUAL_CASE
     assert [c.passage.id for c in result.citations] == ["SGB II § 20 Abs. 1"]
 
 
 def test_prompts_without_history_stay_as_measured(passages) -> None:
     assert query_prompt("Strom?") == "<frage>\nStrom?\n</frage>"
-    assert "bisheriges_gespraech" not in answer_prompt("Strom?", "de", passages)
+    assert "bisheriges_gespraech" not in answer_prompt("Strom?", "de", False, passages)
 
 
 def test_follow_up_sees_the_earlier_turn(scripted, passages, answered, query_reply) -> None:
-    gateway = scripted({"haiku": [query_reply, answered]})
+    gateway = scripted({"haiku": [query_reply], "gemini_flash": [answered]})
     earlier = Turn("Was ist mit Strom?", "Aus dem Regelbedarf.")
     helper = Helper(gateway, SearchIndex(passages))
     assert helper.ask("Und wer zahlt die Heizung?", [earlier]).status == ANSWERED
     assert "Was ist mit Strom?" in query_prompt("Und?", [earlier])
-    assert "Aus dem Regelbedarf." in answer_prompt("Und?", "de", passages, [earlier])
+    assert "Aus dem Regelbedarf." in answer_prompt("Und?", "de", False, passages, [earlier])
+
+
+def test_individual_flag_reaches_the_answer_prompt(passages) -> None:
+    assert "Einzelfallfrage: ja" in answer_prompt("Wie viel?", "de", True, passages)
+    assert "Einzelfallfrage: nein" in answer_prompt("Wie viel?", "de", False, passages)
+
+
+@pytest.mark.parametrize(
+    ("answer", "language", "expected"),
+    [
+        ("Ja, das Jobcenter zahlt die Miete, wenn sie angemessen ist.", "tr", True),
+        ("Evet, Jobcenter kirayı öder (Kosten der Unterkunft und Heizung).", "tr", False),
+        ("Ja, das Jobcenter zahlt die Miete, wenn sie angemessen ist.", "de", False),
+    ],
+)
+def test_answer_in_german_to_a_foreign_question_is_a_problem(answer, language, expected) -> None:
+    draft = Draft(ANSWERED, answer, (), True)
+    assert bool(language_problems(draft, language)) is expected
+
+
+def test_german_answer_to_a_turkish_question_goes_to_the_second_model(
+    scripted, passages, query_reply
+) -> None:
+    german = {
+        "status": ANSWERED,
+        "answer": "Ja, die Kosten für Unterkunft und Heizung werden übernommen, wenn sie passen.",
+        "evidence": [
+            {
+                "source": "BA: Wohnen und Miete – Wohnen zur Miete",
+                "quote": "übernimmt Ihr Jobcenter die Kosten für Unterkunft und Heizung",
+            }
+        ],
+        "confident": True,
+    }
+    turkish = {**german, "answer": "Evet, Jobcenter konut ve ısınma masraflarını üstlenir."}
+    query = {**query_reply, "language": "tr", "searches": ["Unterkunft Heizung"]}
+    gateway = scripted({"haiku": [query], "gemini_flash": [german], "sonnet": [turkish]})
+    result = Helper(gateway, SearchIndex(passages)).ask("Kirayı kim öder?")
+    assert result.answer == turkish["answer"]

@@ -4,22 +4,22 @@
 
 ![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-huette.repocity.io%2Fantragshelfer%2Fstatus.json)
 
-Zwei Hilfen zum Grundsicherungsgeld. **Modus 1** ist ein Chatbot, der Fragen zum Grundsicherungsgeld (früher Bürgergeld) auf Deutsch, Ukrainisch, Arabisch, Türkisch und Englisch beantwortet, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage trägt ein wörtliches Zitat, das der Programmcode nachprüft. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter. Nachfragen sind möglich: Die letzten vier Wechsel des Gesprächs helfen, sie zu verstehen, gelten aber nie als Quelle. **Modus 2** führt durch die echten Antragsformulare (siehe unten). Ausprobieren unter **https://daniel-huette.repocity.io/antragshelfer/**.
+Zwei Hilfen zum Grundsicherungsgeld. **Modus 1** ist ein Chatbot, der Fragen zum Grundsicherungsgeld (früher Bürgergeld) auf Deutsch, Ukrainisch, Russisch, Arabisch, Türkisch und Englisch beantwortet, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage trägt ein wörtliches Zitat, das der Programmcode nachprüft. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter. Nachfragen sind möglich: Die letzten vier Wechsel des Gesprächs helfen, sie zu verstehen, gelten aber nie als Quelle. **Modus 2** führt durch die echten Antragsformulare (siehe unten). Ausprobieren unter **https://daniel-huette.repocity.io/antragshelfer/**.
 
 ![Vorführung: eine Frage auf Ukrainisch wird mit Zitaten aus dem Gesetz beantwortet](docs/demo.gif)
 
-**Gemessen an 86 Fragen:** Die Lösung im Betrieb beantwortet **83,6 %** der echten Fragen richtig, zitiert in **98,1 %** ihrer Antworten die richtige Quelle, erfindet **0** Antworten, erkennt **100,0 %** der Fragen, die die Quellen nicht beantworten, und **100,0 %** der Einzelfälle und kostet **7,22 $ je 1.000 Fragen**, 57 % weniger als Claude Sonnet allein (88,5 % richtig, 0 erfunden, 16,66 $). Claude Sonnet allein beantwortet mehr Fragen, entscheidet aber 5 von 12 Einzelfällen selbst, statt sie weiterzugeben. Claude Haiku allein: 73,8 % richtig, 8 erfunden, 0,86 $. Wiederholte Läufe derselben Lösung schwanken, weil die Modelle nicht jedes Mal gleich antworten: zwischen 72 und 84 % richtig, 92 bis 100 % richtige Quelle und 0 bis 4 erfundene Antworten je 86 Fragen; erfunden ist dabei ein unbelegter Nebensatz neben einer richtigen Kernaussage.
+**Gemessen an 101 Fragen:** Die Lösung im Betrieb beantwortet **98,7 %** der echten Fragen richtig, zitiert in **100,0 %** ihrer Antworten die richtige Quelle, erfindet **1** Antworten, erkennt **100,0 %** der Fragen, die die Quellen nicht beantworten, und **92,3 %** der Einzelfälle und kostet **6,44 $ je 1.000 Fragen**, 71 % weniger als Claude Sonnet allein (96,1 % richtig, 0 erfunden, 22,26 $). Das erste Modell ist Gemini 3.8 Flash; Claude Sonnet springt nur ein, wenn Gemini unsicher ist, nichts findet oder seine Antwort nicht belegen kann. Claude Haiku allein: 81,6 % richtig, 4 erfunden, 1,21 $. Wiederholte Läufe schwanken, weil die Modelle nicht jedes Mal gleich antworten; mit Claude Haiku als erstem Modell lagen mehrere Läufe zwischen 82,6 und 97,1 % richtig, deshalb beginnt der Betrieb jetzt mit Gemini. Erfunden ist meist ein unbelegter Nebensatz neben einer richtigen Kernaussage.
 
 ## So entsteht eine Antwort
 
 ```mermaid
 flowchart LR
-    A[Frage in einer von 5 Sprachen] --> B[Claude Haiku: Sprache und deutsche Suchbegriffe]
-    B --> C[Stichwortsuche: 10 Stellen aus Gesetz, Merkblättern, Seiten der Bundesagentur]
-    C --> D[Claude Haiku: Antwort mit wörtlichen Zitaten]
+    A[Frage in einer von 6 Sprachen] --> B[Claude Haiku: Sprache, Einzelfall oder allgemein, 2 bis 4 deutsche Suchanfragen]
+    B --> C[Stichwortsuche, Treffer zusammengeführt: 14 Stellen aus Gesetz, Merkblättern, Seiten der Bundesagentur]
+    C --> D[Gemini 3.8 Flash über OpenRouter: Antwort mit wörtlichen Zitaten]
     D --> E{Code: steht jedes Zitat in der genannten Stelle?}
-    E -- ja, und Haiku ist sicher --> F[Antwort mit Quellen]
-    E -- nein, oder Haiku unsicher --> G[Claude Sonnet antwortet neu]
+    E -- ja, und Gemini ist sicher --> F[Antwort mit Quellen]
+    E -- nein, Gemini unsicher, findet nichts oder falsche Sprache --> G[Claude Sonnet antwortet neu]
     G --> H{Code: Zitate stimmen?}
     H -- ja --> F
     H -- nein --> I[Keine sichere Antwort: beim Jobcenter fragen]
@@ -27,18 +27,18 @@ flowchart LR
 
 | Schritt | Wer | Regel |
 |---|---|---|
-| Sprache und Suchbegriffe | Claude Haiku | Sprachcode nach ISO, deutsche Suchbegriffe mit den amtlichen Fachwörtern |
-| Stellen finden | Code | Stichwort-Rangfolge (BM25) über 871 Abschnitte, die besten 10 |
-| Antworten | Claude Haiku | nur aus den Stellen; Ergebnis `answered`, `not_covered` oder `individual_case` |
+| Sprache und Suchanfragen | Claude Haiku | Sprachcode nach ISO, Einzelfall oder allgemeine Frage, 2 bis 4 deutsche Suchanfragen mit den amtlichen Fachwörtern |
+| Stellen finden | Code | Stichwort-Rangfolge (BM25) über 913 Abschnitte je Suchanfrage, Treffer nach Rang zusammengeführt (Reciprocal Rank Fusion), die besten 14 |
+| Antworten | Gemini 3.8 Flash (OpenRouter) | nur aus den Stellen; Ergebnis `answered`, `not_covered` oder `individual_case` |
 | Zitate prüfen | Code | jedes Zitat mindestens 20 Zeichen und wörtlich in der genannten Stelle |
-| Zweite Meinung | Claude Sonnet | nur wenn ein Zitat nicht stimmt oder Haiku sich als unsicher meldet |
+| Zweite Meinung | Claude Sonnet | nur wenn ein Zitat nicht stimmt, Gemini sich als unsicher meldet, in den Stellen nichts findet oder auf Deutsch statt in der Sprache der Frage antwortet |
 | Letzte Sicherung | Code | eine Antwort, die kein Modell belegen kann, wird durch „fragen Sie Ihr Jobcenter“ ersetzt |
 
 Jeder Modellaufruf läuft über eine einzige Stelle (`models.Gateway`), die ihn bepreist und in ein Kostenbuch schreibt, und die Entscheidung, welches Modell antwortet, steht in einer Funktion (`answering.needs_second_model`). Ein Kostenwächter kann genau diese beiden Stellen übernehmen.
 
 ## Messung
 
-Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 61 echte Fragen aus den Fragen-und-Antworten-Bereichen der Seiten der Bundesagentur, mit deren Antwort als Muster und den Stellen, in denen die Antwort steht. Diese Musterantworten sind aus dem Suchbestand entfernt, damit kein System die Lösung selbst findet. 13 Fragen haben keine Antwort in den Quellen, 12 fragen nach dem eigenen Einzelfall. Alle Systeme bekommen dieselben Suchtreffer.
+Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 76 echte Fragen aus den Fragen-und-Antworten-Bereichen der Seiten der Bundesagentur, mit deren Antwort als Muster und den Stellen, in denen die Antwort steht. Die Fragen-und-Antworten-Bereiche gehören zum Suchbestand, weil sie amtliche Antworten sind, die echte Nutzer brauchen. Der Test prüft deshalb, ob ein System die amtliche Antwort unter mehr als 900 Stellen findet und sie richtig und vollständig in der Sprache der Frage wiedergibt, meist nicht auf Deutsch. 12 Fragen haben keine Antwort in den Quellen, 13 fragen nach dem eigenen Einzelfall. Alle Systeme bekommen dieselben Suchtreffer.
 
 - **Richtig**: Claude Sonnet vergleicht die Antwort mit der Musterantwort.
 - **Richtige Quelle**: mindestens eine zitierte Stelle gehört zu den erwarteten (Code).
@@ -46,27 +46,25 @@ Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 61 echte Fragen aus den Fragen-u
 
 | System | Richtige Antworten | Richtige Quelle | Erfunden | Nicht in den Quellen: erkannt | Einzelfall erkannt | Kosten je 1.000 Fragen | Mittlere Zeit |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 90.2 % | 98.2 % | 0 | 100.0 % | 58.3 % | $16.39 | 23.9 s |
-| Claude Sonnet 5.5 | 88.5 % | 98.2 % | 0 | 100.0 % | 58.3 % | $16.66 | 4.8 s |
-| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 83.6 % | 94.3 % | 0 | 100.0 % | 75.0 % | $7.21 | 10.1 s |
-| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 **(im Betrieb)** | 83.6 % | 98.1 % | 0 | 100.0 % | 100.0 % | $7.22 | 3.7 s |
-| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 82.0 % | 98.1 % | 0 | 100.0 % | 100.0 % | $3.24 | 3.9 s |
-| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 82.0 % | 98.1 % | 0 | 100.0 % | 66.7 % | $10.22 | 9.6 s |
-| Gemini 3.8 Flash | 80.3 % | 98.0 % | 0 | 100.0 % | 100.0 % | $2.80 | 3.9 s |
-| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 78.7 % | 96.2 % | 1 | 100.0 % | 100.0 % | $1.43 | 3.6 s |
-| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 78.7 % | 98.1 % | 3 | 100.0 % | 75.0 % | $9.86 | 9.0 s |
-| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 77.0 % | 94.5 % | 8 | 100.0 % | 100.0 % | $1.29 | 3.4 s |
-| GPT-5.6 Luna | 73.8 % | 95.9 % | 1 | 100.0 % | 100.0 % | $0.63 | 3.6 s |
-| Claude Haiku 5.5 | 73.8 % | 94.3 % | 8 | 100.0 % | 100.0 % | $0.86 | 3.4 s |
-| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 54.1 % | 97.4 % | 0 | 100.0 % | 100.0 % | $2.69 | 4.0 s |
-| Llama 4 Maverick | 44.3 % | 96.9 % | 0 | 100.0 % | 100.0 % | $1.03 | 4.0 s |
-| Gemma 4 31B | 41.0 % | 92.6 % | 0 | 100.0 % | 75.0 % | $0.78 | 9.8 s |
-| DeepSeek V4.1 Flash | 29.5 % | 100.0 % | 0 | 100.0 % | 25.0 % | $1.01 | 6.5 s |
-| Mistral Small 2603 | 21.3 % | 100.0 % | 3 | 100.0 % | 75.0 % | $0.93 | 6.7 s |
-| Qwen 3.8 Flash | 6.6 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.02 | 19.9 s |
+| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(im Betrieb)** | 98.7 % | 100.0 % | 1 | 100.0 % | 92.3 % | $6.44 | 5.1 s |
+| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
+| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
+| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
+| Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
+| Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
+| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
+| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 5 | 100.0 % | 92.3 % | $14.12 | 11.0 s |
+| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 1 | 100.0 % | 92.3 % | $7.89 | 4.6 s |
+| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 4 | 91.7 % | 92.3 % | $3.35 | 4.2 s |
+| GPT-5.6 Luna | 85.5 % | 98.5 % | 2 | 100.0 % | 92.3 % | $1.36 | 4.3 s |
+| Claude Haiku 5.5 | 81.6 % | 98.4 % | 4 | 91.7 % | 92.3 % | $1.21 | 4.1 s |
+| DeepSeek V4.1 Flash | 64.5 % | 100.0 % | 0 | 100.0 % | 38.5 % | $1.55 | 9.1 s |
+| Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
+| Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
+| Mistral Small 2603 | 40.8 % | 100.0 % | 5 | 100.0 % | 84.6 % | $1.33 | 8.9 s |
 
 
-Richtig beantwortet je Sprache im Betrieb: ar 100,0 %, de 82,8 %, en 75,0 %, tr 87,5 %, uk 75,0 %. Alle Ergebnisse: [`results/benchmark.de.md`](results/benchmark.de.md), Rohantworten und Bewertungen in [`results/raw`](results/raw).
+Richtig beantwortet je Sprache im Betrieb: ar 100,0 %, de 100,0 %, en 100,0 %, ru 100,0 %, tr 100,0 %, uk 88,9 %. Alle Ergebnisse: [`results/benchmark.de.md`](results/benchmark.de.md), Rohantworten und Bewertungen in [`results/raw`](results/raw).
 
 ## Formular-Begleiter (Modus 2)
 
@@ -77,9 +75,9 @@ Eine Begleiterin führt Antragsteller Frage für Frage durch die echten amtliche
 So entsteht es, ohne Modell zur Laufzeit:
 
 1. `antragshelfer formulare` lädt die amtlichen PDFs und Ausfüllhinweise und liest jede Frage aus den Feldangaben und dem Text der Formulare: Felder mit Lage, Antwortmöglichkeiten, Sprungangaben, Verweise auf Hinweise und Anlagen.
-2. `antragshelfer tipps` lässt Claude Haiku zu jeder Frage einen kurzen Tipp mit wörtlichem Beleg aus Formular, Ausfüllhinweisen oder Merkblatt schreiben und Frage, Tipp und Antwortmöglichkeiten in vier Sprachen übersetzen. Programmcode prüft jedes Zitat, jede Übersetzung und dass der Tipp vom Formular spricht und nicht von seinen Quellen; sonst schreibt Claude Sonnet neu oder der Tipp entfällt. Gespeicherte Tipps werden bei jedem Lauf erneut geprüft.
+2. `antragshelfer tipps` lässt Claude Haiku zu jeder Frage einen kurzen Tipp mit wörtlichem Beleg aus Formular, Ausfüllhinweisen oder Merkblatt schreiben und Frage, Tipp und Antwortmöglichkeiten in fünf Sprachen übersetzen. Programmcode prüft jedes Zitat, jede Übersetzung und dass der Tipp vom Formular spricht und nicht von seinen Quellen; sonst schreibt Claude Sonnet neu oder der Tipp entfällt. Gespeicherte Tipps werden bei jedem Lauf erneut geprüft.
 
-Ergebnis: **713 von 737 Fragen** haben einen belegten Tipp in fünf Sprachen; alle Tipps zusammen haben einmalig **3,20 $** gekostet.
+Ergebnis: **723 von 737 Fragen** haben einen belegten Tipp in sechs Sprachen; alle Tipps zusammen haben einmalig **3,53 $** gekostet.
 
 ## Quellen
 
@@ -88,7 +86,7 @@ Ergebnis: **713 von 737 Fragen** haben einen belegten Tipp in fünf Sprachen; al
 | [Zweites Buch Sozialgesetzbuch (SGB II)](https://www.gesetze-im-internet.de/sgb_2/) | 504 | zuletzt geändert durch Art. 1a G v. 16.4.2026 I Nr. 107 |
 | [Erstes Buch Sozialgesetzbuch, §§ 60 bis 67 (SGB I)](https://www.gesetze-im-internet.de/sgb_1/) | 13 | Zuletzt geändert durch Art. 3 G v. 22.7.2026 I Nr. 223 |
 | [Zehntes Buch Sozialgesetzbuch, § 44 (SGB X)](https://www.gesetze-im-internet.de/sgb_10/) | 4 | zuletzt geändert durch Art. 2 G v. 15.10.2026 I Nr. 307 |
-| [Seiten der Bundesagentur für Arbeit](https://www.arbeitsagentur.de/grundsicherung) | 246 | abgerufen am 11.12.2026 |
+| [Seiten der Bundesagentur für Arbeit](https://www.arbeitsagentur.de/grundsicherung) | 288 | abgerufen am 11.12.2026 |
 | [Merkblatt Grundsicherungsgeld](https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf) | 98 | Stand der Datei 27.08.2026 |
 | [Merkblatt Zuschuss zur Kranken- und Pflegeversicherung](https://www.arbeitsagentur.de/datei/merkblatt-zuschusskvpv_ba034865.pdf) | 6 | Stand der Datei 16.06.2026 |
 

@@ -36,3 +36,12 @@ def test_search_ranks_the_matching_passage_first() -> None:
 def test_search_returns_nothing_without_a_shared_term() -> None:
     index = SearchIndex([Passage("a", "T", "Heizung", "u", "s")])
     assert index.search("Elterngeld", 5) == []
+
+
+def test_search_many_ranks_passages_found_by_several_queries_first(passages) -> None:
+    index = SearchIndex(passages)
+    found = index.search_many(["Heizung", "Unterkunft Kosten"], 2)
+    assert [p.id for p in found] == [
+        "BA: Wohnen und Miete – Wohnen zur Miete",
+        "SGB II § 20 Abs. 1",
+    ]
