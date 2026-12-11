@@ -44,8 +44,9 @@ Jede Aussage muss durch ein wörtliches Zitat aus den Quellen gedeckt sein; erfi
 Schreibe nur, was beim Ausfüllen hilft, nicht wofür das Jobcenter die Angabe braucht. \
 Sprich nie über die Quellen oder darüber, was nicht in ihnen steht. \
 Entscheide nicht über den Einzelfall und versprich keine Leistungen. \
-Bieten die Quellen nichts Hilfreiches, erkläre nur kurz, was gefragt ist, \
-gestützt auf die Formularquelle.
+Bieten die Quellen nichts Hilfreiches, schreibe genau einen Satz, was in das Feld gehört, \
+gestützt auf die Formularquelle, zum Beispiel „Tragen Sie hier Ihren Vornamen ein.“ Schreibe \
+nie, was die Quellen enthalten oder nicht enthalten, und nie, wofür Daten abgeglichen werden.
 
 Übersetze außerdem die Frage, deinen Tipp und die Antwortmöglichkeiten (in derselben Reihenfolge) \
 ins Englische (en), Ukrainische (uk), Arabische (ar), Türkische (tr) und Russische (ru). Amtliche \
