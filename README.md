@@ -4,7 +4,7 @@
 
 ![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-huette.repocity.io%2Fantragshelfer%2Fstatus.json)
 
-A chatbot that answers questions about the German Grundsicherungsgeld (formerly Bürgergeld) in German, Ukrainian, Arabic, Turkish and English, but only from official sources: the Second Book of the Social Code, the leaflets and the pages of the Federal Employment Agency. Every statement carries a word-for-word quote that the code checks. When the sources do not answer a question, it says so. Questions about a person's own case go to the Jobcenter or an advice centre. Follow-up questions work: the last four turns of the conversation help to understand them, but never count as a source. Try it at **https://daniel-huette.repocity.io/antragshelfer/**.
+Two ways of help with the German Grundsicherungsgeld. **Mode 1** is a chatbot that answers questions about the German Grundsicherungsgeld (formerly Bürgergeld) in German, Ukrainian, Arabic, Turkish and English, but only from official sources: the Second Book of the Social Code, the leaflets and the pages of the Federal Employment Agency. Every statement carries a word-for-word quote that the code checks. When the sources do not answer a question, it says so. Questions about a person's own case go to the Jobcenter or an advice centre. Follow-up questions work: the last four turns of the conversation help to understand them, but never count as a source. **Mode 2** guides applicants through the real application forms (see below). Try it at **https://daniel-huette.repocity.io/antragshelfer/**.
 
 ![Demo: a question in Ukrainian is answered with quotes from the law](docs/demo.gif)
 
@@ -68,6 +68,19 @@ The test set (`data/pruefsatz.jsonl`) has 61 real questions taken from the quest
 
 Correct answers per language in production: ar 100.0 %, de 82.8 %, en 75.0 %, tr 87.5 %, uk 75.0 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
 
+## Form guide (mode 2)
+
+A guide with a face leads applicants question by question through the real official forms: the main application, the continuation application and all 17 forms and annexes as of 10/2026, 737 numbered questions in total. The page shows the actual form page with the current fields highlighted; the guide explains the question in the applicant's language, shows the official filling-in note and a tip, follows the form's own skip instructions ("weiter mit 42") and adds every annex an answer calls for to the list. Entries stay in the browser; pdf-lib fills the official PDF there for download. On Arabic the guide is a man.
+
+![Demo: the guide explains a question of the main application in Ukrainian and adds annex UH1 to the list](docs/formular.gif)
+
+How it is built, without any model at run time:
+
+1. `antragshelfer formulare` downloads the official PDFs and the official filling-in notes and reads every question from the forms' own field metadata and text: fields with position, answer options, skip instructions, references to notes and annexes.
+2. `antragshelfer tipps` lets Claude Haiku write a short tip per question with word-for-word evidence from the form, the filling-in notes or the leaflet, and translate question, tip and options into four languages. Code checks every quote, every translation and that the tip talks about the form, not about its sources; otherwise Claude Sonnet rewrites it or the tip is left out. Stored tips are checked again on every run.
+
+Result: **713 of 737 questions** have a backed tip in five languages; all tips together cost **$3.20** once.
+
 ## Sources
 
 | Source | Passages | Version |
@@ -91,6 +104,8 @@ uv run antragshelfer benchmark --env-file .env      # answers, judges, stays wit
 uv run antragshelfer report                          # results/summary.json and the tables
 uv run antragshelfer quality --env-file .env --work qualitaet   # production setup against the baseline
 uv run antragshelfer serve                           # web API on port 8000
+uv run antragshelfer formulare                       # official forms and filling-in notes
+uv run antragshelfer tipps --env-file .env           # backed tips and translations, page data
 ```
 
 ## On the server
@@ -101,6 +116,7 @@ Everything runs on a private Hostinger server; GitHub only holds the code. A sys
 
 - General information only, no legal advice; the Jobcenter decides.
 - A keyword search finds what the question names. When the official wording differs a lot, the right passage can be missing, and the helper then says it has no answer.
+- In the form guide the German form text counts; translations help to understand it. Tips are general and do not replace advice on one's own case.
 - Correctness is judged by a model against the agency's own answers; the verdicts are stored next to the answers so each one can be checked.
 
 MIT License.

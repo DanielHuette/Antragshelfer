@@ -4,7 +4,7 @@
 
 ![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-huette.repocity.io%2Fantragshelfer%2Fstatus.json)
 
-Ein Chatbot, der Fragen zum Grundsicherungsgeld (früher Bürgergeld) auf Deutsch, Ukrainisch, Arabisch, Türkisch und Englisch beantwortet, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage trägt ein wörtliches Zitat, das der Programmcode nachprüft. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter. Nachfragen sind möglich: Die letzten vier Wechsel des Gesprächs helfen, sie zu verstehen, gelten aber nie als Quelle. Ausprobieren unter **https://daniel-huette.repocity.io/antragshelfer/**.
+Zwei Hilfen zum Grundsicherungsgeld. **Modus 1** ist ein Chatbot, der Fragen zum Grundsicherungsgeld (früher Bürgergeld) auf Deutsch, Ukrainisch, Arabisch, Türkisch und Englisch beantwortet, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage trägt ein wörtliches Zitat, das der Programmcode nachprüft. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter. Nachfragen sind möglich: Die letzten vier Wechsel des Gesprächs helfen, sie zu verstehen, gelten aber nie als Quelle. **Modus 2** führt durch die echten Antragsformulare (siehe unten). Ausprobieren unter **https://daniel-huette.repocity.io/antragshelfer/**.
 
 ![Vorführung: eine Frage auf Ukrainisch wird mit Zitaten aus dem Gesetz beantwortet](docs/demo.gif)
 
@@ -68,6 +68,19 @@ Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 61 echte Fragen aus den Fragen-u
 
 Richtig beantwortet je Sprache im Betrieb: ar 100,0 %, de 82,8 %, en 75,0 %, tr 87,5 %, uk 75,0 %. Alle Ergebnisse: [`results/benchmark.de.md`](results/benchmark.de.md), Rohantworten und Bewertungen in [`results/raw`](results/raw).
 
+## Formular-Begleiter (Modus 2)
+
+Eine Begleiterin führt Antragsteller Frage für Frage durch die echten amtlichen Formulare: Hauptantrag, Weiterbewilligungsantrag und alle 17 Formulare und Anlagen, Stand 10/2026, zusammen 737 nummerierte Fragen. Die Seite zeigt die echte Formularseite mit den gerade gefragten Feldern markiert; die Begleiterin erklärt die Frage in der Sprache des Antragstellers, zeigt den amtlichen Ausfüllhinweis und einen Tipp, folgt den Sprungangaben des Formulars („weiter mit 42“) und nimmt jede Anlage, die eine Antwort verlangt, in die Liste auf. Die Eingaben bleiben im Browser; pdf-lib füllt dort das amtliche PDF zum Herunterladen. Auf Arabisch begleitet ein Mann.
+
+![Vorführung: Die Begleiterin erklärt eine Frage des Hauptantrags auf Ukrainisch und nimmt die Anlage UH1 in die Liste auf](docs/formular.gif)
+
+So entsteht es, ohne Modell zur Laufzeit:
+
+1. `antragshelfer formulare` lädt die amtlichen PDFs und Ausfüllhinweise und liest jede Frage aus den Feldangaben und dem Text der Formulare: Felder mit Lage, Antwortmöglichkeiten, Sprungangaben, Verweise auf Hinweise und Anlagen.
+2. `antragshelfer tipps` lässt Claude Haiku zu jeder Frage einen kurzen Tipp mit wörtlichem Beleg aus Formular, Ausfüllhinweisen oder Merkblatt schreiben und Frage, Tipp und Antwortmöglichkeiten in vier Sprachen übersetzen. Programmcode prüft jedes Zitat, jede Übersetzung und dass der Tipp vom Formular spricht und nicht von seinen Quellen; sonst schreibt Claude Sonnet neu oder der Tipp entfällt. Gespeicherte Tipps werden bei jedem Lauf erneut geprüft.
+
+Ergebnis: **713 von 737 Fragen** haben einen belegten Tipp in fünf Sprachen; alle Tipps zusammen haben einmalig **3,20 $** gekostet.
+
 ## Quellen
 
 | Quelle | Abschnitte | Stand |
@@ -91,6 +104,8 @@ uv run antragshelfer benchmark --env-file .env      # antwortet, bewertet, hält
 uv run antragshelfer report                          # results/summary.json und die Tabellen
 uv run antragshelfer quality --env-file .env --work qualitaet   # Betriebslösung gegen die Grundlinie
 uv run antragshelfer serve                           # Web-Schnittstelle auf Port 8000
+uv run antragshelfer formulare                       # amtliche Formulare und Ausfüllhinweise
+uv run antragshelfer tipps --env-file .env           # belegte Tipps, Übersetzungen, Seitendaten
 ```
 
 ## Auf dem Server
@@ -101,6 +116,7 @@ Alles läuft auf einem eigenen Hostinger-Server; auf GitHub liegt nur der Code. 
 
 - Nur allgemeine Auskunft, keine Rechtsberatung; entscheiden tut das Jobcenter.
 - Eine Stichwortsuche findet, was die Frage benennt. Weicht die amtliche Formulierung stark ab, kann die richtige Stelle fehlen; dann sagt der Helfer, dass er keine Antwort hat.
+- Im Formular-Begleiter gilt der deutsche Formulartext; die Übersetzungen helfen beim Verstehen. Die Tipps sind allgemein und ersetzen keine Beratung im Einzelfall.
 - Ob eine Antwort richtig ist, bewertet ein Modell anhand der Antworten der Bundesagentur selbst; die Bewertungen liegen neben den Antworten, jede lässt sich nachprüfen.
 
 MIT-Lizenz.

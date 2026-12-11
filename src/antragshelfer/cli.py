@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import httpx
 import uvicorn
 
 from antragshelfer.answering import Helper
@@ -22,6 +23,7 @@ from antragshelfer.benchmark import (
 from antragshelfer.config import Settings
 from antragshelfer.deploy import deploy, write_status
 from antragshelfer.errors import HelperError
+from antragshelfer.formulare import download, read_forms, read_hints, write_forms
 from antragshelfer.models import (
     ANTHROPIC,
     COMPARED_MODELS,
@@ -42,8 +44,10 @@ from antragshelfer.quality import (
 )
 from antragshelfer.report import evaluate, write_report
 from antragshelfer.search import SearchIndex
-from antragshelfer.sources import fetch, read_passages, summarize
+from antragshelfer.sources import USER_AGENT, fetch, read_passages, summarize
 from antragshelfer.testset import load_testset
+from antragshelfer.tipps import TIP_TASK, ledger_cost, write_page_files, write_tips
+from antragshelfer.tipps import requests as tip_requests
 
 logger = logging.getLogger("antragshelfer")
 
@@ -55,6 +59,9 @@ BASELINE = RESULTS / "quality_baseline.json"
 QUALITY_WORK = Path("/opt/privat/antragshelfer/zustand/qualitaet")
 LEDGER = Path("/opt/privat/antragshelfer/daten/kosten")
 ENV_FILE = Path("/root/.env")
+FORM_PDFS = Path("web/formulare")
+FORM_DATA = Path("data/formulare.json")
+TIP_RECORDS = Path("data/formular_tipps.jsonl")
 
 
 def _settings(env_file: Path) -> Settings:
@@ -79,6 +86,37 @@ def _select(names: str) -> list[ModelSpec]:
 def cmd_sources(args: argparse.Namespace) -> None:
     passages, faqs = fetch(args.passages, args.faq, date.today())
     print(f"{passages} passages written to {args.passages}, {faqs} questions to {args.faq}")
+
+
+def cmd_forms(args: argparse.Namespace) -> None:
+    headers = {"User-Agent": USER_AGENT}
+    with httpx.Client(headers=headers, timeout=60, follow_redirects=True) as client:
+        hints = download(client, args.pdfs)
+    forms = read_forms(args.pdfs)
+    write_forms(forms, hints, args.out)
+    questions = sum(len(section.questions) for form in forms for section in form.sections)
+    print(f"{len(forms)} forms, {questions} questions, {len(hints)} hints written to {args.out}")
+
+
+def cmd_tips(args: argparse.Namespace) -> None:
+    forms = read_forms(args.pdfs)
+    items = tip_requests(forms, read_hints(args.forms), _index(args.passages))
+    ledger = args.raw.parent / "kosten"
+    gateway = Gateway(_settings(args.env_file), CostLedger(ledger))
+    try:
+        written, missing = write_tips(
+            items,
+            gateway,
+            args.raw,
+            budget_usd=Decimal(args.budget),
+            spent=lambda: ledger_cost(ledger, TIP_TASK),
+            concurrency=args.concurrency,
+        )
+    finally:
+        gateway.close()
+    cost = ledger_cost(ledger, TIP_TASK)
+    write_page_files(forms, read_hints(args.forms), read_records(args.raw), args.pdfs, cost)
+    print(f"{written} tips written, {missing} without a backed tip, page data in {args.pdfs}")
 
 
 def cmd_ask(args: argparse.Namespace) -> None:
@@ -248,6 +286,25 @@ def parser() -> argparse.ArgumentParser:
     ask.add_argument("--env-file", type=Path, default=ENV_FILE)
     ask.add_argument("--ledger", type=Path, default=RESULTS / "raw" / "kosten")
     ask.set_defaults(handler=cmd_ask)
+
+    forms = commands.add_parser(
+        "formulare", help="download the official forms and read their questions"
+    )
+    forms.add_argument("--pdfs", type=Path, default=FORM_PDFS)
+    forms.add_argument("--out", type=Path, default=FORM_DATA)
+    forms.set_defaults(handler=cmd_forms)
+
+    tips = commands.add_parser(
+        "tipps", help="write backed tips and translations for every form question"
+    )
+    tips.add_argument("--pdfs", type=Path, default=FORM_PDFS)
+    tips.add_argument("--forms", type=Path, default=FORM_DATA)
+    tips.add_argument("--passages", type=Path, default=PASSAGES)
+    tips.add_argument("--raw", type=Path, default=TIP_RECORDS)
+    tips.add_argument("--budget", default="3")
+    tips.add_argument("--concurrency", type=int, default=4)
+    tips.add_argument("--env-file", type=Path, default=ENV_FILE)
+    tips.set_defaults(handler=cmd_tips)
 
     _add_measurement_commands(commands)
 

@@ -3,137 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Antragshelfer – Fragen zum Grundsicherungsgeld</title>
-<meta name="description" content="Stellen Sie Ihre Frage zum Grundsicherungsgeld auf Deutsch, Ukrainisch, Arabisch, Türkisch oder Englisch. Die Antworten stammen nur aus amtlichen Texten, mit der Stelle, aus der sie stammen.">
+<title>Antragshelfer – Fragen und Anträge zum Grundsicherungsgeld</title>
+<meta name="description" content="Inoffizielle Hilfe zum Grundsicherungsgeld: Fragen stellen oder Schritt für Schritt durch die amtlichen Antragsformulare geführt werden, auf Deutsch, Ukrainisch, Arabisch, Türkisch oder Englisch.">
+<script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="bausteine/menue.css">
+<link rel="stylesheet" href="stil.css">
 <style>
-:root { --papier:#ece7e9; --papier-tief:#e1dbde; --papier-hell:#f4f1f2; --tinte:#1e1c1d; --tinte-leise:#4a4547; --linie:#1e1c1d; --block:#3a3637; --mm-grund:#f4f1f2; --mm-text:#1e1c1d; --mm-akzent:#1e1c1d; --mm-linie:rgba(30,28,29,.35); --weich:cubic-bezier(.22,1,.36,1); }
-* { box-sizing:border-box; margin:0; }
-html { background:var(--papier); scroll-padding-top:96px; }
-body { font-family:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif; font-size:17px; line-height:1.5; color:var(--tinte); background:var(--papier); }
-a { color:var(--tinte); text-underline-offset:3px; }
-:focus-visible { outline:2px solid var(--tinte); outline-offset:2px; }
-.zum-inhalt { position:absolute; left:12px; top:-60px; z-index:80; padding:8px 14px; background:var(--papier-hell); border:1px solid var(--linie); }
-.zum-inhalt:focus { top:12px; }
-.mm { border-radius:2px; border:1px solid var(--linie); box-shadow:0 4px 14px rgba(30,28,29,.14); }
-.mm-name { font-weight:700; }
-.mm-liste { border-radius:2px; }
-.mm-liste a { border-radius:0; }
-@media (min-width:761px) {
-  .mm-knopf { display:none; }
-  .mm-liste { position:static; display:flex; gap:4px; min-width:0; max-height:none; padding:0; opacity:1; visibility:visible; transform:none; background:transparent; box-shadow:none; overflow:visible; }
-  .mm-liste a { padding:8px 12px; font-size:15px; }
-  .mm-liste .mm-trenner { margin:0; padding:0; border:0; }
+.kopf { padding: 120px 0 64px; }
+.einstieg { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; align-items: center; }
+.einstieg .unter { font-size: 19px; }
+.einstieg .marken { margin-top: 22px; }
+.modi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.modus { display: grid; gap: 6px; padding: 20px 22px; border-radius: var(--rund); text-decoration: none; background: var(--karte); border: 1px solid var(--linie); box-shadow: var(--schatten); transition: transform 220ms var(--weich), box-shadow 220ms var(--weich); }
+.modus:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -22px rgba(120, 64, 24, 0.6); }
+.modus small { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinte-leise); }
+.modus b { font-size: 22px; }
+.modus span { color: var(--tinte-leise); }
+.modus.zwei { background: var(--apricot-hell); }
+.modus em { justify-self: start; margin-top: 6px; font-style: normal; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: var(--gelb); }
+.modus.zwei em { background: var(--apricot-kraeftig); }
+.begleiterin { position: relative; }
+.begleiterin img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 28px; box-shadow: 0 40px 70px -36px rgba(120, 64, 24, 0.7); }
+.sprechblase { position: absolute; left: -36px; bottom: 34px; max-width: 290px; padding: 14px 18px; border-radius: 18px 18px 18px 4px; background: var(--karte); box-shadow: var(--schatten); font-size: 16px; }
+.sprechblase small { display: block; margin-top: 6px; font-size: 12px; color: var(--tinte-leise); }
+.zwei-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
+.ablauf { counter-reset: schritt; display: grid; gap: 16px; margin-top: 18px; padding: 0; list-style: none; }
+.ablauf li { counter-increment: schritt; position: relative; padding-left: 50px; }
+.ablauf li::before { content: counter(schritt); position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--gelb); font-weight: 800; }
+.ablauf b { display: block; }
+.kachel h3 { display: flex; align-items: center; gap: 10px; }
+.kachel .nummer { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--apricot); font-weight: 800; }
+.chat-bereich { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 44px; align-items: start; margin-top: 30px; }
+.chat { display: flex; flex-direction: column; height: min(660px, calc(100svh - 150px)); min-height: 470px; border-radius: 22px; overflow: hidden; background: var(--karte); border: 1px solid var(--linie); box-shadow: var(--schatten); }
+.chat-kopf { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--gelb-hell); border-bottom: 1px solid var(--linie); }
+.chat-kopf img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
+.chat-kopf b { display: block; }
+.chat-kopf span { font-size: 13px; color: var(--tinte-leise); }
+.verlauf { flex: 1; overflow: auto; padding: 18px; display: grid; align-content: start; gap: 14px; }
+.frage-blase { justify-self: end; max-width: 85%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--apricot-hell); }
+.antwort-blase { max-width: 94%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--creme); border: 1px solid var(--linie); }
+.antwort-blase b { display: block; font-size: 13px; color: var(--tinte-leise); }
+.antwort-text { white-space: pre-line; }
+.ki-hinweis { margin-top: 8px; font-size: 12px; color: var(--tinte-leise); }
+.stellen { margin-top: 10px; display: grid; gap: 8px; font-size: 15px; }
+.stelle { padding-left: 12px; border-left: 3px solid var(--gelb-kraeftig); }
+.stelle q { display: block; font-style: italic; }
+.stelle small { display: block; font-size: 13px; color: var(--tinte-leise); }
+.warte i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--apricot-kraeftig); animation: punkt 1s var(--weich) infinite; }
+.warte i:nth-child(2) { animation-delay: 0.15s; } .warte i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes punkt { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+.vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 10px; }
+.eingabe { display: flex; gap: 10px; align-items: flex-end; padding: 12px 18px 18px; border-top: 1px solid var(--linie); }
+textarea { flex: 1; min-height: 54px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; color: var(--tinte); font: inherit; resize: vertical; }
+.meldung { padding: 0 18px 10px; font-size: 14px; }
+.ausfuellen { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 48px; align-items: center; margin-top: 10px; }
+.ausfuellen img { border-radius: 26px; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: var(--schatten); }
+.wichtig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 30px; }
+.wichtig .kachel p, .wichtig .kachel li { margin-top: 8px; }
+.wichtig .kachel ul { padding-left: 20px; }
+.wichtig .inoffiziell { border-top: 5px solid var(--rot); }
+.wichtig small { display: block; margin-top: 10px; font-size: 13px; color: var(--tinte-leise); }
+.zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.zahl { padding: 18px; border-radius: var(--rund); background: var(--karte); border: 1px solid var(--linie); }
+.zahl b { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; }
+.zahl span { display: block; margin-top: 6px; font-size: 15px; color: var(--tinte-leise); }
+ol.schritte-technik { margin-top: 18px; padding-left: 22px; display: grid; gap: 8px; max-width: 78ch; }
+.entwickler h3 { margin-top: 30px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; background: var(--karte); border-radius: 12px; overflow: hidden; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; }
+th { font-weight: 700; background: var(--gelb-hell); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.mark td { font-weight: 700; background: var(--apricot-hell); }
+.scroll { overflow-x: auto; }
+.klein { margin-top: 10px; font-size: 14px; max-width: 90ch; color: var(--tinte-leise); }
+@media (max-width: 960px) {
+  .einstieg, .chat-bereich, .ausfuellen, .zwei-spalten, .wichtig { grid-template-columns: minmax(0, 1fr); }
+  .begleiterin { max-width: 380px; }
+  .sprechblase { left: auto; right: -8px; bottom: 18px; }
+  .zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.blatt { width:min(1080px,100% - 40px); margin:0 auto; }
-section { padding:56px 0; }
-section.tief { background:var(--papier-tief); }
-.kopf { padding:108px 0 56px; }
-.absender { font-size:12px; text-decoration:underline; }
-.einstieg { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr); grid-template-areas:"text chat" "hinweis chat" ". chat"; grid-template-rows:auto auto 1fr; gap:0 44px; align-items:start; margin-top:14px; }
-.einstieg-text { grid-area:text; }
-.einstieg .hinweis { grid-area:hinweis; }
-.chat { grid-area:chat; }
-h1 { font-size:clamp(28px,3vw,40px); font-weight:700; line-height:1.12; }
-.anrede { margin-top:18px; max-width:46ch; }
-.sprachen { margin-top:16px; font-size:15px; color:var(--tinte-leise); }
-.hinweis { margin-top:22px; padding:10px 16px 12px; border:1px solid var(--linie); background:var(--papier-hell); font-size:15px; }
-.hinweis b { display:block; font-style:italic; }
-.chat { display:flex; flex-direction:column; height:min(640px,calc(100svh - 150px)); min-height:460px; border:1px solid var(--linie); background:var(--papier-hell); box-shadow:0 18px 40px -18px rgba(30,28,29,.45); }
-.chat-kopf { padding:10px 16px; background:var(--block); color:var(--papier-hell); font-weight:700; }
-.chat-kopf span { display:block; font-weight:400; font-size:14px; }
-.verlauf { flex:1; overflow:auto; padding:16px; display:grid; align-content:start; gap:14px; }
-.frage-blase { justify-self:end; max-width:85%; padding:8px 12px; border:1px solid var(--linie); background:var(--papier); }
-.antwort-blase { max-width:94%; padding:2px 0 2px 14px; border-left:3px solid var(--linie); }
-.antwort-blase b { display:block; font-size:13px; }
-.antwort-text { white-space:pre-line; }
-.stellen { margin-top:10px; display:grid; gap:8px; font-size:15px; }
-.stelle { padding-left:12px; border-left:1px solid var(--linie); }
-.stelle q { display:block; font-style:italic; }
-.stelle small { display:block; font-size:13px; color:var(--tinte-leise); }
-.warte i { display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:var(--tinte); animation:punkt 1s var(--weich) infinite; }
-.warte i:nth-child(2) { animation-delay:.15s; } .warte i:nth-child(3) { animation-delay:.3s; }
-@keyframes punkt { 0%,100% { opacity:.2; transform:translateY(0); } 50% { opacity:1; transform:translateY(-4px); } }
-.vorschlaege { display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 10px; }
-.eingabe { display:flex; gap:10px; align-items:flex-end; padding:12px 16px 16px; border-top:1px solid var(--linie); }
-textarea { flex:1; min-height:52px; max-height:160px; padding:8px 10px; border:1px solid var(--linie); background:#fff; color:var(--tinte); font:inherit; resize:vertical; }
-.knopf { display:inline-flex; align-items:center; justify-content:center; padding:7px 12px; border:1px solid var(--linie); background:var(--papier-hell); color:var(--tinte); font:inherit; font-size:15px; text-decoration:none; cursor:pointer; box-shadow:0 2px 0 var(--linie); transition:transform 160ms var(--weich), box-shadow 160ms var(--weich), background 160ms; }
-.knopf:hover { transform:translateY(-2px); box-shadow:0 4px 0 var(--linie); background:#fff; }
-.knopf:active { transform:translateY(1px); box-shadow:0 1px 0 var(--linie); }
-.knopf.haupt { padding:11px 22px; background:var(--block); color:var(--papier-hell); font-weight:700; font-size:16px; }
-.knopf.haupt:hover { background:var(--tinte); }
-.knopf:disabled { opacity:.5; cursor:wait; transform:none; }
-.meldung { padding:0 16px 10px; font-size:14px; }
-h2 { font-size:clamp(24px,2.6vw,30px); font-weight:700; line-height:1.2; }
-.unter { margin-top:10px; max-width:62ch; }
-.schritte { counter-reset:schritt; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:28px; padding:0; list-style:none; }
-.schritte li { counter-increment:schritt; position:relative; padding-top:52px; }
-.schritte li::before { content:counter(schritt); position:absolute; top:0; left:0; font-size:34px; font-weight:700; line-height:1; }
-.schritte li::after { content:""; position:absolute; top:44px; left:0; width:100%; height:1px; background:var(--linie); transform-origin:left; }
-.schritte b { display:block; font-size:19px; }
-.belehrung { margin-top:28px; padding:12px 18px 14px; border:1px solid var(--linie); }
-.belehrung b { font-style:italic; }
-.belehrung p { margin-top:6px; }
-.zahlen { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px; margin-top:26px; }
-.zahl b { display:block; font-size:34px; font-weight:700; line-height:1.1; padding-bottom:6px; border-bottom:1px solid var(--linie); }
-.zahl span { display:block; margin-top:6px; font-size:15px; }
-ol.ablauf { margin-top:18px; padding-left:22px; display:grid; gap:8px; max-width:78ch; }
-h3 { margin-top:28px; font-size:18px; font-weight:700; }
-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:15px; background:var(--papier-hell); }
-th, td { padding:7px 10px; border-bottom:1px solid var(--linie); text-align:left; vertical-align:top; }
-th { font-weight:700; }
-td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-tr.mark td { font-weight:700; background:var(--papier-tief); }
-.scroll { overflow-x:auto; }
-.klein { margin-top:10px; font-size:14px; max-width:90ch; color:var(--tinte-leise); }
-.fuss { padding:28px 0 60px; background:var(--block); color:var(--papier-hell); font-size:13px; }
-.fuss a { color:var(--papier-hell); }
-.fuss .blatt { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 28px; }
-.fuss b { display:block; }
-.js [data-auf] { opacity:0; transform:translateY(70px); transition:opacity 1.1s var(--weich), transform 1.1s var(--weich); }
-.js [data-auf].da { opacity:1; transform:none; }
-.js .schritte li::after { transform:scaleX(0); transition:transform 1.2s var(--weich) .25s; }
-.js .schritte li.da::after { transform:scaleX(1); }
-@media (max-width:760px) {
-  .kopf { padding-top:84px; }
-  .einstieg { grid-template-columns:minmax(0,1fr); grid-template-areas:"text" "chat" "hinweis"; grid-template-rows:auto; gap:20px; }
-  .schritte, .zahlen, .fuss .blatt { grid-template-columns:minmax(0,1fr); }
-  .chat { height:min(620px,calc(100svh - 110px)); min-height:420px; }
-  .anrede, .sprachen { display:none; }
+@media (max-width: 620px) {
+  .kopf { padding-top: 92px; }
+  .modi { grid-template-columns: minmax(0, 1fr); }
+  .chat { height: min(620px, calc(100svh - 110px)); min-height: 430px; }
+  .zahlen { grid-template-columns: minmax(0, 1fr); }
+  .ausfuellen img { max-width: 300px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js [data-auf], .js .schritte li::after { opacity:1; transform:none; transition:none; }
-  .warte i { animation:none; opacity:1; }
-  .knopf { transition:none; }
+  .warte i { animation: none; opacity: 1; }
+  .modus { transition: none; }
 }
 </style>
 </head>
 <body>
-<a class="zum-inhalt" href="#fragen">Zum Inhalt</a>
+<a class="zum-inhalt" href="#inhalt">Zum Inhalt</a>
 <nav class="mm" data-menue aria-label="Hauptmenü">
 <a class="mm-name" href="#oben">Antragshelfer</a>
 <button class="mm-knopf" type="button" aria-expanded="false" aria-controls="menueliste"><i></i>Menü</button>
 <ul class="mm-liste" id="menueliste">
-<li><a href="#fragen">Frage stellen</a></li>
-<li><a href="#so-hilft-er">So hilft er</a></li>
-<li><a href="#wichtig">Wichtig</a></li>
+<li><a href="#so-gehts">So geht’s</a></li>
+<li><a href="#fragen">Fragen stellen</a></li>
+<li><a href="begleiter.html">Antrag ausfüllen</a></li>
+<li><a href="#wichtig">Datenschutz &amp; Hinweise</a></li>
 <li><a href="#entwickler">Für Entwickler</a></li>
 <li class="mm-trenner"><a href="/#projekte">Alle Projekte</a></li>
 </ul>
 </nav>
 
+<ol class="bereich-leiste" aria-label="Bereiche dieser Seite">
+<li><a href="#oben"><span>Start</span><i></i></a></li>
+<li><a href="#so-gehts"><span>So geht’s</span><i></i></a></li>
+<li><a href="#fragen"><span>Fragen stellen</span><i></i></a></li>
+<li><a href="#ausfuellen"><span>Antrag ausfüllen</span><i></i></a></li>
+<li><a href="#wichtig"><span>Wichtig</span><i></i></a></li>
+<li><a href="#entwickler"><span>Für Entwickler</span><i></i></a></li>
+</ol>
+
 <main id="oben">
-<section class="kopf"><div class="blatt">
-<div class="absender" data-auf>Antragshelfer • Auskunft zum Grundsicherungsgeld • ein Projekt von Daniel Hütte</div>
-<div class="einstieg" id="fragen">
-<div class="einstieg-text" data-auf>
-<h1>Fragen zum Grundsicherungsgeld?<br>Hier bekommen Sie Antwort.</h1>
-<p class="anrede">Schreiben Sie Ihre Frage einfach in das Feld. Die Antwort kommt aus den amtlichen Texten, und Sie sehen jedes Mal, wo sie dort steht.</p>
-<p class="sprachen">Deutsch · Українська · العربية · Türkçe · English</p>
+<section class="kopf" data-bereich><div class="blatt einstieg" id="inhalt">
+<div>
+<p class="vorzeile" data-laden>Inoffizielle Hilfe zum Grundsicherungsgeld</p>
+<h1 data-laden style="animation-delay:.12s">Fragen und Anträge zum Grundsicherungsgeld – <u>Schritt für Schritt</u>, in Ihrer Sprache.</h1>
+<p class="unter" data-laden style="animation-delay:.24s">Stellen Sie einfach Ihre Frage, oder lassen Sie sich durch die <u>echten Antragsformulare</u> führen. Alles stützt sich auf amtliche Texte.</p>
+<div class="marken" data-laden style="animation-delay:.36s">
+<span class="marke">Kostenlos</span>
+<span class="marke">Deutsch · Українська · العربية · Türkçe · English</span>
+<span class="marke">Antworten von einer KI</span>
+<span class="marke rot">Inoffiziell – kein Angebot des Jobcenters</span>
 </div>
-<div class="hinweis" data-auf><b>Hinweis:</b>Bitte keine persönlichen Daten eingeben. Ihre Fragen werden nicht gespeichert. Die Antworten erzeugt eine KI; verbindlich entscheidet Ihr Jobcenter.</div>
+<div class="modi">
+<a class="modus" href="#fragen" data-laden style="animation-delay:.5s"><small>Modus 1</small><b>Fragen stellen</b><span>Sie fragen, der Chatbot antwortet mit der Stelle aus Gesetz oder Merkblatt.</span><em>Zum Chat</em></a>
+<a class="modus zwei" href="begleiter.html" data-laden style="animation-delay:.62s"><small>Modus 2</small><b>Antrag ausfüllen</b><span>Ihre Begleiterin führt Sie Frage für Frage durch das amtliche Formular.</span><em>Antrag starten</em></a>
+</div>
+</div>
+<div class="begleiterin" data-laden style="animation-delay:.3s">
+<img src="bilder/frau_grundbild.webp" width="540" height="722" alt="Ihre Begleiterin, eine freundliche Frau mit Brille im Büro">
+<div class="sprechblase">Guten Tag! Ich helfe Ihnen beim Grundsicherungsgeld – mit Fragen und beim Ausfüllen.<small>Die Begleiterin ist ein KI-erzeugtes Bild, keine echte Person.</small></div>
+</div>
+</div></section>
+
+<section class="tief" id="so-gehts" data-bereich><div class="blatt">
+<p class="vorzeile" data-auf>Kurz erklärt</p>
+<h2 data-auf>So funktioniert der Antragshelfer</h2>
+<p class="unter" data-auf>Sie haben zwei Möglichkeiten. Beide sind kostenlos und brauchen <u>kein Konto</u>.</p>
+<div class="zwei-spalten">
+<div class="kachel" data-auf>
+<h3><span class="nummer">1</span>Fragen stellen</h3>
+<ol class="ablauf">
+<li><b>Frage eintippen</b>auf Deutsch, Ukrainisch, Arabisch, Türkisch oder Englisch. Nachfragen sind möglich.</li>
+<li><b>Die KI sucht in amtlichen Texten</b>im Zweiten Buch Sozialgesetzbuch, in den Merkblättern und auf den Seiten der Bundesagentur für Arbeit.</li>
+<li><b>Antwort mit Fundstelle</b>Jede Aussage hat ein <u>wörtliches Zitat</u>. Steht etwas nicht in den Texten, sagt der Chatbot das, statt zu raten.</li>
+</ol>
+</div>
+<div class="kachel" data-auf>
+<h3><span class="nummer">2</span>Antrag ausfüllen</h3>
+<ol class="ablauf">
+<li><b>Formular wählen</b>Erstantrag oder Weiterbewilligung – oder direkt eine Anlage.</li>
+<li><b>Frage für Frage</b>Ihre Begleiterin zeigt die Stelle im <u>echten amtlichen Formular</u>, erklärt sie in Ihrer Sprache und nennt den amtlichen Ausfüllhinweis. Welche Anlagen Sie zusätzlich brauchen, merkt sie sich.</li>
+<li><b>Fertiges PDF herunterladen</b>ausdrucken, <u>unterschreiben</u> und mit den Nachweisen beim Jobcenter abgeben.</li>
+</ol>
+</div>
+</div>
+</div></section>
+
+<section id="fragen" data-bereich><div class="blatt">
+<p class="vorzeile" data-auf>Modus 1</p>
+<h2 data-auf>Fragen stellen</h2>
+<div class="chat-bereich">
+<div>
+<p class="unter" data-auf>Schreiben Sie Ihre Frage in das Feld. Die Antwort kommt nur aus <u>amtlichen Texten</u>, und Sie sehen jedes Mal, wo sie steht.</p>
+<div class="kachel" data-auf style="margin-top:22px"><b>Bitte beachten</b>
+<p style="margin-top:6px">Geben Sie <u>keine persönlichen Daten</u> ein, also keinen Namen, keine Kontonummer, keine Gesundheitsdaten. Hier antwortet eine <u>KI</u>; verbindlich entscheidet Ihr Jobcenter.</p></div>
+</div>
 <div class="chat" data-auf>
-<div class="chat-kopf">Antragshelfer<span>Auskunft aus Gesetz und Merkblättern</span></div>
+<div class="chat-kopf"><img src="bilder/frau_grundbild.webp" alt=""><div><b>Antragshelfer</b><span>KI-Chatbot · Auskunft aus Gesetz und Merkblättern</span></div></div>
 <div class="verlauf" id="verlauf" aria-live="polite"></div>
 <div class="vorschlaege" id="vorschlaege">
 <button class="knopf" type="button" data-question="Wenn ich etwas dazuverdiene, bekomme ich dann weniger Grundsicherungsgeld?">Dazuverdienen</button>
@@ -151,35 +194,76 @@ tr.mark td { font-weight:700; background:var(--papier-tief); }
 </div>
 </div></section>
 
-<section class="tief" id="so-hilft-er"><div class="blatt">
-<h2 data-auf>So hilft Ihnen der Antragshelfer</h2>
-<p class="unter" data-auf>Er erklärt das Grundsicherungsgeld in einfachen Worten, in Ihrer Sprache, und zeigt die Stelle im amtlichen Text dazu.</p>
-<ol class="schritte">
-<li data-auf><b>Sie fragen</b>Auf Deutsch, Ukrainisch, Arabisch, Türkisch oder Englisch. Nachfragen dürfen Sie jederzeit.</li>
-<li data-auf><b>Er sucht im amtlichen Text</b>Im Gesetz, in den Merkblättern und auf den Seiten der Bundesagentur für Arbeit.</li>
-<li data-auf><b>Sie bekommen Antwort mit Fundstelle</b>Steht etwas nicht in den Texten, sagt er das ehrlich, statt zu raten.</li>
-</ol>
+<section class="tief" id="ausfuellen" data-bereich><div class="blatt ausfuellen">
+<img src="bilder/frau_zeigt.webp" width="540" height="722" alt="Die Begleiterin zeigt auf ein Formular" data-auf>
+<div>
+<p class="vorzeile" data-auf>Modus 2</p>
+<h2 data-auf>Antrag ausfüllen – mit Begleitung</h2>
+<p class="unter" data-auf>Ihre Begleiterin geht mit Ihnen <u>jede Frage</u> des amtlichen Formulars durch: Hauptantrag, Weiterbewilligung und alle Anlagen, Stand 10/2026. Auf Arabisch begleitet Sie ein Berater.</p>
+<div class="marken" data-auf style="margin-top:18px">
+<span class="marke">Echte Formulare der Bundesagentur für Arbeit</span>
+<span class="marke">Ihre Eingaben bleiben auf Ihrem Gerät</span>
+</div>
+<p data-auf style="margin-top:26px"><a class="knopf haupt" href="begleiter.html">Antrag jetzt ausfüllen</a></p>
+</div>
 </div></section>
 
-<section id="wichtig"><div class="blatt">
-<h2 data-auf>Gut zu wissen</h2>
-<div class="belehrung" data-auf><b>Wichtig:</b>
-<p>Der Antragshelfer gibt allgemeine Auskünfte, keine Rechtsberatung. Fragen zu Ihrem eigenen Fall, etwa ob Ihnen etwas zusteht, ob Ihre Miete passt oder ob ein Bescheid richtig ist, beantwortet er nicht selbst. Dafür nennt er Ihnen Ihr Jobcenter oder eine Beratungsstelle, zum Beispiel bei einem Wohlfahrtsverband.</p>
-<p>Dies ist ein privates Projekt und kein Angebot der Bundesagentur für Arbeit oder eines Jobcenters.</p></div>
+<section id="wichtig" data-bereich><div class="blatt">
+<p class="vorzeile" data-auf>Bitte lesen</p>
+<h2 data-auf>Wichtig: Datenschutz und Hinweise</h2>
+<div class="wichtig">
+<div class="kachel inoffiziell" data-auf>
+<h3>Inoffiziell – keine Behörde</h3>
+<p>Der Antragshelfer ist ein <u>privates Projekt</u> von Daniel Hütte und <u>kein Angebot</u> der Bundesagentur für Arbeit oder eines Jobcenters.</p>
+<p>Er gibt allgemeine Informationen und <u>keine Rechtsberatung</u> im Einzelfall. Ob Ihnen etwas zusteht, entscheidet allein Ihr Jobcenter. Hilfe im Einzelfall bekommen Sie dort oder bei einer Beratungsstelle, zum Beispiel einem Wohlfahrtsverband.</p>
+</div>
+<div class="kachel" data-auf>
+<h3>Sie sprechen mit einer KI</h3>
+<p>Die Antworten im Chat schreibt eine <u>künstliche Intelligenz</u> (Claude von Anthropic), nicht ein Mensch. Die Tipps im Formular-Modus hat eine KI vorab geschrieben.</p>
+<p>Programmcode prüft, dass jede Aussage <u>wörtlich in einem amtlichen Text</u> steht. Fehler sind trotzdem möglich – prüfen Sie wichtige Angaben.</p>
+<small>Hinweis nach Artikel 50 der KI-Verordnung (EU) 2024/1689. Die Begleiter-Bilder sind KI-erzeugt und zeigen keine echten Personen.</small>
+</div>
+<div class="kachel" data-auf>
+<h3>Datenschutz</h3>
+<ul>
+<li><b>Fragen stellen:</b> Ihre Frage geht verschlüsselt an diesen Server und zur Beantwortung an Anthropic (USA). Sie wird <u>nicht gespeichert</u>; gespeichert wird nur, was eine Anfrage gekostet hat – ohne Frage und ohne Antwort.</li>
+<li><b>Antrag ausfüllen:</b> Ihre Eingaben <u>verlassen Ihr Gerät nicht</u>. Das ausgefüllte PDF entsteht in Ihrem Browser.</li>
+<li>Kein Konto, keine Cookies, keine Werbung, keine Besucheranalyse, keine fremden Schriften oder Dienste im Browser.</li>
+<li>Fragen mit Kontonummer, E-Mail-Adresse oder Telefonnummer werden abgewiesen.</li>
+</ul>
+</div>
+<div class="kachel" data-auf>
+<h3>Rechtliches</h3>
+<ul>
+<li>Verarbeitet wird nur, was zur Antwort nötig ist, und nur so lange, bis sie da ist (Datenschutz-Grundverordnung, Artikel 5 und 6). Sie haben die Rechte aus den Artikeln 15 bis 21, etwa auf Auskunft.</li>
+<li>Die Formulare sind die <u>unveränderten amtlichen Vordrucke</u> der Bundesagentur für Arbeit, Stand 10/2026, mit Quellenlink.</li>
+<li>Die Antworten sind allgemeine Informationen, keine Rechtsdienstleistung im Sinne des Rechtsdienstleistungsgesetzes.</li>
+</ul>
+<small>Verantwortlich: Daniel Hütte · Kontakt über <a href="https://github.com/DanielHuette" target="_blank" rel="noopener">github.com/DanielHuette</a> · Datenverarbeitung durch Anthropic: <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Datenschutzhinweise von Anthropic</a></small>
+</div>
+</div>
 </div></section>
 
-<section class="tief" id="entwickler"><div class="blatt">
-<h2 data-auf>Für Entwickler: wie gut er ist und wie er arbeitet</h2>
+<section class="tief entwickler" id="entwickler" data-bereich><div class="blatt">
+<p class="vorzeile" data-auf>Für Entwickler</p>
+<h2 data-auf>Wie gut er ist und wie er arbeitet</h2>
 <p class="unter" data-auf id="messung-text"></p>
 <div class="zahlen" id="kopfzahlen"></div>
-<h3 data-auf>So entsteht eine Antwort</h3>
-<ol class="ablauf" data-auf>
+<h3 data-auf>So entsteht eine Antwort im Chat</h3>
+<ol class="schritte-technik" data-auf>
 <li>Claude Haiku erkennt die Sprache und macht aus der Frage, mit Blick auf das bisherige Gespräch, deutsche Suchbegriffe mit den amtlichen Fachwörtern.</li>
 <li>Eine Stichwortsuche findet die zehn passendsten Stellen aus Gesetz, Merkblättern und Seiten der Bundesagentur.</li>
 <li>Claude Haiku antwortet nur aus diesen Stellen und nennt zu jeder Aussage ein wörtliches Zitat; Einzelfälle gibt es an die Beratung weiter.</li>
 <li>Programmcode prüft, ob jedes Zitat wörtlich in der genannten Quelle steht. Fehlt ein Zitat, ist es falsch oder ist Haiku unsicher, antwortet Claude Sonnet neu.</li>
 <li>Kann auch Sonnet nichts belegen, sagt der Chatbot, dass er keine sichere Antwort hat.</li>
 </ol>
+<h3 data-auf>So entstehen die Tipps im Formular-Modus</h3>
+<ol class="schritte-technik" data-auf>
+<li>Programmcode liest aus den 17 amtlichen PDF-Formularen jede nummerierte Frage, ihre Felder, Antwortmöglichkeiten, Sprungverweise („weiter mit …“), Anlagenverweise und Verweise auf die amtlichen Ausfüllhinweise.</li>
+<li>Claude Haiku schreibt zu jeder Frage einen kurzen Tipp mit wörtlichem Beleg aus Formular, Ausfüllhinweisen oder Merkblatt und übersetzt Frage, Tipp und Antwortmöglichkeiten in vier Sprachen.</li>
+<li>Programmcode prüft jeden Beleg und jede Übersetzung; was nicht besteht, schreibt Claude Sonnet neu oder es entfällt. Im Browser läuft danach keine KI mehr.</li>
+</ol>
+<p class="klein" id="tipp-zahlen"></p>
 <h3 data-auf>Kombinationen</h3>
 <div class="scroll" data-auf><table id="kombinationen"></table></div>
 <h3 data-auf>Einzelne Modelle</h3>
@@ -191,9 +275,10 @@ tr.mark td { font-weight:700; background:var(--papier-tief); }
 </main>
 
 <footer class="fuss"><div class="blatt">
-<div><b>Antragshelfer</b>Auskunft zum Grundsicherungsgeld aus amtlichen Texten</div>
-<div><b>Quelltext</b><a href="https://github.com/DanielHuette/Antragshelfer" target="_blank" rel="noopener">github.com/DanielHuette/Antragshelfer</a></div>
+<div><b>Antragshelfer</b>Inoffizielle Hilfe zum Grundsicherungsgeld aus amtlichen Texten</div>
 <div><b>Kein Angebot einer Behörde</b>Privates Projekt von Daniel Hütte. Keine Rechtsberatung.</div>
+<div><b>KI-Hinweis</b>Antworten und Tipps erzeugt eine KI. Verbindlich entscheidet Ihr Jobcenter.</div>
+<div><b>Quelltext</b><a href="https://github.com/DanielHuette/Antragshelfer" target="_blank" rel="noopener">github.com/DanielHuette/Antragshelfer</a></div>
 </div></footer>
 
 <script src="bausteine/menue.js"></script>
@@ -253,11 +338,12 @@ function answerHtml(result) {
     <small>${escape(c.stand)}</small></div>`).join('');
   return `<b>${HEADINGS[result.status] || ''}</b>
     <div class="antwort-text" dir="auto">${escape(result.answer)}</div>
-    ${quotes ? `<div class="stellen">${quotes}</div>` : ''}`;
+    ${quotes ? `<div class="stellen">${quotes}</div>` : ''}
+    <div class="ki-hinweis">Antwort einer KI · keine Rechtsberatung</div>`;
 }
 
 function greet() {
-  bubble('antwort-blase', '<div class="antwort-text">Guten Tag. Was möchten Sie zum Grundsicherungsgeld wissen? Schreiben Sie Ihre Frage unten hinein oder tippen Sie auf ein Beispiel.</div>');
+  bubble('antwort-blase', '<div class="antwort-text">Guten Tag. Ich bin ein KI-Chatbot. Was möchten Sie zum Grundsicherungsgeld wissen? Schreiben Sie Ihre Frage unten hinein oder tippen Sie auf ein Beispiel.</div>');
 }
 
 async function send(question) {
@@ -357,7 +443,33 @@ async function loadMeasurement() {
   document.getElementById('messung-methode').textContent = `Preise geprüft am ${measured.prices_checked}. Ob eine Antwort richtig ist und ob sie etwas erfindet, bewertet Claude Sonnet anhand der Musterantwort und der zitierten Quellenstellen. Ob die Quelle stimmt und ob Zitate wörtlich stehen, prüft Programmcode. Kombinationen sind aus den gespeicherten Antworten der Einzelmodelle berechnet. Wiederholte Läufe derselben Lösung schwanken, weil die Modelle nicht jedes Mal gleich antworten: zwischen 72 und 84 % richtig, 92 bis 100 % richtige Quelle und 0 bis 4 erfundene Antworten je 86 Fragen.`;
   document.getElementById('quellen').innerHTML = '<tr><th>Quelle</th><th class="num">Abschnitte</th><th>Stand</th></tr>' + measured.sources.map((s) => `<tr><td><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.title)}</a></td><td class="num">${s.passages}</td><td>${escape(s.stand)}</td></tr>`).join('');
 }
+async function loadTipFigures() {
+  try {
+    const response = await fetch('formulare/index.json');
+    if (!response.ok) return;
+    const { forms, cost_usd: cost } = await response.json();
+    const questions = forms.reduce((sum, form) => sum + form.questions, 0);
+    const tips = forms.reduce((sum, form) => sum + form.tips, 0);
+    document.getElementById('tipp-zahlen').textContent = `${forms.length} Formulare, ${questions} Fragen; ${tips} davon haben einen belegten Tipp in fünf Sprachen. Alle Tipps zusammen haben einmalig ${dollar(cost)} gekostet.`;
+  } catch (error) {
+    return;
+  }
+}
+
+function trackSections() {
+  const links = new Map([...document.querySelectorAll('.bereich-leiste a')].map((link) => [link.hash.slice(1), link]));
+  const observer = new IntersectionObserver((entries) => {
+    entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+      const id = entry.target.id || 'oben';
+      links.forEach((link, key) => link.classList.toggle('jetzt', key === id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('[data-bereich]').forEach((section) => observer.observe(section));
+}
+
 loadMeasurement();
+loadTipFigures();
+trackSections();
 reveal(document.querySelectorAll('[data-auf]'));
 </script>
 </body>
