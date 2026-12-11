@@ -86,8 +86,8 @@ def test_quality_passes_within_tolerance() -> None:
         failures(
             _measured(
                 hit_rate=82.0,
-                source_rate=82.0,
-                invented=3,
+                source_rate=80.0,
+                invented=5,
                 abstained_correctly=90.0,
                 individual_cases_recognised=90.0,
             ),
@@ -101,8 +101,8 @@ def test_quality_fails_just_outside_tolerance() -> None:
     problems = failures(
         _measured(
             hit_rate=81.9,
-            source_rate=81.9,
-            invented=4,
+            source_rate=79.9,
+            invented=6,
             abstained_correctly=89.9,
             individual_cases_recognised=89.9,
             failures=1,

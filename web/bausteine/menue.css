@@ -1,0 +1,27 @@
+.mm { position: fixed; z-index: 60; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px 6px 18px; border-radius: 14px; background: var(--mm-grund, #fff); color: var(--mm-text, #1d1d1b); box-shadow: 0 6px 24px rgba(40, 28, 20, .16); font-size: 16px; }
+.mm-name { font-weight: 600; text-decoration: none; color: inherit; margin-right: auto; white-space: nowrap; }
+.mm-ziel { white-space: nowrap; }
+.mm-nur-handy { display: none; }
+.mm-knopf { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--mm-linie, rgba(0, 0, 0, .2)); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.mm-knopf i { position: relative; width: 18px; height: 12px; }
+.mm-knopf i::before, .mm-knopf i::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: transform 260ms cubic-bezier(.22, 1, .36, 1); }
+.mm-knopf i::before { top: 1px; }
+.mm-knopf i::after { bottom: 1px; }
+.mm.offen .mm-knopf i::before { transform: translateY(4px) rotate(45deg); }
+.mm.offen .mm-knopf i::after { transform: translateY(-4px) rotate(-45deg); }
+.mm-liste { position: absolute; top: calc(100% + 6px); right: 0; min-width: min(320px, calc(100vw - 24px)); max-height: calc(100svh - 96px); overflow: auto; margin: 0; padding: 10px; list-style: none; border-radius: 14px; background: var(--mm-grund, #fff); box-shadow: 0 14px 40px rgba(40, 28, 20, .22); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 240ms cubic-bezier(.22, 1, .36, 1), transform 240ms cubic-bezier(.22, 1, .36, 1), visibility 0s 240ms; }
+.mm.offen .mm-liste { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.mm-liste a { display: block; padding: 12px 14px; border-radius: 9px; color: inherit; text-decoration: none; font-size: 17px; }
+.mm-liste a:hover, .mm-liste a:focus-visible { background: var(--mm-marke, rgba(0, 0, 0, .08)); }
+[data-menue] a[aria-current] { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--mm-akzent, currentColor); }
+.mm-liste .mm-trenner { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--mm-linie, rgba(0, 0, 0, .2)); }
+.mm a:focus-visible, .mm-knopf:focus-visible { outline: 2px solid var(--mm-akzent, currentColor); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .mm { top: 8px; left: 8px; right: 8px; padding-left: 14px; }
+  .mm-liste { left: 0; right: 0; }
+  .mm-ziel.mm-nur-rechner { display: none; }
+  .mm-nur-handy { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-liste, .mm-knopf i::before, .mm-knopf i::after { transition: none; }
+}

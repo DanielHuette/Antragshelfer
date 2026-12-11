@@ -8,7 +8,7 @@ A chatbot that answers questions about the German Grundsicherungsgeld (formerly 
 
 ![Demo: a question in Ukrainian is answered with quotes from the law](docs/demo.gif)
 
-**Measured on 86 questions:** the system in production answers **83.6 %** of the real questions correctly, cites the right source in **98.1 %** of its answers, invents **0** answers, recognises **100.0 %** of the questions the sources cannot answer and **100.0 %** of the individual cases, and costs **$7.22 per 1,000 questions**, 57 % less than Claude Sonnet alone (88.5 % correct, 0 invented, $16.66). Claude Sonnet alone answers more questions, but decides 5 of 12 individual cases itself instead of referring them. Claude Haiku alone: 73.8 % correct, 8 invented, $0.86.
+**Measured on 86 questions:** the system in production answers **83.6 %** of the real questions correctly, cites the right source in **98.1 %** of its answers, invents **0** answers, recognises **100.0 %** of the questions the sources cannot answer and **100.0 %** of the individual cases, and costs **$7.22 per 1,000 questions**, 57 % less than Claude Sonnet alone (88.5 % correct, 0 invented, $16.66). Claude Sonnet alone answers more questions, but decides 5 of 12 individual cases itself instead of referring them. Claude Haiku alone: 73.8 % correct, 8 invented, $0.86. Repeated runs of the same system vary because the models do not answer identically each time: between 72 and 84 % correct, 92 to 100 % right sources and 0 to 4 invented answers per 86 questions; the invented ones are unsupported side sentences next to a correct core answer.
 
 ## How a question is answered
 
@@ -95,7 +95,7 @@ uv run antragshelfer serve                           # web API on port 8000
 
 ## On the server
 
-Everything runs on a private Hostinger server; GitHub only holds the code. A systemd timer (`deploy/antragshelfer-aktualisieren.timer`) fetches every new commit, runs ruff, mypy and pytest, and, when prompts, answering rules, model choice, sources or test set changed, the quality measurement against `results/quality_baseline.json`. Only if everything passes does the new version replace the running demo; otherwise the last passing version stays online. The demo refuses questions with account numbers, e-mail addresses or phone numbers, stores no questions and stops at a daily budget.
+Everything runs on a private Hostinger server; GitHub only holds the code. A systemd timer (`deploy/antragshelfer-aktualisieren.timer`) fetches every new commit, runs ruff, mypy and pytest, and, when prompts, answering rules, model choice, sources or test set changed, the quality measurement against `results/quality_baseline.json`. It fails if correct answers or right sources drop more than 8 or 10 points, more than 4 answers are invented than in the baseline, or recognised refusals drop more than 10 points; these margins cover the measured run-to-run variance. Only if everything passes does the new version replace the running demo; otherwise the last passing version stays online. The demo refuses questions with account numbers, e-mail addresses or phone numbers, stores no questions and stops at a daily budget.
 
 ## Limits
 

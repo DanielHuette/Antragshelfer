@@ -13,6 +13,8 @@ from antragshelfer.sources import Passage, normalize
 ANSWERED = "answered"
 NOT_COVERED = "not_covered"
 INDIVIDUAL_CASE = "individual_case"
+UNDERSTOOD = "understood"
+UNREADABLE = "unreadable"
 STATUSES = frozenset({ANSWERED, NOT_COVERED, INDIVIDUAL_CASE})
 SEARCH_LIMIT = 10
 QUERY_MAX_TOKENS = 300
@@ -191,7 +193,7 @@ class Helper:
             result.answer,
             result.language,
             result.citations,
-            (Step(HAIKU.key, "understood", (), cost, latency), *result.steps),
+            (Step(HAIKU.key, UNDERSTOOD, (), cost, latency), *result.steps),
             result.cost_usd + cost,
             result.latency_ms + latency,
         )
@@ -247,7 +249,7 @@ class Helper:
             draft = draft_from_payload(reply.payload)
         except ResponseFormatError as error:
             step = Step(
-                spec.key, "unreadable", (str(error),), reply.cost_usd, reply.latency_ms, True, False
+                spec.key, UNREADABLE, (str(error),), reply.cost_usd, reply.latency_ms, True, False
             )
             return None, [str(error)], step
         problems = evidence_problems(draft, passages)

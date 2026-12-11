@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from antragshelfer.answering import Helper, Result
+from antragshelfer.answering import UNDERSTOOD, Helper, Result
 from antragshelfer.config import Settings
 from antragshelfer.errors import ProviderError
 from antragshelfer.models import CostLedger, Gateway
@@ -93,7 +93,7 @@ def answer_out(result: Result) -> AnswerOut:
             )
             for citation in result.citations
         ],
-        models=[step.model for step in result.steps[1:]],
+        models=[step.model for step in result.steps if step.status != UNDERSTOOD],
         cost_usd=f"{result.cost_usd:.6f}",
         seconds=round(result.latency_ms / 1000, 1),
     )

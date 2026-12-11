@@ -15,6 +15,9 @@ TRAEFIK_FILE = Path("/data/coolify/proxy/dynamic/antragshelfer.yaml")
 API_CONTAINER = "antragshelfer-api"
 APP_UID = 10001
 HEALTH_URL = "http://127.0.0.1:8000/antragshelfer/api/gesund"
+MEASUREMENT_FILE = "messung.json"
+STATUS_FILE = "status.json"
+GENERATED_FILES = frozenset({MEASUREMENT_FILE, STATUS_FILE})
 WAIT_SECONDS = 120
 POLL_SECONDS = 2
 
@@ -92,9 +95,17 @@ def install_routes(code_dir: Path) -> None:
 
 def publish_page(code_dir: Path) -> None:
     page = code_dir / "web"
-    for source in sorted(path for path in page.rglob("*") if path.is_file()):
-        replace_file(source, WEB_DIR / source.relative_to(page))
-    replace_file(code_dir / "results" / "summary.json", WEB_DIR / "messung.json")
+    wanted = {path.relative_to(page) for path in page.rglob("*") if path.is_file()}
+    for name in sorted(wanted):
+        replace_file(page / name, WEB_DIR / name)
+    replace_file(code_dir / "results" / "summary.json", WEB_DIR / MEASUREMENT_FILE)
+    for stale in sorted(path for path in WEB_DIR.rglob("*") if path.is_file()):
+        name = stale.relative_to(WEB_DIR)
+        if name not in wanted and name.name not in GENERATED_FILES:
+            stale.unlink()
+    for folder in sorted((p for p in WEB_DIR.rglob("*") if p.is_dir()), reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
 
 
 def write_status(passed: bool, commit: str) -> None:
@@ -108,7 +119,7 @@ def write_status(passed: bool, commit: str) -> None:
     }
     temporary = WEB_DIR / ".status.json.tmp"
     temporary.write_text(json.dumps(status) + "\n", encoding="utf-8")
-    temporary.replace(WEB_DIR / "status.json")
+    temporary.replace(WEB_DIR / STATUS_FILE)
 
 
 def deploy(code_dir: Path, settings: Settings) -> None:

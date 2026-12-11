@@ -9,9 +9,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from antragshelfer.answering import ANSWERED, SEARCH_LIMIT, Helper, Query, Result
+from antragshelfer.answering import ANSWERED, Helper, Query, Result
 from antragshelfer.errors import BudgetExceededError, ProviderError
-from antragshelfer.models import ANTHROPIC, HAIKU, SONNET, Gateway, ModelSpec
+from antragshelfer.models import HAIKU, SONNET, Gateway, ModelSpec
 from antragshelfer.prompts import JUDGE_SYSTEM, judge_prompt
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import Passage
@@ -128,7 +128,7 @@ def run_model(
             raise BudgetExceededError(f"budget used up before {spec.key} answered {item.id}")
         query = queries[item.id]
         try:
-            result = helper.answer(item.question, query, index.search(query.search, SEARCH_LIMIT))
+            result = helper.answer(item.question, query, helper.search(query))
         except ProviderError as error:
             logger.warning("%s failed on %s: %s", spec.key, item.id, error)
             store.add({"key": item.id, "error": str(error), "cost_usd": "0"})
@@ -200,7 +200,3 @@ def judge_answers(
 
 def anthropic_money_left(raw: Path, budget: Decimal) -> MoneyLeft:
     return lambda: budget - anthropic_spent(raw)
-
-
-def is_anthropic(spec: ModelSpec) -> bool:
-    return spec.provider == ANTHROPIC

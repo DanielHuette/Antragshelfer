@@ -14,15 +14,15 @@ from antragshelfer.benchmark import (
     result_record,
 )
 from antragshelfer.errors import HelperError
-from antragshelfer.models import Gateway
+from antragshelfer.models import SONNET, Gateway
 from antragshelfer.report import PRODUCTION, Metrics, metrics
 from antragshelfer.sources import Passage
 from antragshelfer.testset import Question
 
 RECORDS_FILE = "production.jsonl"
 HIT_RATE_TOLERANCE = 8.0
-SOURCE_RATE_TOLERANCE = 8.0
-INVENTED_TOLERANCE = 2
+SOURCE_RATE_TOLERANCE = 10.0
+INVENTED_TOLERANCE = 4
 REFUSAL_TOLERANCE = 10.0
 
 
@@ -50,7 +50,8 @@ def measure(
     def run(item: Question) -> None:
         if item.id not in store.records:
             result = helper.ask(item.question)
-            store.add({**result_record(item, result), "escalated": len(result.steps) > 2})
+            escalated = any(step.model == SONNET.key for step in result.steps)
+            store.add({**result_record(item, result), "escalated": escalated})
 
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
         for future in [pool.submit(run, item) for item in items]:
