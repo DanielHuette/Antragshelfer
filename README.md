@@ -8,7 +8,7 @@ Two ways of help with the German Grundsicherungsgeld. **Mode 1** is a chatbot th
 
 ![Demo: a question in Ukrainian is answered with quotes from the law](docs/demo.gif)
 
-**Measured on 101 questions:** the system in production answers **98.7 %** of the real questions correctly, cites the right source in **100.0 %** of its answers, invents **1** answers, recognises **100.0 %** of the questions the sources cannot answer and **92.3 %** of the individual cases, and costs **$6.44 per 1,000 questions**, 71 % less than Claude Sonnet alone (96.1 % correct, 0 invented, $22.26). The first model is Gemini 3.8 Flash; Claude Sonnet only steps in when Gemini is unsure, finds nothing or cannot back its answer. Claude Haiku alone: 81.6 % correct, 4 invented, $1.21. Repeated runs vary because the models do not answer identically each time; with Claude Haiku as first model, several runs ranged from 82.6 to 97.1 % correct, which is why production now starts with Gemini. Invented answers are mostly an unsupported side sentence next to a correct core answer.
+**Measured on 101 questions:** the system in production answers **92.1 %** of the real questions correctly, cites the right source in **100.0 %** of its answers, invents **0** answers, recognises **75.0 %** of the questions the sources cannot answer and **92.3 %** of the individual cases, and costs **$10.40 per 1,000 questions**, 55 % less than Claude Sonnet alone (97.4 % correct, 0 invented, $23.01). The first model is Gemini 3.8 Flash; Claude Sonnet only steps in when Gemini is unsure, finds nothing or cannot back its answer. Claude Haiku alone: 72.4 % correct, 2 invented, $1.80. Repeated runs vary because the models do not answer identically each time; with Claude Haiku as first model, several runs ranged from 82.6 to 97.1 % correct, which is why production now starts with Gemini. Invented answers are mostly an unsupported side sentence next to a correct core answer.
 
 ## How a question is answered
 
@@ -31,8 +31,11 @@ flowchart LR
 | Find passages | code | keyword ranking (BM25) over 913 passages per search, results merged by rank (reciprocal rank fusion), top 14 |
 | Answer | Gemini 3.8 Flash (OpenRouter) | only from the passages; status `answered`, `not_covered` or `individual_case` |
 | Check quotes | code | each quote at least 20 characters and found word for word in the cited passage |
+| Check every sentence | Claude Haiku | every factual sentence needs a word-for-word quote; a sentence without one is searched for in all passages and gets the found source; if none backs it, Claude Sonnet answers again, and a sentence Sonnet cannot back is dropped |
 | Second opinion | Claude Sonnet | only when a quote fails, Gemini marks itself unsure, finds nothing in the passages or answers in German to a question in another language |
 | Last resort | code | an answer no model can back is replaced by "ask your Jobcenter" |
+
+The sentence check was added on 11 December 2026: the rows for Claude Haiku, Claude Sonnet and Gemini 3.8 Flash include it, the other models were measured without it.
 
 Every model call goes through one gateway (`models.Gateway`) that prices it and writes it to a cost ledger, and the decision which model answers lives in one function (`answering.needs_second_model`). A cost guard can take over exactly these two places.
 
@@ -46,19 +49,19 @@ The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the quest
 
 | System | Correct answers | Right source | Invented | Not in sources: said so | Individual case recognised | Cost per 1,000 questions | Median time |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(production)** | 98.7 % | 100.0 % | 1 | 100.0 % | 92.3 % | $6.44 | 5.1 s |
-| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
-| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
-| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
-| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $21.32 | 32.3 s |
-| Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
-| Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
-| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
-| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 5 | 100.0 % | 92.3 % | $14.12 | 11.0 s |
-| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 1 | 100.0 % | 92.3 % | $7.89 | 4.6 s |
-| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 90.8 % | 98.6 % | 4 | 91.7 % | 92.3 % | $3.35 | 4.2 s |
+| DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 100.0 % | 0 | 100.0 % | 92.3 % | $12.14 | 9.9 s |
+| GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.90 | 4.9 s |
+| Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $12.03 | 5.9 s |
+| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 97.4 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.04 | 35.3 s |
+| Claude Sonnet 5.5 | 97.4 % | 100.0 % | 0 | 100.0 % | 92.3 % | $23.01 | 8.8 s |
+| Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 3 | 100.0 % | 92.3 % | $11.11 | 11.7 s |
+| Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 5 | 100.0 % | 92.3 % | $14.61 | 11.7 s |
+| Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 | 93.4 % | 100.0 % | 1 | 100.0 % | 100.0 % | $12.66 | 7.6 s |
+| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(production)** | 92.1 % | 100.0 % | 0 | 75.0 % | 92.3 % | $10.40 | 7.2 s |
+| Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 92.1 % | 100.0 % | 1 | 100.0 % | 100.0 % | $10.27 | 7.4 s |
+| Gemini 3.8 Flash | 89.5 % | 100.0 % | 0 | 75.0 % | 92.3 % | $4.34 | 6.6 s |
 | GPT-5.6 Luna | 85.5 % | 98.5 % | 2 | 100.0 % | 92.3 % | $1.36 | 4.3 s |
-| Claude Haiku 5.5 | 81.6 % | 98.4 % | 4 | 91.7 % | 92.3 % | $1.21 | 4.1 s |
+| Claude Haiku 5.5 | 72.4 % | 100.0 % | 2 | 100.0 % | 100.0 % | $1.80 | 5.5 s |
 | DeepSeek V4.1 Flash | 64.5 % | 100.0 % | 0 | 100.0 % | 38.5 % | $1.55 | 9.1 s |
 | Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
 | Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
@@ -66,7 +69,7 @@ The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the quest
 | Qwen 3.8 Flash | 14.5 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.53 | 27.2 s |
 
 
-Correct answers per language in production: ar 100.0 %, de 100.0 %, en 100.0 %, ru 100.0 %, tr 100.0 %, uk 88.9 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
+Correct answers per language in production: ar 100.0 %, de 100.0 %, en 100.0 %, ru 100.0 %, tr 100.0 %, uk 83.3 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
 
 ## Form guide (mode 2)
 
