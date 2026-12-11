@@ -63,6 +63,25 @@ h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .marke.rot { background: #fff; border: 1px solid var(--rot); color: var(--rot); }
 .marken { display: flex; flex-wrap: wrap; gap: 8px; }
 
+.schalter { display: inline-flex; gap: 4px; padding: 4px; margin-left: auto; border-radius: 999px; background: var(--creme-tief); border: 1px solid var(--linie); }
+.schalter a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; color: var(--tinte); white-space: nowrap; transition: background 200ms; }
+.schalter a small { font-size: 12px; font-weight: 700; color: var(--tinte-leise); }
+.schalter a:hover { background: var(--karte); }
+.schalter a[aria-current="page"] { background: var(--apricot-kraeftig); }
+.schalter a[aria-current="page"] small { color: var(--tinte); }
+.mm .mm-name { margin-right: 0; }
+.schalter .kurz { display: none; }
+@media (max-width: 560px) {
+  .mm { gap: 8px; padding-left: 12px; }
+  .mm .mm-name { font-size: 0; }
+  .mm .mm-name::before { margin-right: 0; }
+  .schalter { margin-left: 0; }
+  .schalter a { padding: 7px 12px; font-size: 14px; }
+  .schalter a small, .schalter .lang { display: none; }
+  .schalter .kurz { display: inline; }
+  .mm-knopf { margin-left: auto; padding: 8px 10px; }
+}
+
 .bereich-leiste { position: fixed; right: 22px; top: 50%; z-index: 40; display: grid; gap: 12px; transform: translateY(-50%); list-style: none; padding: 0; }
 .bereich-leiste a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 13px; text-decoration: none; color: var(--tinte-leise); }
 .bereich-leiste a span { opacity: 0; transform: translateX(6px); transition: opacity 240ms, transform 240ms var(--weich); padding: 2px 8px; border-radius: 999px; background: var(--karte); }

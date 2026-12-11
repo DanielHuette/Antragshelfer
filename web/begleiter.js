@@ -129,7 +129,7 @@ function pickLanguage() {
 }
 
 function applyLanguage() {
-  document.documentElement.lang = state.lang;
+  $('modus2').lang = state.lang;
   $('sprache').value = state.lang;
   document.querySelectorAll('[data-t]').forEach((node) => { node.textContent = t(node.dataset.t); });
   const rtl = state.lang === 'ar';

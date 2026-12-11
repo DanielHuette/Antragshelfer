@@ -33,15 +33,19 @@
 .ablauf b { display: block; }
 .kachel h3 { display: flex; align-items: center; gap: 10px; }
 .kachel .nummer { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--apricot); font-weight: 800; }
-.chat-bereich { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 44px; align-items: start; margin-top: 30px; }
-.chat { display: flex; flex-direction: column; height: min(660px, calc(100svh - 150px)); min-height: 470px; border-radius: 22px; overflow: hidden; background: var(--karte); border: 1px solid var(--linie); box-shadow: var(--schatten); }
-.chat-kopf { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--gelb-hell); border-bottom: 1px solid var(--linie); }
+.chat-bereich { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: stretch; margin-top: 30px; }
+.beraterin { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; }
+.beraterin img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 50% 20%; border-radius: 28px; box-shadow: 0 40px 70px -36px rgba(120, 64, 24, 0.7); transition: opacity 300ms; }
+.beraterin .unter { margin-top: 0; }
+.hinweis-klein { margin-top: 10px; font-size: 15px; color: var(--tinte-leise); }
+.chat { display: flex; flex-direction: column; height: min(720px, calc(100svh - 150px)); min-height: 520px; border-radius: 22px; overflow: hidden; background: #fbd9bf; border: 2px solid var(--apricot-kraeftig); box-shadow: 0 30px 60px -30px rgba(160, 80, 30, 0.65); }
+.chat-kopf { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--apricot-kraeftig); }
 .chat-kopf img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
 .chat-kopf b { display: block; }
-.chat-kopf span { font-size: 13px; color: var(--tinte-leise); }
+.chat-kopf span { font-size: 13px; color: var(--tinte); }
 .verlauf { flex: 1; overflow: auto; padding: 18px; display: grid; align-content: start; gap: 14px; }
-.frage-blase { justify-self: end; max-width: 85%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--apricot-hell); }
-.antwort-blase { max-width: 94%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--creme); border: 1px solid var(--linie); }
+.frage-blase { justify-self: end; max-width: 85%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--gelb); }
+.antwort-blase { max-width: 94%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #fffdf9; box-shadow: 0 6px 16px -10px rgba(120, 64, 24, 0.5); }
 .antwort-blase b { display: block; font-size: 13px; color: var(--tinte-leise); }
 .antwort-text { white-space: pre-line; }
 .ki-hinweis { margin-top: 8px; font-size: 12px; color: var(--tinte-leise); }
@@ -53,7 +57,7 @@
 .warte i:nth-child(2) { animation-delay: 0.15s; } .warte i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes punkt { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
 .vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 10px; }
-.eingabe { display: flex; gap: 10px; align-items: flex-end; padding: 12px 18px 18px; border-top: 1px solid var(--linie); }
+.eingabe { display: flex; gap: 10px; align-items: flex-end; padding: 12px 18px 18px; border-top: 1px solid rgba(160, 80, 30, 0.25); background: #f9cfb0; }
 textarea { flex: 1; min-height: 54px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; color: var(--tinte); font: inherit; resize: vertical; }
 .meldung { padding: 0 18px 10px; font-size: 14px; }
 .ausfuellen { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 48px; align-items: center; margin-top: 10px; }
@@ -79,6 +83,8 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 @media (max-width: 960px) {
   .einstieg, .chat-bereich, .ausfuellen, .zwei-spalten, .wichtig { grid-template-columns: minmax(0, 1fr); }
   .begleiterin { max-width: 380px; }
+  .beraterin { grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
+  .beraterin img { min-height: 0; height: 200px; border-radius: 20px; }
   .sprechblase { left: auto; right: -8px; bottom: 18px; }
   .zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -93,17 +99,96 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
   .warte i { animation: none; opacity: 1; }
   .modus { transition: none; }
 }
+
+.leiste { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 999px; background: var(--karte); border: 1px solid var(--linie); box-shadow: var(--schatten); font-size: 14px; }
+.leiste select { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--linie); background: var(--creme); font: inherit; }
+.start { padding: 124px 0 70px; }
+.start-raster { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 46px; align-items: start; }
+.start-raster > img { position: sticky; top: 100px; }
+#start-text .leiste { margin-bottom: 18px; }
+.start-raster img { border-radius: 28px; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: 0 40px 70px -36px rgba(120, 64, 24, 0.7); }
+.wahl { display: grid; gap: 14px; margin-top: 26px; }
+.wahl button { display: grid; gap: 4px; padding: 18px 22px; text-align: start; border-radius: var(--rund); border: 1px solid var(--linie); background: var(--karte); box-shadow: var(--schatten); font: inherit; color: inherit; cursor: pointer; transition: transform 220ms var(--weich); }
+.wahl button:hover { transform: translateY(-3px); }
+.wahl button b { font-size: 20px; }
+.wahl button span { color: var(--tinte-leise); }
+.wahl .erst { background: var(--apricot-hell); }
+.anlagen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.start .marken { margin-top: 20px; }
+.arbeit { display: none; padding: 92px 0 40px; }
+.arbeit.an { display: block; }
+.arbeit-raster { width: min(1400px, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr); gap: 24px; align-items: start; }
+.formular-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.formular-kopf h1 { font-size: clamp(22px, 2.2vw, 30px); }
+.fortschritt { height: 8px; border-radius: 999px; background: var(--apricot-hell); overflow: hidden; margin-bottom: 12px; }
+.fortschritt i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--apricot-kraeftig); transition: width 500ms var(--weich); }
+.blattansicht { position: relative; height: calc(100svh - 200px); min-height: 480px; overflow: auto; border-radius: 18px; background: #ede2d2; border: 1px solid var(--linie); padding: 14px; }
+.seite { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.35); }
+.seite canvas { display: block; width: 100%; height: auto; }
+.feldlage { position: absolute; inset: 0; }
+.feldlage input, .feldlage textarea { position: absolute; margin: 0; padding: 0 3px; border: 0; border-radius: 2px; background: rgba(252, 220, 198, 0.35); color: #111; font-family: Arial, sans-serif; resize: none; transition: background 200ms, box-shadow 200ms; }
+.feldlage input[type="checkbox"], .feldlage input[type="radio"] { padding: 0; accent-color: var(--apricot-kraeftig); }
+.feldlage .aktiv { background: rgba(249, 213, 110, 0.55); box-shadow: 0 0 0 2px var(--apricot-kraeftig); }
+.seitenzahl { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--tinte-leise); }
+.begleitung { position: sticky; top: 92px; display: grid; gap: 14px; max-height: calc(100svh - 104px); overflow: auto; padding: 4px 6px 12px; }
+.person { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: end; }
+.person img { width: 180px; height: 240px; object-fit: cover; object-position: 50% 15%; border-radius: 18px; box-shadow: var(--schatten); transition: opacity 260ms; }
+.person .name { font-size: 13px; color: var(--tinte-leise); }
+.blase { padding: 18px 20px; border-radius: 20px 20px 20px 6px; background: var(--karte); border: 2px solid var(--apricot); box-shadow: var(--schatten); }
+.blase .ort { font-size: 13px; font-weight: 700; color: var(--tinte-leise); }
+.blase .frage { margin-top: 6px; font-size: 19px; font-weight: 700; line-height: 1.3; }
+.blase .uebersetzt { margin-top: 4px; font-size: 16px; color: var(--tinte-leise); }
+.blase .tipp { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--gelb-hell); }
+.blase .tipp.warnt { background: var(--apricot-hell); }
+.blase .tipp small, .blase .notiz { display: block; margin-top: 6px; font-size: 12px; color: var(--tinte-leise); }
+.blase details { margin-top: 10px; font-size: 15px; }
+.blase summary { cursor: pointer; font-weight: 600; }
+.blase details p { margin-top: 6px; }
+.eingaben { display: grid; gap: 10px; margin-top: 14px; }
+.eingaben label { display: grid; gap: 4px; font-size: 15px; }
+.eingaben input[type="text"], .eingaben textarea { padding: 9px 11px; border: 1px solid var(--linie); border-radius: 10px; background: #fff; font: inherit; color: var(--tinte); }
+.eingaben textarea { min-height: 70px; }
+.eingaben .wahlfeld { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--linie); background: #fff; cursor: pointer; }
+.wahlfeld input { margin-top: 4px; accent-color: var(--apricot-kraeftig); width: 18px; height: 18px; }
+.wahlfeld span small { display: block; color: var(--tinte-leise); font-size: 13px; }
+.tabelle { overflow-x: auto; }
+.tabelle table { border-collapse: collapse; font-size: 14px; }
+.tabelle th { text-align: start; padding: 4px 6px; font-weight: 600; }
+.tabelle td { padding: 3px; }
+.tabelle input { width: 9em; padding: 6px 8px; border: 1px solid var(--linie); border-radius: 8px; font: inherit; }
+.steuerung { display: flex; flex-wrap: wrap; gap: 8px; }
+.liste { padding: 14px 16px; border-radius: var(--rund); background: var(--karte); border: 1px solid var(--linie); font-size: 14px; }
+.liste ol { margin: 6px 0 0; padding-inline-start: 20px; }
+.liste .fertig { text-decoration: line-through; color: var(--tinte-leise); }
+.liste .jetzt { font-weight: 700; }
+.fertig-blase .knopf { margin-top: 12px; }
+[dir="rtl"] .blase { border-radius: 20px 20px 6px 20px; }
+@media (max-width: 1000px) {
+  .start-raster, .arbeit-raster { grid-template-columns: minmax(0, 1fr); }
+  .start-raster img { max-width: 300px; }
+  .begleitung { position: static; order: -1; max-height: none; overflow: visible; }
+  .blase { max-height: none; }
+  .blattansicht { height: 62svh; min-height: 360px; }
+  .start-raster > img { position: static; }
+}
+@media (max-width: 560px) {
+  .person { grid-template-columns: 120px minmax(0, 1fr); }
+  .person img { width: 120px; height: 160px; }
+}
+#modus2[hidden], #modus1[hidden], .bereich-leiste[hidden] { display: none; }
 </style>
 </head>
 <body>
 <a class="zum-inhalt" href="#inhalt">Zum Inhalt</a>
 <nav class="mm" data-menue aria-label="Hauptmenü">
 <a class="mm-name" href="#oben">Antragshelfer</a>
+<div class="schalter" aria-label="Modus wählen">
+<a href="#fragen" data-modus="1" aria-current="page"><small>Modus 1</small><span class="lang">Fragen stellen</span><span class="kurz">Fragen</span></a>
+<a href="#antrag" data-modus="2"><small>Modus 2</small><span class="lang">Antrag ausfüllen</span><span class="kurz">Antrag</span></a>
+</div>
 <button class="mm-knopf" type="button" aria-expanded="false" aria-controls="menueliste"><i></i>Menü</button>
 <ul class="mm-liste" id="menueliste">
 <li><a href="#so-gehts">So geht’s</a></li>
-<li><a href="#fragen">Fragen stellen</a></li>
-<li><a href="begleiter.html">Antrag ausfüllen</a></li>
 <li><a href="#wichtig">Datenschutz &amp; Hinweise</a></li>
 <li><a href="#entwickler">Für Entwickler</a></li>
 <li class="mm-trenner"><a href="/#projekte">Alle Projekte</a></li>
@@ -120,6 +205,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 </ol>
 
 <main id="oben">
+<div id="modus1">
 <section class="kopf" data-bereich><div class="blatt einstieg" id="inhalt">
 <div>
 <p class="vorzeile" data-laden>Inoffizielle Hilfe zum Grundsicherungsgeld</p>
@@ -133,7 +219,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 </div>
 <div class="modi">
 <a class="modus" href="#fragen" data-laden style="animation-delay:.5s"><small>Modus 1</small><b>Fragen stellen</b><span>Sie fragen, der Chatbot antwortet mit der Stelle aus Gesetz oder Merkblatt.</span><em>Zum Chat</em></a>
-<a class="modus zwei" href="begleiter.html" data-laden style="animation-delay:.62s"><small>Modus 2</small><b>Antrag ausfüllen</b><span>Ihre Begleiterin führt Sie Frage für Frage durch das amtliche Formular.</span><em>Antrag starten</em></a>
+<a class="modus zwei" href="#antrag" data-modus="2" data-laden style="animation-delay:.62s"><small>Modus 2</small><b>Antrag ausfüllen</b><span>Ihre Begleiterin führt Sie Frage für Frage durch das amtliche Formular.</span><em>Antrag starten</em></a>
 </div>
 </div>
 <div class="begleiterin" data-laden style="animation-delay:.3s">
@@ -170,13 +256,15 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <p class="vorzeile" data-auf>Modus 1</p>
 <h2 data-auf>Fragen stellen</h2>
 <div class="chat-bereich">
-<div>
-<p class="unter" data-auf>Schreiben Sie Ihre Frage in das Feld. Die Antwort kommt nur aus <u>amtlichen Texten</u>, und Sie sehen jedes Mal, wo sie steht.</p>
-<div class="kachel" data-auf style="margin-top:22px"><b>Bitte beachten</b>
-<p style="margin-top:6px">Geben Sie <u>keine persönlichen Daten</u> ein, also keinen Namen, keine Kontonummer, keine Gesundheitsdaten. Hier antwortet eine <u>KI</u>; verbindlich entscheidet Ihr Jobcenter.</p></div>
+<div class="beraterin" data-auf>
+<img id="chat-person" src="bilder/frau_grundbild.webp" width="540" height="722" alt="Ihre Begleiterin im Chat, ein KI-erzeugtes Bild">
+<div class="beraterin-text">
+<p class="unter">Schreiben Sie Ihre Frage in das Feld. Die Antwort kommt nur aus <u>amtlichen Texten</u>, und Sie sehen jedes Mal, wo sie steht.</p>
+<p class="hinweis-klein">Bitte <u>keine persönlichen Daten</u> eingeben. Hier antwortet eine <u>KI</u>; verbindlich entscheidet Ihr Jobcenter.</p>
+</div>
 </div>
 <div class="chat" data-auf>
-<div class="chat-kopf"><img src="bilder/frau_grundbild.webp" alt=""><div><b>Antragshelfer</b><span>KI-Chatbot · Auskunft aus Gesetz und Merkblättern</span></div></div>
+<div class="chat-kopf"><div><b>Antragshelfer</b><span>KI-Chatbot · Auskunft aus Gesetz und Merkblättern</span></div></div>
 <div class="verlauf" id="verlauf" aria-live="polite"></div>
 <div class="vorschlaege" id="vorschlaege">
 <button class="knopf" type="button" data-question="Wenn ich etwas dazuverdiene, bekomme ich dann weniger Grundsicherungsgeld?">Dazuverdienen</button>
@@ -204,7 +292,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <span class="marke">Echte Formulare der Bundesagentur für Arbeit</span>
 <span class="marke">Ihre Eingaben bleiben auf Ihrem Gerät</span>
 </div>
-<p data-auf style="margin-top:26px"><a class="knopf haupt" href="begleiter.html">Antrag jetzt ausfüllen</a></p>
+<p data-auf style="margin-top:26px"><a class="knopf haupt" href="#antrag" data-modus="2">Antrag jetzt ausfüllen</a></p>
 </div>
 </div></section>
 
@@ -272,6 +360,54 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <h3 data-auf>Quellen</h3>
 <div class="scroll" data-auf><table id="quellen"></table></div>
 </div></section>
+</div>
+<div id="modus2" hidden>
+<section class="start" id="start"><div class="blatt start-raster">
+<img id="start-bild" src="bilder/frau_grundbild.webp" width="540" height="722" alt="" data-laden>
+<div id="start-text">
+<div class="leiste"><label for="sprache" data-t="sprache">Sprache</label>
+<select id="sprache">
+<option value="de">Deutsch</option>
+<option value="uk">Українська</option>
+<option value="ar">العربية</option>
+<option value="tr">Türkçe</option>
+<option value="en">English</option>
+</select></div>
+<p class="vorzeile" data-laden data-t="vorzeile">Modus 2 · Antrag ausfüllen</p>
+<h1 data-laden style="animation-delay:.12s" data-t="titel">Ich führe Sie durch Ihren Antrag.</h1>
+<p class="unter" data-laden style="animation-delay:.24s" data-t="einleitung">Wir gehen das echte amtliche Formular Frage für Frage durch. Ich erkläre jede Frage in Ihrer Sprache und sage Ihnen, welche Anlagen Sie zusätzlich brauchen.</p>
+<div class="marken" data-laden style="animation-delay:.32s">
+<span class="marke" data-t="marke_geraet">Ihre Eingaben bleiben auf Ihrem Gerät</span>
+<span class="marke" data-t="marke_ki">Tipps von einer KI, geprüft am amtlichen Text</span>
+<span class="marke rot" data-t="marke_inoffiziell">Inoffiziell – kein Angebot des Jobcenters</span>
+</div>
+<div class="wahl" data-laden style="animation-delay:.44s">
+<button class="erst" type="button" data-form="HA"><b data-t="wahl_ha">Ich stelle den Antrag zum ersten Mal</b><span data-t="wahl_ha_text">Hauptantrag – danach die Anlagen, die Sie brauchen</span></button>
+<button type="button" data-form="WBA"><b data-t="wahl_wba">Ich beantrage die Weiterbewilligung</b><span data-t="wahl_wba_text">Weiterbewilligungsantrag, wenn Ihr Bewilligungszeitraum endet</span></button>
+<div><b data-t="wahl_anlage">Ich brauche nur eine Anlage</b><div class="anlagen" id="anlagen"></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="arbeit" id="arbeit" aria-live="polite"><div class="arbeit-raster">
+<div>
+<div class="formular-kopf" id="formular-kopf"><h1 id="formular-titel"></h1><a class="knopf" id="original" target="_blank" rel="noopener" data-t="original">Original bei der Bundesagentur</a></div>
+<div class="fortschritt" role="progressbar" aria-label="Fortschritt" id="fortschritt"><i></i></div>
+<div class="blattansicht" id="blattansicht"></div>
+</div>
+<aside class="begleitung" id="begleitung">
+<div class="person"><img id="person" src="bilder/frau_zeigt.webp" alt=""><div class="name" id="person-name"></div></div>
+<div class="blase" id="blase"></div>
+<div class="steuerung">
+<button class="knopf" type="button" id="zurueck" data-t="zurueck">Zurück</button>
+<button class="knopf haupt" type="button" id="weiter" data-t="weiter">Weiter</button>
+<button class="knopf" type="button" id="abschnitt" data-t="abschnitt">Abschnitt überspringen</button>
+<button class="knopf gelb" type="button" id="herunterladen" data-t="herunterladen">Formular herunterladen</button>
+</div>
+<div class="liste" id="liste"></div>
+</aside>
+</div></section>
+</div>
 </main>
 
 <footer class="fuss"><div class="blatt">
@@ -282,6 +418,8 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 </div></footer>
 
 <script src="bausteine/menue.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script type="module" src="begleiter.js"></script>
 <script>
 document.documentElement.classList.add('js');
 const API = '/antragshelfer/api';
@@ -342,6 +480,12 @@ function answerHtml(result) {
     <div class="ki-hinweis">Antwort einer KI · keine Rechtsberatung</div>`;
 }
 
+let chatPerson = 'frau';
+
+function showPerson(expression) {
+  document.getElementById('chat-person').src = `bilder/${chatPerson}_${expression}.webp`;
+}
+
 function greet() {
   bubble('antwort-blase', '<div class="antwort-text">Guten Tag. Ich bin ein KI-Chatbot. Was möchten Sie zum Grundsicherungsgeld wissen? Schreiben Sie Ihre Frage unten hinein oder tippen Sie auf ein Beispiel.</div>');
 }
@@ -356,6 +500,7 @@ async function send(question) {
   document.getElementById('senden').disabled = true;
   field.value = '';
   bubble('frage-blase', `<span dir="auto">${escape(question)}</span>`);
+  showPerson('hoert');
   const waiting = bubble('antwort-blase', '<div class="warte" aria-label="Antwort wird gesucht"><i></i><i></i><i></i></div>');
   try {
     const response = await fetch(`${API}/frage`, {
@@ -369,6 +514,8 @@ async function send(question) {
       return;
     }
     waiting.innerHTML = answerHtml(answer);
+    chatPerson = answer.language === 'ar' ? 'mann' : 'frau';
+    showPerson(answer.status === 'answered' ? 'zeigt' : 'tipp');
     history.push({ question, answer: answer.answer.slice(0, 2000) });
   } catch (error) {
     waiting.innerHTML = '<div class="antwort-text">Der Antragshelfer ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal.</div>';
@@ -466,6 +613,31 @@ function trackSections() {
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('[data-bereich]').forEach((section) => observer.observe(section));
 }
+
+const modes = { 1: document.getElementById('modus1'), 2: document.getElementById('modus2') };
+
+function setMode(mode, target) {
+  modes[1].hidden = mode !== 1;
+  modes[2].hidden = mode !== 2;
+  document.querySelector('.bereich-leiste').hidden = mode !== 1;
+  document.querySelectorAll('.schalter a').forEach((link) => {
+    if (Number(link.dataset.modus) === mode) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  window.history.replaceState(null, '', mode === 2 ? '#antrag' : (target ? `#${target.id}` : location.pathname));
+  if (target) target.scrollIntoView();
+  else window.scrollTo({ top: 0 });
+}
+
+document.querySelectorAll('[data-modus]').forEach((link) => link.addEventListener('click', (event) => {
+  event.preventDefault();
+  const mode = Number(link.dataset.modus);
+  setMode(mode, mode === 1 ? document.querySelector(link.hash) : null);
+}));
+document.querySelectorAll('.mm-liste a[href^="#"]').forEach((link) => link.addEventListener('click', () => {
+  if (modes[1].hidden) setMode(1);
+}));
+if (location.hash === '#antrag') setMode(2);
 
 loadMeasurement();
 loadTipFigures();

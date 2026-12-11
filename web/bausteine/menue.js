@@ -45,7 +45,7 @@
       if (!ziele.length) return;
       function marke() {
         var mitte = window.innerHeight * 0.4, treffer = null;
-        ziele.forEach(function (t) { if (t.z.getBoundingClientRect().top <= mitte) treffer = t; });
+        ziele.forEach(function (t) { if (t.z.getClientRects().length && t.z.getBoundingClientRect().top <= mitte) treffer = t; });
         ziele.forEach(function (t) { if (t === treffer) t.a.setAttribute('aria-current', 'true'); else t.a.removeAttribute('aria-current'); });
       }
       var wartet = false;
