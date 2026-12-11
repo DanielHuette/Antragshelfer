@@ -34,6 +34,9 @@ img { max-width: 100%; display: block; }
 .mm-name { font-weight: 700; }
 .mm-name::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--rot); vertical-align: 1px; }
 @media (min-width: 861px) {
+  .mm { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); }
+  .mm .mm-name { justify-self: start; }
+  .mm .schalter { margin-left: 0; }
   .mm-knopf { display: none; }
   .mm-liste { position: static; display: flex; gap: 2px; min-width: 0; max-height: none; padding: 0; opacity: 1; visibility: visible; transform: none; background: transparent; box-shadow: none; overflow: visible; }
   .mm-liste a { padding: 8px 12px; font-size: 15px; border-radius: 999px; }
@@ -79,7 +82,7 @@ h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
   .schalter a { padding: 7px 12px; font-size: 14px; }
   .schalter a small, .schalter .lang { display: none; }
   .schalter .kurz { display: inline; }
-  .mm-knopf { margin-left: auto; padding: 8px 10px; }
+  .mm-knopf { padding: 8px 10px; }
 }
 
 .bereich-leiste { position: fixed; right: 22px; top: 50%; z-index: 40; display: grid; gap: 12px; transform: translateY(-50%); list-style: none; padding: 0; }
@@ -100,6 +103,12 @@ h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 @keyframes hoch { to { opacity: 1; transform: none; } }
 
 @media (max-width: 1240px) { .bereich-leiste { display: none; } }
+@media (max-width: 860px) {
+  .mm-knopf { order: -1; }
+  .mm .mm-name { order: 0; }
+  .mm .schalter { order: 1; margin-left: auto; }
+  .mm-liste { left: 0; right: auto; }
+}
 @media (max-width: 860px) {
   section { padding: 54px 0; }
   .fuss .blatt { grid-template-columns: minmax(0, 1fr); }

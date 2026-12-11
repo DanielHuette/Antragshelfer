@@ -83,8 +83,8 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 @media (max-width: 960px) {
   .einstieg, .chat-bereich, .ausfuellen, .zwei-spalten, .wichtig { grid-template-columns: minmax(0, 1fr); }
   .begleiterin { max-width: 380px; }
-  .beraterin { grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
-  .beraterin img { min-height: 0; height: 200px; border-radius: 20px; }
+  .beraterin { grid-template-rows: auto; }
+  .beraterin img { min-height: 0; height: min(52svh, 420px); border-radius: 22px; object-position: 50% 15%; }
   .sprechblase { left: auto; right: -8px; bottom: 18px; }
   .zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -175,19 +175,24 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
   .person { grid-template-columns: 120px minmax(0, 1fr); }
   .person img { width: 120px; height: 160px; }
 }
-#modus2[hidden], #modus1[hidden], .bereich-leiste[hidden] { display: none; }
+#hauptseite[hidden], #modus2[hidden], #modus1[hidden], .bereich-leiste[hidden] { display: none; }
+.ansicht-start { padding-top: 104px; }
+.ansicht-start h2 { font-size: clamp(24px, 2.4vw, 32px); }
+.ansicht-start .chat-bereich { margin-top: 18px; }
+.ansicht-start .chat { height: max(480px, calc(100svh - 236px)); }
 </style>
 </head>
 <body>
 <a class="zum-inhalt" href="#inhalt">Zum Inhalt</a>
 <nav class="mm" data-menue aria-label="Hauptmenü">
-<a class="mm-name" href="#oben">Antragshelfer</a>
+<a class="mm-name" href="#oben" data-modus="0">Antragshelfer</a>
 <div class="schalter" aria-label="Modus wählen">
-<a href="#fragen" data-modus="1" aria-current="page"><small>Modus 1</small><span class="lang">Fragen stellen</span><span class="kurz">Fragen</span></a>
+<a href="#fragen" data-modus="1"><small>Modus 1</small><span class="lang">Fragen stellen</span><span class="kurz">Fragen</span></a>
 <a href="#antrag" data-modus="2"><small>Modus 2</small><span class="lang">Antrag ausfüllen</span><span class="kurz">Antrag</span></a>
 </div>
 <button class="mm-knopf" type="button" aria-expanded="false" aria-controls="menueliste"><i></i>Menü</button>
 <ul class="mm-liste" id="menueliste">
+<li class="mm-nur-handy"><a href="#oben" data-modus="0">Startseite</a></li>
 <li><a href="#so-gehts">So geht’s</a></li>
 <li><a href="#wichtig">Datenschutz &amp; Hinweise</a></li>
 <li><a href="#entwickler">Für Entwickler</a></li>
@@ -198,14 +203,13 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <ol class="bereich-leiste" aria-label="Bereiche dieser Seite">
 <li><a href="#oben"><span>Start</span><i></i></a></li>
 <li><a href="#so-gehts"><span>So geht’s</span><i></i></a></li>
-<li><a href="#fragen"><span>Fragen stellen</span><i></i></a></li>
 <li><a href="#ausfuellen"><span>Antrag ausfüllen</span><i></i></a></li>
 <li><a href="#wichtig"><span>Wichtig</span><i></i></a></li>
 <li><a href="#entwickler"><span>Für Entwickler</span><i></i></a></li>
 </ol>
 
 <main id="oben">
-<div id="modus1">
+<div id="hauptseite">
 <section class="kopf" data-bereich><div class="blatt einstieg" id="inhalt">
 <div>
 <p class="vorzeile" data-laden>Inoffizielle Hilfe zum Grundsicherungsgeld</p>
@@ -218,7 +222,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <span class="marke rot">Inoffiziell – kein Angebot des Jobcenters</span>
 </div>
 <div class="modi">
-<a class="modus" href="#fragen" data-laden style="animation-delay:.5s"><small>Modus 1</small><b>Fragen stellen</b><span>Sie fragen, der Chatbot antwortet mit der Stelle aus Gesetz oder Merkblatt.</span><em>Zum Chat</em></a>
+<a class="modus" href="#fragen" data-modus="1" data-laden style="animation-delay:.5s"><small>Modus 1</small><b>Fragen stellen</b><span>Sie fragen, der Chatbot antwortet mit der Stelle aus Gesetz oder Merkblatt.</span><em>Zum Chat</em></a>
 <a class="modus zwei" href="#antrag" data-modus="2" data-laden style="animation-delay:.62s"><small>Modus 2</small><b>Antrag ausfüllen</b><span>Ihre Begleiterin führt Sie Frage für Frage durch das amtliche Formular.</span><em>Antrag starten</em></a>
 </div>
 </div>
@@ -248,36 +252,6 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <li><b>Frage für Frage</b>Ihre Begleiterin zeigt die Stelle im <u>echten amtlichen Formular</u>, erklärt sie in Ihrer Sprache und nennt den amtlichen Ausfüllhinweis. Welche Anlagen Sie zusätzlich brauchen, merkt sie sich.</li>
 <li><b>Fertiges PDF herunterladen</b>ausdrucken, <u>unterschreiben</u> und mit den Nachweisen beim Jobcenter abgeben.</li>
 </ol>
-</div>
-</div>
-</div></section>
-
-<section id="fragen" data-bereich><div class="blatt">
-<p class="vorzeile" data-auf>Modus 1</p>
-<h2 data-auf>Fragen stellen</h2>
-<div class="chat-bereich">
-<div class="beraterin" data-auf>
-<img id="chat-person" src="bilder/frau_grundbild.webp" width="540" height="722" alt="Ihre Begleiterin im Chat, ein KI-erzeugtes Bild">
-<div class="beraterin-text">
-<p class="unter">Schreiben Sie Ihre Frage in das Feld. Die Antwort kommt nur aus <u>amtlichen Texten</u>, und Sie sehen jedes Mal, wo sie steht.</p>
-<p class="hinweis-klein">Bitte <u>keine persönlichen Daten</u> eingeben. Hier antwortet eine <u>KI</u>; verbindlich entscheidet Ihr Jobcenter.</p>
-</div>
-</div>
-<div class="chat" data-auf>
-<div class="chat-kopf"><div><b>Antragshelfer</b><span>KI-Chatbot · Auskunft aus Gesetz und Merkblättern</span></div></div>
-<div class="verlauf" id="verlauf" aria-live="polite"></div>
-<div class="vorschlaege" id="vorschlaege">
-<button class="knopf" type="button" data-question="Wenn ich etwas dazuverdiene, bekomme ich dann weniger Grundsicherungsgeld?">Dazuverdienen</button>
-<button class="knopf" type="button" data-question="Wer übernimmt die Nebenkosten meiner Wohnung?">Nebenkosten</button>
-<button class="knopf" type="button" data-question="Bekomme ich Kindergeld, wenn ich Grundsicherungsgeld beziehe?">Kindergeld</button>
-<button class="knopf" type="button" data-question="Хто оплачує комунальні платежі (Nebenkosten) за квартиру?" lang="uk">Українська</button>
-<button class="knopf" type="button" data-question="Bir randevuyu kaçırırsam yardım ne kadar ve ne süreyle kesilir?" lang="tr">Türkçe</button>
-</div>
-<div class="meldung" id="meldung" role="status"></div>
-<div class="eingabe">
-<textarea id="frage" maxlength="500" dir="auto" aria-label="Ihre Frage" placeholder="Ihre Frage …"></textarea>
-<button class="knopf haupt" type="button" id="senden">Senden</button>
-</div>
 </div>
 </div>
 </div></section>
@@ -360,6 +334,38 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <h3 data-auf>Quellen</h3>
 <div class="scroll" data-auf><table id="quellen"></table></div>
 </div></section>
+</div>
+<div id="modus1" hidden>
+<section id="fragen" class="ansicht-start"><div class="blatt">
+<p class="vorzeile" data-auf>Modus 1</p>
+<h2 data-auf>Fragen stellen</h2>
+<div class="chat-bereich">
+<div class="beraterin" data-auf>
+<img id="chat-person" src="bilder/frau_grundbild.webp" width="540" height="722" alt="Ihre Begleiterin im Chat, ein KI-erzeugtes Bild">
+<div class="beraterin-text">
+<p class="unter">Schreiben Sie Ihre Frage in das Feld. Die Antwort kommt nur aus <u>amtlichen Texten</u>, und Sie sehen jedes Mal, wo sie steht.</p>
+<p class="hinweis-klein">Bitte <u>keine persönlichen Daten</u> eingeben. Hier antwortet eine <u>KI</u>; verbindlich entscheidet Ihr Jobcenter.</p>
+</div>
+</div>
+<div class="chat" data-auf>
+<div class="chat-kopf"><div><b>Antragshelfer</b><span>KI-Chatbot · Auskunft aus Gesetz und Merkblättern</span></div></div>
+<div class="verlauf" id="verlauf" aria-live="polite"></div>
+<div class="vorschlaege" id="vorschlaege">
+<button class="knopf" type="button" data-question="Wenn ich etwas dazuverdiene, bekomme ich dann weniger Grundsicherungsgeld?">Dazuverdienen</button>
+<button class="knopf" type="button" data-question="Wer übernimmt die Nebenkosten meiner Wohnung?">Nebenkosten</button>
+<button class="knopf" type="button" data-question="Bekomme ich Kindergeld, wenn ich Grundsicherungsgeld beziehe?">Kindergeld</button>
+<button class="knopf" type="button" data-question="Хто оплачує комунальні платежі (Nebenkosten) за квартиру?" lang="uk">Українська</button>
+<button class="knopf" type="button" data-question="Bir randevuyu kaçırırsam yardım ne kadar ve ne süreyle kesilir?" lang="tr">Türkçe</button>
+</div>
+<div class="meldung" id="meldung" role="status"></div>
+<div class="eingabe">
+<textarea id="frage" maxlength="500" dir="auto" aria-label="Ihre Frage" placeholder="Ihre Frage …"></textarea>
+<button class="knopf haupt" type="button" id="senden">Senden</button>
+</div>
+</div>
+</div>
+</div></section>
+
 </div>
 <div id="modus2" hidden>
 <section class="start" id="start"><div class="blatt start-raster">
@@ -614,30 +620,25 @@ function trackSections() {
   document.querySelectorAll('[data-bereich]').forEach((section) => observer.observe(section));
 }
 
-const modes = { 1: document.getElementById('modus1'), 2: document.getElementById('modus2') };
+const views = [document.getElementById('hauptseite'), document.getElementById('modus1'), document.getElementById('modus2')];
 
-function setMode(mode, target) {
-  modes[1].hidden = mode !== 1;
-  modes[2].hidden = mode !== 2;
-  document.querySelector('.bereich-leiste').hidden = mode !== 1;
+function showView(view) {
+  views.forEach((node, index) => { node.hidden = index !== view; });
+  document.querySelector('.bereich-leiste').hidden = view !== 0;
   document.querySelectorAll('.schalter a').forEach((link) => {
-    if (Number(link.dataset.modus) === mode) link.setAttribute('aria-current', 'page');
+    if (Number(link.dataset.modus) === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  window.history.replaceState(null, '', mode === 2 ? '#antrag' : (target ? `#${target.id}` : location.pathname));
-  if (target) target.scrollIntoView();
-  else window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 });
 }
 
 document.querySelectorAll('[data-modus]').forEach((link) => link.addEventListener('click', (event) => {
   event.preventDefault();
-  const mode = Number(link.dataset.modus);
-  setMode(mode, mode === 1 ? document.querySelector(link.hash) : null);
+  showView(Number(link.dataset.modus));
 }));
 document.querySelectorAll('.mm-liste a[href^="#"]').forEach((link) => link.addEventListener('click', () => {
-  if (modes[1].hidden) setMode(1);
+  if (views[0].hidden) showView(0);
 }));
-if (location.hash === '#antrag') setMode(2);
 
 loadMeasurement();
 loadTipFigures();
