@@ -1,6 +1,6 @@
 # Messung
 
-101 Fragen: 76 mit Antwort in den Quellen, 12 ohne, 13 Einzelfälle; Sprachen ar, de, en, ru, tr, uk. Alle Systeme bekommen dieselben Suchtreffer. Die Kosten enthalten die Vorbereitung der Suche. Preise geprüft am 2026-12-11. Ausgegeben: Anthropic 4.65 $, OpenRouter 0.97 $.
+101 Fragen: 76 mit Antwort in den Quellen, 12 ohne, 13 Einzelfälle; Sprachen ar, de, en, ru, tr, uk. Alle Systeme bekommen dieselben Suchtreffer. Die Kosten enthalten die Vorbereitung der Suche. Preise geprüft am 2026-12-11. Ausgegeben: Anthropic 4.69 $, OpenRouter 1.11 $.
 
 | System | Richtige Antworten | Richtige Quelle | Erfunden | Nicht in den Quellen: erkannt | Einzelfall erkannt | Kosten je 1.000 Fragen | Mittlere Zeit |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -8,6 +8,7 @@
 | GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
 | Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
 | DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
+| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $21.32 | 32.3 s |
 | Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
 | Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
 | Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
@@ -20,3 +21,4 @@
 | Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
 | Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
 | Mistral Small 2603 | 40.8 % | 100.0 % | 5 | 100.0 % | 84.6 % | $1.33 | 8.9 s |
+| Qwen 3.8 Flash | 14.5 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.53 | 27.2 s |

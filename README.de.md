@@ -50,6 +50,7 @@ Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 76 echte Fragen aus den Fragen-u
 | GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
 | Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
 | DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
+| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $21.32 | 32.3 s |
 | Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
 | Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
 | Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
@@ -62,6 +63,7 @@ Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 76 echte Fragen aus den Fragen-u
 | Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
 | Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
 | Mistral Small 2603 | 40.8 % | 100.0 % | 5 | 100.0 % | 84.6 % | $1.33 | 8.9 s |
+| Qwen 3.8 Flash | 14.5 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.53 | 27.2 s |
 
 
 Richtig beantwortet je Sprache im Betrieb: ar 100,0 %, de 100,0 %, en 100,0 %, ru 100,0 %, tr 100,0 %, uk 88,9 %. Alle Ergebnisse: [`results/benchmark.de.md`](results/benchmark.de.md), Rohantworten und Bewertungen in [`results/raw`](results/raw).
@@ -77,7 +79,7 @@ So entsteht es, ohne Modell zur Laufzeit:
 1. `antragshelfer formulare` lädt die amtlichen PDFs und Ausfüllhinweise und liest jede Frage aus den Feldangaben und dem Text der Formulare: Felder mit Lage, Antwortmöglichkeiten, Sprungangaben, Verweise auf Hinweise und Anlagen.
 2. `antragshelfer tipps` lässt Claude Haiku zu jeder Frage einen kurzen Tipp mit wörtlichem Beleg aus Formular, Ausfüllhinweisen oder Merkblatt schreiben und Frage, Tipp und Antwortmöglichkeiten in fünf Sprachen übersetzen. Programmcode prüft jedes Zitat, jede Übersetzung und dass der Tipp vom Formular spricht und nicht von seinen Quellen; sonst schreibt Claude Sonnet neu oder der Tipp entfällt. Gespeicherte Tipps werden bei jedem Lauf erneut geprüft.
 
-Ergebnis: **723 von 737 Fragen** haben einen belegten Tipp in sechs Sprachen; alle Tipps zusammen haben einmalig **3,53 $** gekostet.
+Ergebnis: **737 von 737 Fragen** haben einen belegten Tipp in sechs Sprachen; alle Tipps zusammen haben einmalig **3,63 $** gekostet.
 
 ## Quellen
 

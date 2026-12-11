@@ -50,6 +50,7 @@ The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the quest
 | GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.81 | 4.9 s |
 | Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $11.66 | 5.7 s |
 | DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.92 | 9.9 s |
+| Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $21.32 | 32.3 s |
 | Claude Sonnet 5.5 | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.26 | 6.2 s |
 | Gemini 3.8 Flash | 96.1 % | 100.0 % | 1 | 100.0 % | 92.3 % | $3.91 | 4.7 s |
 | Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 94.7 % | 100.0 % | 3 | 100.0 % | 92.3 % | $10.89 | 10.8 s |
@@ -62,6 +63,7 @@ The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the quest
 | Llama 4 Maverick | 55.3 % | 97.6 % | 4 | 91.7 % | 69.2 % | $1.46 | 4.7 s |
 | Gemma 4 31B | 52.6 % | 100.0 % | 3 | 100.0 % | 84.6 % | $1.02 | 8.3 s |
 | Mistral Small 2603 | 40.8 % | 100.0 % | 5 | 100.0 % | 84.6 % | $1.33 | 8.9 s |
+| Qwen 3.8 Flash | 14.5 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.53 | 27.2 s |
 
 
 Correct answers per language in production: ar 100.0 %, de 100.0 %, en 100.0 %, ru 100.0 %, tr 100.0 %, uk 88.9 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
@@ -77,7 +79,7 @@ How it is built, without any model at run time:
 1. `antragshelfer formulare` downloads the official PDFs and the official filling-in notes and reads every question from the forms' own field metadata and text: fields with position, answer options, skip instructions, references to notes and annexes.
 2. `antragshelfer tipps` lets Claude Haiku write a short tip per question with word-for-word evidence from the form, the filling-in notes or the leaflet, and translate question, tip and options into five languages. Code checks every quote, every translation and that the tip talks about the form, not about its sources; otherwise Claude Sonnet rewrites it or the tip is left out. Stored tips are checked again on every run.
 
-Result: **723 of 737 questions** have a backed tip in six languages; all tips together cost **$3.53** once.
+Result: **737 of 737 questions** have a backed tip in six languages; all tips together cost **$3.63** once.
 
 ## Sources
 
