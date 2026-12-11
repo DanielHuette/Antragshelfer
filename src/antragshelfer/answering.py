@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from antragshelfer.errors import ResponseFormatError
+from antragshelfer.errors import ProviderError, ResponseFormatError
 from antragshelfer.models import FIRST_ANSWER, HAIKU, SONNET, Gateway, ModelSpec
 from antragshelfer.prompts import ANSWER_SYSTEM, QUERY_SYSTEM, Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
@@ -15,6 +15,7 @@ NOT_COVERED = "not_covered"
 INDIVIDUAL_CASE = "individual_case"
 UNDERSTOOD = "understood"
 UNREADABLE = "unreadable"
+UNAVAILABLE = "unavailable"
 STATUSES = frozenset({ANSWERED, NOT_COVERED, INDIVIDUAL_CASE})
 SEARCH_LIMIT = 14
 MAX_SEARCHES = 4
@@ -240,8 +241,14 @@ class Helper:
         steps: list[Step] = []
         draft: Draft | None = None
         problems: list[str] = []
-        for spec in self._chain:
-            draft, problems, step = self._draft(spec, question, query, passages, history)
+        for index, spec in enumerate(self._chain):
+            try:
+                draft, problems, step = self._draft(spec, question, query, passages, history)
+            except ProviderError as error:
+                if index == len(self._chain) - 1:
+                    raise
+                draft, problems = None, [str(error)]
+                step = Step(spec.key, UNAVAILABLE, (str(error),), Decimal(0), 0.0, True, False)
             steps.append(step)
             if not needs_second_model(draft, problems, on_doubt=self._escalate_on_doubt):
                 break

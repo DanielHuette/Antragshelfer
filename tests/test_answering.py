@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 
 import pytest
@@ -17,7 +18,8 @@ from antragshelfer.answering import (
     needs_second_model,
     query_from_payload,
 )
-from antragshelfer.errors import ResponseFormatError
+from antragshelfer.errors import ProviderError, ResponseFormatError
+from antragshelfer.models import Reply
 from antragshelfer.prompts import Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
 
@@ -301,3 +303,34 @@ def test_german_answer_to_a_turkish_question_goes_to_the_second_model(
     gateway = scripted({"haiku": [query], "gemini_flash": [german], "sonnet": [turkish]})
     result = Helper(gateway, SearchIndex(passages)).ask("Kirayı kim öder?")
     assert result.answer == turkish["answer"]
+
+
+class _FailingFirstModel:
+    def __init__(self, second: dict[str, object]) -> None:
+        self.calls: list[tuple[str, str]] = []
+        self._second = second
+
+    def ask(self, task: str, spec, system: str, user: str, max_tokens: int):
+        self.calls.append((task, spec.key))
+        if spec.key == "gemini_flash":
+            raise ProviderError("status 429 from openrouter")
+        return Reply(json.dumps(self._second, ensure_ascii=False), 1, 1, Decimal("0.001"), 1.0)
+
+
+def test_unreachable_first_model_hands_the_question_to_the_second(passages, answered) -> None:
+    gateway = _FailingFirstModel(answered)
+    result = Helper(gateway, SearchIndex(passages)).answer(
+        "Strom?", Query("de", ("Strom",)), passages
+    )
+    assert result.status == ANSWERED
+    assert [(step.model, step.status) for step in result.steps] == [
+        ("gemini_flash", "unavailable"),
+        ("sonnet", "answered"),
+    ]
+
+
+def test_unreachable_last_model_raises(passages) -> None:
+    gateway = _FailingFirstModel({})
+    helper = Helper(gateway, SearchIndex(passages), second=None)
+    with pytest.raises(ProviderError):
+        helper.answer("Strom?", Query("de", ("Strom",)), passages)
