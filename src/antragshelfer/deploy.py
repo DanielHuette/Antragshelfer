@@ -91,7 +91,9 @@ def install_routes(code_dir: Path) -> None:
 
 
 def publish_page(code_dir: Path) -> None:
-    replace_file(code_dir / "web" / "index.html", WEB_DIR / "index.html")
+    page = code_dir / "web"
+    for source in sorted(path for path in page.rglob("*") if path.is_file()):
+        replace_file(source, WEB_DIR / source.relative_to(page))
     replace_file(code_dir / "results" / "summary.json", WEB_DIR / "messung.json")
 
 

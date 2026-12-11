@@ -1,0 +1,19 @@
+from pathlib import Path
+
+from antragshelfer import deploy
+
+
+def test_publish_page_copies_every_page_file(tmp_path: Path, monkeypatch) -> None:
+    code = tmp_path / "code"
+    (code / "web" / "schrift").mkdir(parents=True)
+    (code / "web" / "index.html").write_text("<html>", encoding="utf-8")
+    (code / "web" / "schrift" / "roboto.woff2").write_bytes(b"font")
+    (code / "results").mkdir()
+    (code / "results" / "summary.json").write_text("{}", encoding="utf-8")
+    target = tmp_path / "web"
+    monkeypatch.setattr(deploy, "WEB_DIR", target)
+    deploy.publish_page(code)
+    assert (target / "index.html").read_text(encoding="utf-8") == "<html>"
+    assert (target / "schrift" / "roboto.woff2").read_bytes() == b"font"
+    assert (target / "messung.json").read_text(encoding="utf-8") == "{}"
+    assert not list(target.rglob(".*.tmp"))
