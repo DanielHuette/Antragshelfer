@@ -9,6 +9,7 @@ services:
     restart: unless-stopped
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY is missing}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is missing}
       ANTRAGSHELFER_DAILY_BUDGET_USD: ${ANTRAGSHELFER_DAILY_BUDGET_USD:-1.00}
     volumes:
       - /opt/privat/antragshelfer/daten/kosten:/app/kosten

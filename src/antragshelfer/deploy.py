@@ -80,6 +80,7 @@ def start_services(code_dir: Path, settings: Settings) -> None:
         ],
         env={
             "ANTHROPIC_API_KEY": settings.require("anthropic_api_key"),
+            "OPENROUTER_API_KEY": settings.require("openrouter_api_key"),
             "ANTRAGSHELFER_DAILY_BUDGET_USD": str(settings.antragshelfer_daily_budget_usd),
         },
     )

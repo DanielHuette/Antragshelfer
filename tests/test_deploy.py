@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from antragshelfer import deploy
+from antragshelfer.config import Settings
 
 
 def test_publish_page_copies_every_page_file(tmp_path: Path, monkeypatch) -> None:
@@ -36,3 +37,18 @@ def test_publish_page_removes_files_the_page_no_longer_has(tmp_path: Path, monke
         "messung.json",
         "status.json",
     ]
+
+
+def test_services_get_both_model_keys(tmp_path: Path, monkeypatch) -> None:
+    calls: list[dict[str, str] | None] = []
+    monkeypatch.setattr(deploy, "run", lambda args, env=None: calls.append(env) or "")
+    monkeypatch.setattr(deploy, "wait_for_api", lambda: None)
+    monkeypatch.setattr(deploy.os, "chown", lambda *args: None)
+    for name, folder in (("LEDGER_DIR", "kosten"), ("WEB_DIR", "web"), ("ROOT", "")):
+        monkeypatch.setattr(deploy, name, tmp_path / folder)
+    (tmp_path / "deploy").mkdir()
+    (tmp_path / "deploy" / "nginx.conf").write_text("server {}")
+    settings = Settings(anthropic_api_key="a-key", openrouter_api_key="o-key", _env_file=None)
+    deploy.start_services(tmp_path, settings)
+    assert calls[-1] is not None
+    assert (calls[-1]["ANTHROPIC_API_KEY"], calls[-1]["OPENROUTER_API_KEY"]) == ("a-key", "o-key")
