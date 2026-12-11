@@ -57,6 +57,11 @@ def answered() -> dict[str, object]:
 
 
 @pytest.fixture
+def checked() -> dict[str, object]:
+    return {"sentences": []}
+
+
+@pytest.fixture
 def query_reply() -> dict[str, object]:
     return {
         "language": "de",

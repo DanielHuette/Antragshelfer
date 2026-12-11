@@ -316,6 +316,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <li>Eine Stichwortsuche führt die Treffer aller Suchanfragen zusammen und liefert die 14 passendsten Stellen aus Gesetz, Merkblättern und Seiten der Bundesagentur.</li>
 <li>Gemini 3.8 Flash (über OpenRouter) antwortet nur aus diesen Stellen und nennt zu jeder Aussage ein wörtliches Zitat; Einzelfälle gibt es an die Beratung weiter.</li>
 <li>Programmcode prüft, ob jedes Zitat wörtlich in der genannten Quelle steht. Fehlt ein Zitat, ist es falsch, ist Gemini unsicher, findet nichts oder antwortet in der falschen Sprache, antwortet Claude Sonnet neu.</li>
+<li>Claude Haiku prüft danach jeden Satz der Antwort gegen die amtlichen Stellen. Fehlt einem Satz der Beleg, sucht der Helfer in allen 913 Stellen danach und hängt die gefundene Fundstelle an. Findet sich keine, schreibt Claude Sonnet die Antwort neu; was auch Sonnet nicht belegen kann, fällt weg.</li>
 <li>Kann auch Sonnet nichts belegen, sagt der Chatbot, dass er keine sichere Antwort hat.</li>
 </ol>
 <h3 data-auf>So entstehen die Tipps im Formular-Modus</h3>
