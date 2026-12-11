@@ -1,0 +1,123 @@
+import logging
+import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from antragshelfer.answering import Helper, Result
+from antragshelfer.config import Settings
+from antragshelfer.errors import ProviderError
+from antragshelfer.models import CostLedger, Gateway
+from antragshelfer.search import SearchIndex
+from antragshelfer.sources import read_passages
+
+logger = logging.getLogger(__name__)
+
+API_PREFIX = "/antragshelfer/api"
+MIN_QUESTION_CHARS = 5
+MAX_QUESTION_CHARS = 500
+PERSONAL_DATA = (
+    re.compile(r"\b[A-Z]{2}[0-9]{2}(?: ?[0-9A-Z]{4}){3,7}\b"),
+    re.compile(r"[^\s@]+@[^\s@]+\.[a-z]{2,}", re.IGNORECASE),
+    re.compile(r"(?:\+|\b0)[0-9][0-9 /-]{7,}[0-9]\b"),
+    re.compile(r"\b[0-9]{3}[A-Z][0-9]{7}\b"),
+)
+PERSONAL_DATA_MESSAGE = (
+    "Bitte geben Sie keine persönlichen Daten ein (Kontonummer, E-Mail, Telefonnummer, "
+    "Nummer der Bedarfsgemeinschaft)."
+)
+BUDGET_MESSAGE = "Das Tagesbudget der Vorführung ist aufgebraucht. Bitte versuchen Sie es morgen."
+LENGTH_MESSAGE = f"Die Frage muss {MIN_QUESTION_CHARS} bis {MAX_QUESTION_CHARS} Zeichen lang sein."
+PROVIDER_MESSAGE = "Das Sprachmodell ist gerade nicht erreichbar. Bitte versuchen Sie es gleich."
+
+
+class QuestionIn(BaseModel):
+    question: str = Field(min_length=MIN_QUESTION_CHARS, max_length=MAX_QUESTION_CHARS)
+
+
+class CitationOut(BaseModel):
+    source: str
+    title: str
+    quote: str
+    url: str
+    stand: str
+
+
+class AnswerOut(BaseModel):
+    status: str
+    answer: str
+    language: str
+    citations: list[CitationOut]
+    models: list[str]
+    cost_usd: str
+    seconds: float
+
+
+def contains_personal_data(text: str) -> bool:
+    return any(pattern.search(text) for pattern in PERSONAL_DATA)
+
+
+def answer_out(result: Result) -> AnswerOut:
+    return AnswerOut(
+        status=result.status,
+        answer=result.answer,
+        language=result.language,
+        citations=[
+            CitationOut(
+                source=citation.passage.id,
+                title=citation.passage.title,
+                quote=citation.quote,
+                url=citation.passage.url,
+                stand=citation.passage.stand,
+            )
+            for citation in result.citations
+        ],
+        models=[step.model for step in result.steps[1:]],
+        cost_usd=f"{result.cost_usd:.6f}",
+        seconds=round(result.latency_ms / 1000, 1),
+    )
+
+
+def create_app(settings: Settings, passages_path: Path, ledger_dir: Path) -> FastAPI:
+    index = SearchIndex(list(read_passages(passages_path)))
+    ledger = CostLedger(ledger_dir)
+    gateway = Gateway(settings, ledger)
+    helper = Helper(gateway, index)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        gateway.close()
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+    @app.get(f"{API_PREFIX}/gesund")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.post(f"{API_PREFIX}/frage")
+    def ask(body: QuestionIn) -> AnswerOut:
+        if contains_personal_data(body.question):
+            raise HTTPException(status_code=422, detail=PERSONAL_DATA_MESSAGE)
+        if ledger.spent_today() >= settings.antragshelfer_daily_budget_usd:
+            raise HTTPException(status_code=503, detail=BUDGET_MESSAGE)
+        try:
+            return answer_out(helper.ask(body.question.strip()))
+        except ProviderError as error:
+            logger.warning("model call failed: %s", error)
+            raise HTTPException(status_code=502, detail=PROVIDER_MESSAGE) from error
+
+    @app.exception_handler(HTTPException)
+    async def error_body(_: object, error: HTTPException) -> JSONResponse:
+        return JSONResponse({"error": error.detail}, status_code=error.status_code)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_body(_: object, __: RequestValidationError) -> JSONResponse:
+        return JSONResponse({"error": LENGTH_MESSAGE}, status_code=422)
+
+    return app

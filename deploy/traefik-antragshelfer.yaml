@@ -1,0 +1,29 @@
+http:
+  middlewares:
+    antragshelfer-groesse:
+      buffering:
+        maxRequestBodyBytes: 8000
+    antragshelfer-tempo:
+      rateLimit:
+        average: 10
+        period: 1m
+        burst: 5
+  routers:
+    antragshelfer-seite:
+      rule: "Host(`daniel-huette.repocity.io`) && PathPrefix(`/antragshelfer`)"
+      priority: 1500
+      entryPoints: [https]
+      service: antragshelfer-seite
+      tls: { certResolver: letsencrypt }
+    antragshelfer-api:
+      rule: "Host(`daniel-huette.repocity.io`) && PathPrefix(`/antragshelfer/api/`)"
+      priority: 2000
+      entryPoints: [https]
+      middlewares: [antragshelfer-tempo, antragshelfer-groesse]
+      service: antragshelfer-api
+      tls: { certResolver: letsencrypt }
+  services:
+    antragshelfer-seite:
+      loadBalancer: { servers: [{ url: "http://antragshelfer-web:80" }] }
+    antragshelfer-api:
+      loadBalancer: { servers: [{ url: "http://antragshelfer-api:8000" }] }

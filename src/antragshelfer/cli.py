@@ -1,0 +1,272 @@
+import argparse
+import logging
+import sys
+from collections.abc import Sequence
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+import uvicorn
+
+from antragshelfer.answering import Helper
+from antragshelfer.api import create_app
+from antragshelfer.benchmark import (
+    anthropic_money_left,
+    anthropic_spent,
+    judge_answers,
+    prepare_queries,
+    read_records,
+    run_model,
+    spent_usd,
+)
+from antragshelfer.config import Settings
+from antragshelfer.deploy import deploy, write_status
+from antragshelfer.errors import HelperError
+from antragshelfer.models import (
+    ANTHROPIC,
+    COMPARED_MODELS,
+    HAIKU,
+    MODELS_BY_KEY,
+    OPENROUTER,
+    SONNET,
+    CostLedger,
+    Gateway,
+    ModelSpec,
+)
+from antragshelfer.quality import (
+    baseline_from,
+    failures,
+    load_baseline,
+    measure,
+    save_baseline,
+)
+from antragshelfer.report import evaluate, write_report
+from antragshelfer.search import SearchIndex
+from antragshelfer.sources import fetch, read_passages
+from antragshelfer.testset import load_testset
+
+logger = logging.getLogger("antragshelfer")
+
+PASSAGES = Path("data/quellen.jsonl")
+FAQ = Path("data/faq.jsonl")
+TESTSET = Path("data/pruefsatz.jsonl")
+RESULTS = Path("results")
+BASELINE = RESULTS / "quality_baseline.json"
+QUALITY_WORK = Path("/opt/privat/antragshelfer/zustand/qualitaet")
+LEDGER = Path("/opt/privat/antragshelfer/daten/kosten")
+ENV_FILE = Path("/root/.env")
+
+
+def _settings(env_file: Path) -> Settings:
+    return Settings(_env_file=env_file)
+
+
+def _index(path: Path) -> SearchIndex:
+    if not path.exists():
+        raise HelperError(f"{path} does not exist; create it with 'antragshelfer sources'")
+    return SearchIndex(list(read_passages(path)))
+
+
+def _select(names: str) -> list[ModelSpec]:
+    if names == "all":
+        return [HAIKU, SONNET, *COMPARED_MODELS]
+    unknown = [name for name in names.split(",") if name not in MODELS_BY_KEY]
+    if unknown:
+        raise HelperError(f"unknown systems {unknown}; choose from {', '.join(MODELS_BY_KEY)}")
+    return [MODELS_BY_KEY[name] for name in names.split(",")]
+
+
+def cmd_sources(args: argparse.Namespace) -> None:
+    passages, faqs = fetch(args.passages, args.faq, date.today())
+    print(f"{passages} passages written to {args.passages}, {faqs} questions to {args.faq}")
+
+
+def cmd_ask(args: argparse.Namespace) -> None:
+    gateway = Gateway(_settings(args.env_file), CostLedger(args.ledger))
+    try:
+        result = Helper(gateway, _index(args.passages)).ask(args.question)
+    finally:
+        gateway.close()
+    print(f"[{result.status}] {result.answer}")
+    for citation in result.citations:
+        print(f"- {citation.passage.id}: „{citation.quote}“")
+    print(f"models: {', '.join(step.model for step in result.steps)}; ${result.cost_usd:.6f}")
+
+
+def cmd_benchmark(args: argparse.Namespace) -> None:
+    items = load_testset(args.testset)[: args.limit or None]
+    index = _index(args.passages)
+    raw = args.results / "raw"
+    gateway = Gateway(_settings(args.env_file), CostLedger(raw / "kosten"))
+    anthropic_left = anthropic_money_left(raw, Decimal(args.anthropic_budget))
+    reserve = Decimal(args.openrouter_reserve)
+    try:
+        queries = prepare_queries(items, Helper(gateway, index), raw, anthropic_left)
+        for spec in _select(args.systems):
+            money_left = (
+                anthropic_left
+                if spec.provider == ANTHROPIC
+                else lambda: gateway.openrouter_remaining_usd() - reserve
+            )
+            answered = run_model(
+                spec,
+                items,
+                queries,
+                gateway=gateway,
+                index=index,
+                raw=raw,
+                money_left=money_left,
+                concurrency=args.concurrency,
+            )
+            print(f"{spec.key}: {answered} of {len(items)} questions answered")
+        judged = judge_answers(items, raw, gateway, anthropic_left, args.concurrency)
+        print(f"{judged} answers judged")
+    finally:
+        gateway.close()
+
+
+def cmd_report(args: argparse.Namespace) -> None:
+    items = load_testset(args.testset)
+    raw = args.results / "raw"
+    openrouter = sum(
+        (spent_usd(read_records(raw / f"{spec.key}.jsonl").values()) for spec in COMPARED_MODELS),
+        Decimal(0),
+    )
+    spending = {ANTHROPIC: f"{anthropic_spent(raw):.2f}", OPENROUTER: f"{openrouter:.2f}"}
+    write_report(evaluate(raw, items), items, spending, args.results)
+    print((args.results / "benchmark.md").read_text(encoding="utf-8"))
+
+
+def cmd_quality(args: argparse.Namespace) -> None:
+    items = load_testset(args.testset)
+    gateway = Gateway(_settings(args.env_file), CostLedger(args.work / "kosten"))
+    try:
+        result = measure(
+            items,
+            Helper(gateway, _index(args.passages)),
+            gateway=gateway,
+            work=args.work,
+            budget_usd=Decimal(args.budget),
+            concurrency=args.concurrency,
+        )
+    finally:
+        gateway.close()
+    print(
+        f"{result.hit_rate} % correct, {result.source_rate} % right source, "
+        f"{result.invented} invented, {result.abstained_correctly} % not-covered recognised, "
+        f"{result.individual_cases_recognised} % individual cases recognised"
+    )
+    if args.save:
+        save_baseline(baseline_from(result), args.baseline)
+        print(f"baseline written to {args.baseline}")
+        return
+    problems = failures(result, load_baseline(args.baseline))
+    if problems:
+        raise HelperError("quality check failed: " + "; ".join(problems))
+
+
+def cmd_serve(args: argparse.Namespace) -> None:
+    app = create_app(Settings(), args.passages, args.ledger)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+
+
+def cmd_deploy(args: argparse.Namespace) -> None:
+    deploy(args.code, _settings(args.env_file))
+    print("deployed")
+
+
+def cmd_status(args: argparse.Namespace) -> None:
+    write_status(args.result == "passed", args.commit)
+
+
+def _add_measurement_commands(
+    commands: "argparse._SubParsersAction[argparse.ArgumentParser]",
+) -> None:
+    bench = commands.add_parser("benchmark", help="answer the test set with each model")
+    bench.add_argument("--systems", default="all", help="'all' or keys separated by commas")
+    bench.add_argument("--testset", type=Path, default=TESTSET)
+    bench.add_argument("--passages", type=Path, default=PASSAGES)
+    bench.add_argument("--results", type=Path, default=RESULTS)
+    bench.add_argument("--env-file", type=Path, default=ENV_FILE)
+    bench.add_argument("--limit", type=int, default=0)
+    bench.add_argument("--concurrency", type=int, default=4)
+    bench.add_argument("--anthropic-budget", default="8.00", help="US dollars for Claude calls")
+    bench.add_argument(
+        "--openrouter-reserve",
+        default="4.40",
+        help="US dollars that must stay on the OpenRouter key",
+    )
+    bench.set_defaults(handler=cmd_benchmark)
+
+    report = commands.add_parser("report", help="write results/summary.json and the tables")
+    report.add_argument("--testset", type=Path, default=TESTSET)
+    report.add_argument("--results", type=Path, default=RESULTS)
+    report.set_defaults(handler=cmd_report)
+
+    quality = commands.add_parser(
+        "quality", help="measure the production setup against the baseline"
+    )
+    quality.add_argument("--testset", type=Path, default=TESTSET)
+    quality.add_argument("--passages", type=Path, default=PASSAGES)
+    quality.add_argument("--baseline", type=Path, default=BASELINE)
+    quality.add_argument("--work", type=Path, default=QUALITY_WORK)
+    quality.add_argument("--env-file", type=Path, default=ENV_FILE)
+    quality.add_argument("--budget", default="1.50", help="US dollars for judging")
+    quality.add_argument("--concurrency", type=int, default=4)
+    quality.add_argument("--save", action="store_true", help="store the result as new baseline")
+    quality.set_defaults(handler=cmd_quality)
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(
+        prog="antragshelfer",
+        description="Answers questions about Grundsicherungsgeld from official sources only.",
+    )
+    commands = root.add_subparsers(dest="command", required=True)
+
+    sources = commands.add_parser("sources", help="download laws, pages and leaflets")
+    sources.add_argument("--passages", type=Path, default=PASSAGES)
+    sources.add_argument("--faq", type=Path, default=FAQ)
+    sources.set_defaults(handler=cmd_sources)
+
+    ask = commands.add_parser("ask", help="answer one question")
+    ask.add_argument("question")
+    ask.add_argument("--passages", type=Path, default=PASSAGES)
+    ask.add_argument("--env-file", type=Path, default=ENV_FILE)
+    ask.add_argument("--ledger", type=Path, default=RESULTS / "raw" / "kosten")
+    ask.set_defaults(handler=cmd_ask)
+
+    _add_measurement_commands(commands)
+
+    serve = commands.add_parser("serve", help="run the web API")
+    serve.add_argument("--passages", type=Path, default=PASSAGES)
+    serve.add_argument("--ledger", type=Path, default=LEDGER)
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(handler=cmd_serve)
+
+    deploy_command = commands.add_parser("deploy", help="start the demo on the server")
+    deploy_command.add_argument("--code", type=Path, required=True)
+    deploy_command.add_argument("--env-file", type=Path, default=ENV_FILE)
+    deploy_command.set_defaults(handler=cmd_deploy)
+
+    status = commands.add_parser("status", help="write the test badge")
+    status.add_argument("result", choices=["passed", "failed"])
+    status.add_argument("commit")
+    status.set_defaults(handler=cmd_status)
+    return root
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    args = parser().parse_args(argv)
+    try:
+        args.handler(args)
+    except HelperError as error:
+        logger.error("%s", error)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

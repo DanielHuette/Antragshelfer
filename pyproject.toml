@@ -1,0 +1,59 @@
+[project]
+name = "antragshelfer"
+version = "1.0.0"
+description = "Answers questions about the German Grundsicherungsgeld only from official sources, quotes every source word for word and says so when the sources do not cover a question."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Daniel Hütte" }]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "beautifulsoup4>=4.13,<5",
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "lxml>=5.3,<7",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    "pypdf>=6,<8",
+    "tenacity>=9,<10",
+    "uvicorn>=0.32,<1",
+]
+
+[project.scripts]
+antragshelfer = "antragshelfer.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "respx>=0.22",
+    "ruff>=0.8",
+    "lxml-stubs>=0.5",
+    "httpx2>=2.18.1",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/antragshelfer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "PL", "PT", "C4", "RET"]
+ignore = ["PLR0913", "PLR2004", "RUF001"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+packages = ["antragshelfer"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
