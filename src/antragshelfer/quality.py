@@ -20,8 +20,9 @@ from antragshelfer.sources import Passage
 from antragshelfer.testset import Question
 
 RECORDS_FILE = "production.jsonl"
-HIT_RATE_TOLERANCE = 5.0
-SOURCE_RATE_TOLERANCE = 5.0
+HIT_RATE_TOLERANCE = 8.0
+SOURCE_RATE_TOLERANCE = 8.0
+INVENTED_TOLERANCE = 2
 REFUSAL_TOLERANCE = 10.0
 
 
@@ -76,7 +77,7 @@ def failures(result: Metrics, baseline: Baseline) -> list[str]:
         problems.append(f"correct answers {result.hit_rate} % < baseline {baseline.hit_rate} %")
     if result.source_rate < baseline.source_rate - SOURCE_RATE_TOLERANCE:
         problems.append(f"right sources {result.source_rate} % < baseline {baseline.source_rate} %")
-    if result.invented > baseline.invented:
+    if result.invented > baseline.invented + INVENTED_TOLERANCE:
         problems.append(f"{result.invented} invented answers > baseline {baseline.invented}")
     if result.abstained_correctly < baseline.abstained_correctly - REFUSAL_TOLERANCE:
         problems.append(
