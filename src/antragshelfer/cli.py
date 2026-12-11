@@ -195,7 +195,8 @@ def cmd_report(args: argparse.Namespace) -> None:
 
 def _memory_helper(gateway: Gateway, index: SearchIndex, work: Path) -> tuple[Helper, AnswerStore]:
     store = AnswerStore(work / MEMORY_FILE)
-    return Helper(gateway, index, memory=Kostenwaechter(store, memory_ask(gateway))), store
+    memory = Kostenwaechter(store, memory_ask(gateway), memory_ask(gateway, SONNET))
+    return Helper(gateway, index, memory=memory), store
 
 
 def _phases(args: argparse.Namespace) -> tuple[list[Question], list[Question]]:

@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from antragshelfer.answering import UNDERSTOOD, Helper, Result, memory_ask
 from antragshelfer.config import Settings
 from antragshelfer.errors import ProviderError
-from antragshelfer.models import CostLedger, Gateway
+from antragshelfer.models import SONNET, CostLedger, Gateway
 from antragshelfer.prompts import Turn
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import read_passages
@@ -114,7 +114,8 @@ def create_app(settings: Settings, passages_path: Path, ledger_dir: Path) -> Fas
     ledger = CostLedger(ledger_dir)
     gateway = Gateway(settings, ledger)
     store = AnswerStore(ledger_dir / MEMORY_FILE)
-    helper = Helper(gateway, index, memory=Kostenwaechter(store, memory_ask(gateway)))
+    memory = Kostenwaechter(store, memory_ask(gateway), memory_ask(gateway, SONNET))
+    helper = Helper(gateway, index, memory=memory)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

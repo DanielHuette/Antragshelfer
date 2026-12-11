@@ -259,9 +259,9 @@ def abstain_message(language: str) -> str:
     return ABSTAIN_MESSAGES.get(language, ABSTAIN_MESSAGES[DEFAULT_LANGUAGE])
 
 
-def memory_ask(gateway: Gateway) -> Ask:
+def memory_ask(gateway: Gateway, spec: ModelSpec = HAIKU) -> Ask:
     def ask(task: str, system: str, user: str) -> MemoryReply:
-        reply = gateway.ask(task, HAIKU, system, user, MEMORY_MAX_TOKENS)
+        reply = gateway.ask(task, spec, system, user, MEMORY_MAX_TOKENS)
         return MemoryReply(reply.text, reply.cost_usd)
 
     return ask

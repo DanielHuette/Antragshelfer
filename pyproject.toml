@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-kostenwaechter = { url = "https://github.com/DanielHuette/Kostenwaechter/archive/refs/tags/v0.1.0.tar.gz" }
+kostenwaechter = { url = "https://github.com/DanielHuette/Kostenwaechter/archive/refs/tags/v0.2.0.tar.gz" }
 
 [project.scripts]
 antragshelfer = "antragshelfer.cli:main"

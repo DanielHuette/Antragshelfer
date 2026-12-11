@@ -12,6 +12,7 @@ from antragshelfer.answering import (
     Helper,
     memory_ask,
 )
+from antragshelfer.models import SONNET
 from antragshelfer.quality import MemoryUse, false_recalls, memory_use
 from antragshelfer.search import SearchIndex
 from antragshelfer.testset import NearMiss
@@ -136,3 +137,10 @@ def test_false_recalls_lists_near_misses_the_memory_answered(build, store, query
     assert false_recalls(assistant, near) == []
     _, assistant = build({"haiku": [query_reply, MATCH]})
     assert false_recalls(assistant, near) == ["a_nah"]
+
+
+def test_memory_ask_uses_the_given_model(scripted) -> None:
+    gateway = scripted({"sonnet": [{"answer": "x"}]})
+    reply = memory_ask(gateway, SONNET)("memory-translate", "system", "user")
+    assert reply.text == '{"answer": "x"}'
+    assert gateway.calls == [("memory-translate", "sonnet")]
