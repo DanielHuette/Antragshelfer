@@ -9,6 +9,7 @@ from antragshelfer.sources import (
     chapter_passages,
     drop_repeated,
     law_passages,
+    legal_reference,
     normalize,
     split_long,
     summarize,
@@ -169,4 +170,81 @@ def test_summarize_groups_by_document() -> None:
         ("Zweites Buch Sozialgesetzbuch (SGB II)", 2, "Gesetz"),
         ("Seiten der Bundesagentur für Arbeit", 1, "abgerufen"),
         ("Merkblatt X", 1, "Datei"),
+    ]
+
+
+ANNEX_XML = """<dokumente>
+<norm><metadaten><enbez>§ 28</enbez><titel>Ermittlung</titel></metadaten>
+<textdaten><text><Content><P>(1) Text.</P></Content></text></textdaten></norm>
+<norm><metadaten><enbez>Anlage</enbez><titel>(zu § 28)<BR/>Stufen in Euro</titel></metadaten>
+<textdaten><text><Content><P><table><tgroup>
+<thead><row><entry>gültig ab</entry><entry>Regel-<BR/> bedarfsstufe 1</entry>
+<entry>Regel-<BR/> bedarfsstufe 2</entry></row></thead>
+<tbody><row><entry>1. Januar 2025</entry><entry>563</entry><entry>506</entry></row>
+<row><entry>1. Januar 2026</entry><entry>570</entry><entry>510</entry></row></tbody>
+</tgroup></table></P>
+<P>Regelbedarfsstufe 1:<BR/>Für jede erwachsene Person.</P></Content></text></textdaten></norm>
+<norm><metadaten><enbez>Anlage</enbez><titel>(zu § 34)<BR/>Bedarf in Euro</titel></metadaten>
+<textdaten><text><Content><P><noindex>(Fundstelle: BGBl.)</noindex></P><P><table><tgroup>
+<thead><row><entry>gültig im<BR/> Kalenderjahr</entry><entry>erstes Halbjahr</entry></row></thead>
+<tbody><row><entry>2026</entry><entry>130 Euro</entry></row></tbody>
+</tgroup></table></P></Content></text></textdaten></norm>
+</dokumente>""".encode()
+
+
+def test_annex_passages_take_the_latest_table_row_and_the_definitions() -> None:
+    source = LawSource("SGB XII", "Zwölftes Buch", "sgb_12", frozenset({"Anlage zu § 28"}))
+    passages = law_passages(source, ANNEX_XML)
+    assert [(p.id, p.text, p.url) for p in passages] == [
+        (
+            "SGB XII Anlage zu § 28 (1)",
+            "Stufen in Euro, gültig ab 1. Januar 2026: "
+            "Regelbedarfsstufe 1: 570 Euro; Regelbedarfsstufe 2: 510 Euro.",
+            "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+        ),
+        (
+            "SGB XII Anlage zu § 28 (2)",
+            "Regelbedarfsstufe 1: Für jede erwachsene Person.",
+            "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+        ),
+    ]
+
+
+def test_annex_passages_skip_the_finding_note_and_count_the_annex_position() -> None:
+    source = LawSource("SGB XII", "Zwölftes Buch", "sgb_12", frozenset({"Anlage zu § 34"}))
+    passages = law_passages(source, ANNEX_XML)
+    assert [(p.id, p.text, p.url) for p in passages] == [
+        (
+            "SGB XII Anlage zu § 34 (1)",
+            "Bedarf in Euro, gültig im Kalenderjahr 2026: erstes Halbjahr: 130 Euro.",
+            "https://www.gesetze-im-internet.de/sgb_12/anlage_1.html",
+        )
+    ]
+
+
+def test_annexes_are_skipped_for_a_law_taken_whole() -> None:
+    passages = law_passages(LawSource("SGB XII", "Zwölftes Buch", "sgb_12", None), ANNEX_XML)
+    assert [p.id for p in passages] == ["SGB XII § 28 Abs. 1"]
+
+
+@pytest.mark.parametrize(
+    ("passage_id", "reference"),
+    [
+        ("SGB II § 20 Abs. 2", "§ 20 Abs. 2 SGB II"),
+        ("SGB II § 22 Abs. 1 (Teil 2)", "§ 22 Abs. 1 SGB II"),
+        ("SGB I § 60", "§ 60 SGB I"),
+        ("SGB XII Anlage zu § 28 (1)", "Anlage zu § 28 SGB XII"),
+        ("SGB X § 44 (2)", "§ 44 SGB X"),
+        ("BA: Wohnen und Miete – Wohnen zur Miete", None),
+        ("Merkblatt Grundsicherungsgeld, Kapitel 10", None),
+    ],
+)
+def test_legal_reference(passage_id: str, reference: str | None) -> None:
+    assert legal_reference(passage_id) == reference
+
+
+def test_summarize_names_the_law_of_an_annex() -> None:
+    passages = [Passage("SGB XII Anlage zu § 28 (1)", "SGB XII Anlage zu § 28", "a", "u", "G")]
+    assert [(s.title, s.passages) for s in summarize(passages)] == [
+        ("Zwölftes Buch Sozialgesetzbuch, Anlagen zu § 28 und § 34 (SGB XII)", 1)
     ]

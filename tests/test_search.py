@@ -45,3 +45,10 @@ def test_search_many_ranks_passages_found_by_several_queries_first(passages) -> 
         "BA: Wohnen und Miete – Wohnen zur Miete",
         "SGB II § 20 Abs. 1",
     ]
+
+
+def test_search_many_keeps_only_accepted_passages(passages) -> None:
+    index = SearchIndex(passages)
+    found = index.search_many(["Heizung", "Unterkunft Kosten"], 5, lambda p: p.id.startswith("SGB"))
+    assert found
+    assert all(p.id.startswith("SGB") for p in found)

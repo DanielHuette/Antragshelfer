@@ -23,6 +23,7 @@ from antragshelfer.errors import ProviderError, ResponseFormatError
 from antragshelfer.models import Reply
 from antragshelfer.prompts import Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
+from antragshelfer.sources import Passage
 
 
 def test_query_from_payload_reads_language_and_searches() -> None:
@@ -459,3 +460,29 @@ def test_unreadable_check_means_no_answer(scripted, passages, answered) -> None:
 )
 def test_without_sentences(answer, sentences, expected) -> None:
     assert without_sentences(answer, sentences) == expected
+
+
+def _ba(number: int) -> Passage:
+    return Passage(
+        f"BA: Miete {number}", "Miete", "Miete und Heizung zahlt das Jobcenter.", "u", "s"
+    )
+
+
+def _law(number: int, text: str) -> Passage:
+    return Passage(f"SGB II § {number}", "Gesetz", text, "u", "s")
+
+
+def test_search_adds_law_passages_when_the_ranking_has_too_few(scripted) -> None:
+    others = [_ba(number) for number in range(20)]
+    laws = [_law(22, "Miete wird übernommen."), _law(23, "Heizung wird übernommen.")]
+    helper = Helper(scripted({}), SearchIndex([*others, *laws]))
+    found = helper.search(Query("de", ("Miete Heizung",)))
+    assert [p.id for p in found[-2:]] == ["SGB II § 22", "SGB II § 23"]
+    assert len(found) == 16
+
+
+def test_search_keeps_the_ranking_when_enough_law_passages_are_found(scripted) -> None:
+    laws = [_law(number, "Miete und Heizung.") for number in range(20, 25)]
+    helper = Helper(scripted({}), SearchIndex([*laws, _ba(1)]))
+    found = helper.search(Query("de", ("Miete Heizung",)))
+    assert len(found) == 6

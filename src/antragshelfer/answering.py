@@ -20,7 +20,7 @@ from antragshelfer.prompts import (
     verify_prompt,
 )
 from antragshelfer.search import SearchIndex
-from antragshelfer.sources import Passage, normalize
+from antragshelfer.sources import Passage, law_of, normalize
 
 ANSWERED = "answered"
 NOT_COVERED = "not_covered"
@@ -33,6 +33,7 @@ NOT_RECALLED = "not_recalled"
 ANSWERED_ANEW = "model"
 STATUSES = frozenset({ANSWERED, NOT_COVERED, INDIVIDUAL_CASE})
 SEARCH_LIMIT = 14
+MIN_LAW_PASSAGES = 3
 MAX_SEARCHES = 4
 GENERAL = "general"
 INDIVIDUAL = "individual"
@@ -255,6 +256,10 @@ def needs_second_model(
     return on_doubt and (draft.status == NOT_COVERED or not draft.confident)
 
 
+def is_law(passage: Passage) -> bool:
+    return law_of(passage.id) is not None
+
+
 def abstain_message(language: str) -> str:
     return ABSTAIN_MESSAGES.get(language, ABSTAIN_MESSAGES[DEFAULT_LANGUAGE])
 
@@ -293,7 +298,13 @@ class Helper:
         return query_from_payload(reply.payload), reply.cost_usd, reply.latency_ms
 
     def search(self, query: Query) -> list[Passage]:
-        return self._index.search_many(query.searches, SEARCH_LIMIT)
+        found = self._index.search_many(query.searches, SEARCH_LIMIT)
+        missing = MIN_LAW_PASSAGES - sum(1 for passage in found if is_law(passage))
+        if missing <= 0:
+            return found
+        known = {passage.id for passage in found}
+        laws = self._index.search_many(query.searches, MIN_LAW_PASSAGES, is_law)
+        return found + [passage for passage in laws if passage.id not in known][:missing]
 
     def ask(self, question: str, history: Sequence[Turn] = ()) -> Result:
         query, cost, latency = self.understand(question, history)

@@ -36,7 +36,10 @@ Regeln:
 1. Jeder Satz deiner Antwort muss durch eines deiner Zitate gedeckt sein. Was kein Zitat \
 deckt, lässt du weg, auch wenn es dir richtig erscheint. Ein Zitat ist ein zusammenhängendes \
 Stück Text, genau so geschrieben wie in der Quellenstelle, auf Deutsch, höchstens 300 Zeichen. \
-Nenne dazu die Kennung der Quellenstelle genau so, wie sie in eckigen Klammern steht.
+Nenne dazu die Kennung der Quellenstelle genau so, wie sie in eckigen Klammern steht. \
+Regelt eine Gesetzesstelle unter den Quellenstellen (ihre Kennung beginnt mit „SGB“) die \
+gefragte Sache, zitiere sie immer, auch wenn ein Merkblatt oder eine Seite der Bundesagentur \
+dasselbe einfacher sagt: Jede Antwort soll mindestens ein Zitat aus einer Gesetzesstelle haben.
 2. Prüfe zuerst, ob die Quellenstellen die Frage mit einem Oberbegriff beantworten, der die \
 gefragte Sache nach allgemeinem Sprachgebrauch eindeutig einschließt. Eine Zuständigkeit oder \
 Kostenübernahme, die die Quellen nicht ausdrücklich für die gefragte Sache nennen, schließt du \

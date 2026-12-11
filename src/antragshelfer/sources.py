@@ -31,6 +31,11 @@ RUNNING_HEADER_MIN_REPEATS = 3
 TRAILING_PAGE = re.compile(r"\s+[0-9]{1,3}\s*$")
 CONTENTS_HEADING = "Inhaltsverzeichnis"
 INDEX_HEADING = "Stichwortverzeichnis"
+ANNEX = "Anlage"
+EURO = "Euro"
+PART_SUFFIX = re.compile(r" \(Teil [0-9]+\)$")
+NUMBERED_SUFFIX = re.compile(r" \([0-9]+\)$")
+SPLIT_WORD = re.compile(r"(?<=[a-zäöüß])- (?=[a-zäöüß])")
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +63,12 @@ LAWS = (
         frozenset(f"§ {number}" for number in range(60, 68)),
     ),
     LawSource("SGB X", "Zehntes Buch Sozialgesetzbuch, § 44", "sgb_10", frozenset({"§ 44"})),
+    LawSource(
+        "SGB XII",
+        "Zwölftes Buch Sozialgesetzbuch, Anlagen zu § 28 und § 34",
+        "sgb_12",
+        frozenset({"Anlage zu § 28", "Anlage zu § 34"}),
+    ),
 )
 PDFS = (
     PdfSource("Merkblatt Grundsicherungsgeld", "/datei/merkblatt-sgb2_ba043375.pdf", 100, True),
@@ -123,6 +134,41 @@ def law_url(slug: str, paragraph: str) -> str:
     return f"{LAW_BASE}/{slug}/__{paragraph.removeprefix('§ ').strip()}.html"
 
 
+def annex_url(slug: str, position: int) -> str:
+    suffix = "" if position == 0 else f"_{position}"
+    return f"{LAW_BASE}/{slug}/anlage{suffix}.html"
+
+
+def _cell_text(entry: etree._Element) -> str:
+    return SPLIT_WORD.sub("", _element_text(entry))
+
+
+def latest_row(table: etree._Element, heading: str) -> str:
+    header = [_cell_text(entry) for entry in table.iterfind(".//thead/row/entry")]
+    rows = table.findall(".//tbody/row")
+    if not header or not rows:
+        return ""
+    unit = f" {EURO}" if heading.endswith(f"in {EURO}") else ""
+    values = [_cell_text(entry) for entry in rows[-1].iterfind("entry")]
+    first, *rest = zip(header, values, strict=True)
+    cells = "; ".join(
+        f"{name}: {value}{unit}" if value.isdigit() else f"{name}: {value}" for name, value in rest
+    )
+    prefix = f"{heading}, " if heading else ""
+    return f"{prefix}{first[0]} {first[1]}: {cells}."
+
+
+def _annex_blocks(content: etree._Element, heading: str) -> list[str]:
+    blocks: list[str] = []
+    for paragraph in content.iterfind("P"):
+        tables = paragraph.findall(".//table")
+        if tables:
+            blocks.extend(row for table in tables if (row := latest_row(table, heading)))
+        elif paragraph.find("noindex") is None and (text := _element_text(paragraph)):
+            blocks.append(text)
+    return blocks
+
+
 def _element_text(element: etree._Element) -> str:
     return normalize(" ".join(text for text in element.itertext() if isinstance(text, str)))
 
@@ -138,8 +184,13 @@ def law_passages(source: LawSource, xml: bytes) -> list[Passage]:
         "",
     )
     passages: list[Passage] = []
+    annexes = 0
     for norm in root.iterfind("norm"):
         number = norm.findtext("metadaten/enbez") or ""
+        if number.strip() == ANNEX:
+            passages.extend(_annex_passages(source, norm, annexes, stand))
+            annexes += 1
+            continue
         if not number.startswith("§"):
             continue
         number = normalize(number)
@@ -172,6 +223,28 @@ def law_passages(source: LawSource, xml: bytes) -> list[Passage]:
             )
             passages.extend(split_long(Passage(passage_id, title, text, url, stand)))
     return passages
+
+
+def _annex_passages(
+    source: LawSource, norm: etree._Element, position: int, stand: str
+) -> list[Passage]:
+    titel = norm.find("metadaten/titel")
+    if titel is None:
+        return []
+    reference = normalize(titel.text or "").strip("()")
+    heading = normalize(" ".join(br.tail or "" for br in titel.iterfind("BR")))
+    number = f"{ANNEX} {reference}"
+    content = norm.find("textdaten/text/Content")
+    if content is None or source.paragraphs is None or number not in source.paragraphs:
+        return []
+    passage_id = f"{source.name} {number}"
+    title = f"{source.name} {number} {heading}".strip()
+    url = annex_url(source.slug, position)
+    return [
+        part
+        for index, text in enumerate(_annex_blocks(content, heading), start=1)
+        for part in split_long(Passage(f"{passage_id} ({index})", title, text, url, stand))
+    ]
 
 
 def _is_faq(item: Tag) -> bool:
@@ -383,14 +456,26 @@ def collect(client: httpx.Client, today: date) -> tuple[list[Passage], list[FaqE
     return drop_repeated(passages), faqs
 
 
+def law_of(passage_id: str) -> str | None:
+    return next((law.name for law in LAWS if passage_id.startswith(f"{law.name} ")), None)
+
+
+def legal_reference(passage_id: str) -> str | None:
+    law = law_of(passage_id)
+    if law is None:
+        return None
+    reference = NUMBERED_SUFFIX.sub("", PART_SUFFIX.sub("", passage_id.removeprefix(f"{law} ")))
+    return f"{reference} {law}"
+
+
 def summarize(passages: Iterable[Passage]) -> list[SourceSummary]:
     laws = {law.name: law for law in LAWS}
     groups: dict[str, SourceSummary] = {}
     for passage in passages:
         if passage.id.startswith("BA: "):
             key, title, url = "BA", "Seiten der Bundesagentur für Arbeit", f"{BA_BASE}{BA_START}"
-        elif " §" in passage.id:
-            law = laws[passage.id.split(" §")[0]]
+        elif law_name := law_of(passage.id):
+            law = laws[law_name]
             key, title, url = law.name, f"{law.title} ({law.name})", f"{LAW_BASE}/{law.slug}/"
         else:
             key, title, url = passage.title, passage.title, passage.url

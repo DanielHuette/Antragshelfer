@@ -16,7 +16,7 @@ from antragshelfer.errors import ProviderError
 from antragshelfer.models import SONNET, CostLedger, Gateway
 from antragshelfer.prompts import Turn
 from antragshelfer.search import SearchIndex
-from antragshelfer.sources import read_passages
+from antragshelfer.sources import legal_reference, read_passages
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +26,14 @@ MIN_QUESTION_CHARS = 5
 MAX_QUESTION_CHARS = 500
 MAX_ANSWER_CHARS = 2000
 MAX_HISTORY_TURNS = 4
+LEGAL_BASIS_LABELS = {
+    "de": "Rechtsgrundlage",
+    "en": "Legal basis",
+    "uk": "Правова основа",
+    "ru": "Правовая основа",
+    "ar": "الأساس القانوني",
+    "tr": "Yasal dayanak",
+}
 PERSONAL_DATA = (
     re.compile(r"\b[A-Z]{2}[0-9]{2}(?: ?[0-9A-Z]{4}){3,7}\b"),
     re.compile(r"[^\s@]+@[^\s@]+\.[a-z]{2,}", re.IGNORECASE),
@@ -88,10 +96,23 @@ def texts_of(body: QuestionIn) -> list[str]:
     return [body.question, *(turn.question for turn in body.history)]
 
 
+def legal_basis(result: Result) -> str:
+    references = dict.fromkeys(
+        reference
+        for citation in result.citations
+        if (reference := legal_reference(citation.passage.id)) is not None
+    )
+    if not references:
+        return ""
+    label = LEGAL_BASIS_LABELS.get(result.language, LEGAL_BASIS_LABELS["de"])
+    return f"{label}: {', '.join(references)}"
+
+
 def answer_out(result: Result) -> AnswerOut:
+    basis = legal_basis(result)
     return AnswerOut(
         status=result.status,
-        answer=result.answer,
+        answer=f"{result.answer}\n\n{basis}" if basis else result.answer,
         language=result.language,
         citations=[
             CitationOut(

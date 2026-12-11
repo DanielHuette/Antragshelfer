@@ -1,7 +1,7 @@
 import math
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from antragshelfer.sources import Passage
 
@@ -135,10 +135,14 @@ class SearchIndex:
             for term, frequency in frequencies.items()
         }
 
-    def search(self, query: str, limit: int) -> list[Passage]:
+    def search(
+        self, query: str, limit: int, accept: Callable[[Passage], bool] | None = None
+    ) -> list[Passage]:
         query_terms = set(terms(query))
         scored: list[tuple[float, int]] = []
         for position, document in enumerate(self._documents):
+            if accept is not None and not accept(self.passages[position]):
+                continue
             score = 0.0
             norm = K1 * (1 - B + B * self._lengths[position] / self._average_length)
             for term in query_terms:
@@ -150,11 +154,16 @@ class SearchIndex:
         scored.sort(key=lambda item: (-item[0], item[1]))
         return [self.passages[position] for _, position in scored[:limit]]
 
-    def search_many(self, queries: Sequence[str], limit: int) -> list[Passage]:
+    def search_many(
+        self,
+        queries: Sequence[str],
+        limit: int,
+        accept: Callable[[Passage], bool] | None = None,
+    ) -> list[Passage]:
         fused: dict[str, float] = {}
         found: dict[str, Passage] = {}
         for query in queries:
-            for rank, passage in enumerate(self.search(query, limit)):
+            for rank, passage in enumerate(self.search(query, limit, accept)):
                 fused[passage.id] = fused.get(passage.id, 0.0) + 1 / (RANK_FUSION_OFFSET + rank)
                 found[passage.id] = passage
         ranked = sorted(fused, key=lambda key: -fused[key])

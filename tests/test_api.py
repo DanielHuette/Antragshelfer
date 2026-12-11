@@ -133,3 +133,9 @@ def test_savings_are_reported(client, tmp_path) -> None:
         "saved_usd": "0.008000",
         "saved_share": 0.4,
     }
+
+
+def test_answer_names_the_legal_basis(client) -> None:
+    http, _, _ = client
+    body = http.post("/antragshelfer/api/frage", json={"question": "Was ist mit Strom?"}).json()
+    assert body["answer"] == "Aus dem Regelbedarf.\n\nRechtsgrundlage: § 20 Abs. 1 SGB II"
