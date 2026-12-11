@@ -4,7 +4,7 @@
 
 ![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-huette.repocity.io%2Fantragshelfer%2Fstatus.json)
 
-Beantwortet Fragen zum Grundsicherungsgeld (früher Bürgergeld) auf Deutsch, Ukrainisch, Arabisch, Türkisch und Englisch, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage trägt ein wörtliches Zitat, das der Programmcode nachprüft. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter. Ausprobieren unter **https://daniel-huette.repocity.io/antragshelfer/**.
+Ein Chatbot, der Fragen zum Grundsicherungsgeld (früher Bürgergeld) beantwortet, auf Deutsch, Ukrainisch, Arabisch, Türkisch und Englisch, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage trägt ein wörtliches Zitat, das der Programmcode nachprüft. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter. Nachfragen funktionieren: Die letzten vier Fragen und Antworten helfen, sie zu verstehen, gelten aber nie als Quelle. Ausprobieren unter **https://daniel-huette.repocity.io/antragshelfer/**.
 
 ![Vorführung: eine Frage auf Ukrainisch wird mit Zitaten aus dem Gesetz beantwortet](docs/demo.gif)
 

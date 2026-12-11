@@ -4,7 +4,7 @@
 
 ![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fdaniel-huette.repocity.io%2Fantragshelfer%2Fstatus.json)
 
-Answers questions about the German Grundsicherungsgeld (formerly Bürgergeld) in German, Ukrainian, Arabic, Turkish and English, but only from official sources: the Second Book of the Social Code, the leaflets and the pages of the Federal Employment Agency. Every statement carries a word-for-word quote that the code checks. When the sources do not answer a question, it says so. Questions about a person's own case go to the Jobcenter or an advice centre. Try it at **https://daniel-huette.repocity.io/antragshelfer/**.
+A chatbot that answers questions about the German Grundsicherungsgeld (formerly Bürgergeld) in German, Ukrainian, Arabic, Turkish and English, but only from official sources: the Second Book of the Social Code, the leaflets and the pages of the Federal Employment Agency. Every statement carries a word-for-word quote that the code checks. When the sources do not answer a question, it says so. Questions about a person's own case go to the Jobcenter or an advice centre. Follow-up questions work: the last four turns of the conversation help to understand them, but never count as a source. Try it at **https://daniel-huette.repocity.io/antragshelfer/**.
 
 ![Demo: a question in Ukrainian is answered with quotes from the law](docs/demo.gif)
 

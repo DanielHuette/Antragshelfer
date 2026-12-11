@@ -13,6 +13,7 @@ from antragshelfer.answering import Helper, Result
 from antragshelfer.config import Settings
 from antragshelfer.errors import ProviderError
 from antragshelfer.models import CostLedger, Gateway
+from antragshelfer.prompts import Turn
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import read_passages
 
@@ -21,6 +22,8 @@ logger = logging.getLogger(__name__)
 API_PREFIX = "/antragshelfer/api"
 MIN_QUESTION_CHARS = 5
 MAX_QUESTION_CHARS = 500
+MAX_ANSWER_CHARS = 2000
+MAX_HISTORY_TURNS = 4
 PERSONAL_DATA = (
     re.compile(r"\b[A-Z]{2}[0-9]{2}(?: ?[0-9A-Z]{4}){3,7}\b"),
     re.compile(r"[^\s@]+@[^\s@]+\.[a-z]{2,}", re.IGNORECASE),
@@ -32,12 +35,21 @@ PERSONAL_DATA_MESSAGE = (
     "Nummer der Bedarfsgemeinschaft)."
 )
 BUDGET_MESSAGE = "Das Tagesbudget der Vorführung ist aufgebraucht. Bitte versuchen Sie es morgen."
-LENGTH_MESSAGE = f"Die Frage muss {MIN_QUESTION_CHARS} bis {MAX_QUESTION_CHARS} Zeichen lang sein."
+LENGTH_MESSAGE = (
+    f"Die Frage muss {MIN_QUESTION_CHARS} bis {MAX_QUESTION_CHARS} Zeichen lang sein, "
+    f"das Gespräch darf höchstens {MAX_HISTORY_TURNS} frühere Fragen enthalten."
+)
 PROVIDER_MESSAGE = "Das Sprachmodell ist gerade nicht erreichbar. Bitte versuchen Sie es gleich."
+
+
+class TurnIn(BaseModel):
+    question: str = Field(max_length=MAX_QUESTION_CHARS)
+    answer: str = Field(max_length=MAX_ANSWER_CHARS)
 
 
 class QuestionIn(BaseModel):
     question: str = Field(min_length=MIN_QUESTION_CHARS, max_length=MAX_QUESTION_CHARS)
+    history: list[TurnIn] = Field(default_factory=list, max_length=MAX_HISTORY_TURNS)
 
 
 class CitationOut(BaseModel):
@@ -60,6 +72,10 @@ class AnswerOut(BaseModel):
 
 def contains_personal_data(text: str) -> bool:
     return any(pattern.search(text) for pattern in PERSONAL_DATA)
+
+
+def texts_of(body: QuestionIn) -> list[str]:
+    return [body.question, *(turn.question for turn in body.history)]
 
 
 def answer_out(result: Result) -> AnswerOut:
@@ -102,12 +118,13 @@ def create_app(settings: Settings, passages_path: Path, ledger_dir: Path) -> Fas
 
     @app.post(f"{API_PREFIX}/frage")
     def ask(body: QuestionIn) -> AnswerOut:
-        if contains_personal_data(body.question):
+        if any(contains_personal_data(text) for text in texts_of(body)):
             raise HTTPException(status_code=422, detail=PERSONAL_DATA_MESSAGE)
         if ledger.spent_today() >= settings.antragshelfer_daily_budget_usd:
             raise HTTPException(status_code=503, detail=BUDGET_MESSAGE)
         try:
-            return answer_out(helper.ask(body.question.strip()))
+            history = [Turn(turn.question, turn.answer) for turn in body.history]
+            return answer_out(helper.ask(body.question.strip(), history))
         except ProviderError as error:
             logger.warning("model call failed: %s", error)
             raise HTTPException(status_code=502, detail=PROVIDER_MESSAGE) from error

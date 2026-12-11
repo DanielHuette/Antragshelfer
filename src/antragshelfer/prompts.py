@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from antragshelfer.sources import Passage
 
@@ -60,16 +61,39 @@ def passages_block(passages: Sequence[Passage]) -> str:
     return "\n\n".join(f"[{passage.id}]\n{passage.text}" for passage in passages)
 
 
-def answer_prompt(question: str, language: str, passages: Sequence[Passage]) -> str:
+@dataclass(frozen=True, slots=True)
+class Turn:
+    question: str
+    answer: str
+
+
+def history_block(history: Sequence[Turn]) -> str:
+    if not history:
+        return ""
+    turns = "\n".join(
+        f"<frage>\n{turn.question}\n</frage>\n<antwort>\n{turn.answer}\n</antwort>"
+        for turn in history
+    )
+    return (
+        "<bisheriges_gespraech>\nDiese früheren Fragen und Antworten helfen nur, Bezüge der neuen "
+        "Frage zu verstehen. Sie sind keine Quelle.\n"
+        f"{turns}\n</bisheriges_gespraech>\n\n"
+    )
+
+
+def answer_prompt(
+    question: str, language: str, passages: Sequence[Passage], history: Sequence[Turn] = ()
+) -> str:
     return (
         f"Sprache der Frage: {language}\n\n"
+        f"{history_block(history)}"
         f"<frage>\n{question}\n</frage>\n\n"
         f"<quellenstellen>\n{passages_block(passages)}\n</quellenstellen>"
     )
 
 
-def query_prompt(question: str) -> str:
-    return f"<frage>\n{question}\n</frage>"
+def query_prompt(question: str, history: Sequence[Turn] = ()) -> str:
+    return f"{history_block(history)}<frage>\n{question}\n</frage>"
 
 
 def judge_prompt(question: str, reference: str, answer: str, cited: Sequence[Passage]) -> str:

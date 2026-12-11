@@ -6,7 +6,7 @@ from typing import Any
 
 from antragshelfer.errors import ResponseFormatError
 from antragshelfer.models import HAIKU, SONNET, Gateway, ModelSpec
-from antragshelfer.prompts import ANSWER_SYSTEM, QUERY_SYSTEM, answer_prompt, query_prompt
+from antragshelfer.prompts import ANSWER_SYSTEM, QUERY_SYSTEM, Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import Passage, normalize
 
@@ -173,18 +173,19 @@ class Helper:
         self._chain = (first,) if second is None else (first, second)
         self._escalate_on_doubt = escalate_on_doubt
 
-    def understand(self, question: str) -> tuple[Query, Decimal, float]:
-        reply = self._gateway.ask(
-            "understand", HAIKU, QUERY_SYSTEM, query_prompt(question), QUERY_MAX_TOKENS
-        )
+    def understand(
+        self, question: str, history: Sequence[Turn] = ()
+    ) -> tuple[Query, Decimal, float]:
+        prompt = query_prompt(question, history)
+        reply = self._gateway.ask("understand", HAIKU, QUERY_SYSTEM, prompt, QUERY_MAX_TOKENS)
         return query_from_payload(reply.payload), reply.cost_usd, reply.latency_ms
 
     def search(self, query: Query) -> list[Passage]:
         return self._index.search(query.search, SEARCH_LIMIT)
 
-    def ask(self, question: str) -> Result:
-        query, cost, latency = self.understand(question)
-        result = self.answer(question, query, self.search(query))
+    def ask(self, question: str, history: Sequence[Turn] = ()) -> Result:
+        query, cost, latency = self.understand(question, history)
+        result = self.answer(question, query, self.search(query), history)
         return Result(
             result.status,
             result.answer,
@@ -195,12 +196,18 @@ class Helper:
             result.latency_ms + latency,
         )
 
-    def answer(self, question: str, query: Query, passages: Sequence[Passage]) -> Result:
+    def answer(
+        self,
+        question: str,
+        query: Query,
+        passages: Sequence[Passage],
+        history: Sequence[Turn] = (),
+    ) -> Result:
         steps: list[Step] = []
         draft: Draft | None = None
         problems: list[str] = []
         for spec in self._chain:
-            draft, problems, step = self._draft(spec, question, query.language, passages)
+            draft, problems, step = self._draft(spec, question, query.language, passages, history)
             steps.append(step)
             if not needs_second_model(draft, problems, on_doubt=self._escalate_on_doubt):
                 break
@@ -227,9 +234,14 @@ class Helper:
         )
 
     def _draft(
-        self, spec: ModelSpec, question: str, language: str, passages: Sequence[Passage]
+        self,
+        spec: ModelSpec,
+        question: str,
+        language: str,
+        passages: Sequence[Passage],
+        history: Sequence[Turn],
     ) -> tuple[Draft | None, list[str], Step]:
-        prompt = answer_prompt(question, language, passages)
+        prompt = answer_prompt(question, language, passages, history)
         reply = self._gateway.ask("answer", spec, ANSWER_SYSTEM, prompt, ANSWER_MAX_TOKENS)
         try:
             draft = draft_from_payload(reply.payload)

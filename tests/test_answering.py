@@ -17,6 +17,7 @@ from antragshelfer.answering import (
     query_from_payload,
 )
 from antragshelfer.errors import ResponseFormatError
+from antragshelfer.prompts import Turn, answer_prompt, query_prompt
 from antragshelfer.search import SearchIndex
 
 
@@ -207,3 +208,17 @@ def test_helper_shows_only_checked_quotes_beside_a_referral(scripted, passages) 
     result = helper.answer("Steht mir das zu?", Query("de", "Strom"), passages)
     assert result.status == INDIVIDUAL_CASE
     assert [c.passage.id for c in result.citations] == ["SGB II § 20 Abs. 1"]
+
+
+def test_prompts_without_history_stay_as_measured(passages) -> None:
+    assert query_prompt("Strom?") == "<frage>\nStrom?\n</frage>"
+    assert "bisheriges_gespraech" not in answer_prompt("Strom?", "de", passages)
+
+
+def test_follow_up_sees_the_earlier_turn(scripted, passages, answered, query_reply) -> None:
+    gateway = scripted({"haiku": [query_reply, answered]})
+    earlier = Turn("Was ist mit Strom?", "Aus dem Regelbedarf.")
+    helper = Helper(gateway, SearchIndex(passages))
+    assert helper.ask("Und wer zahlt die Heizung?", [earlier]).status == ANSWERED
+    assert "Was ist mit Strom?" in query_prompt("Und?", [earlier])
+    assert "Aus dem Regelbedarf." in answer_prompt("Und?", "de", passages, [earlier])
