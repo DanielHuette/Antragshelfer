@@ -2,6 +2,7 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
+from kostenwaechter import MEMORY, AnswerStore
 
 from antragshelfer import api
 from antragshelfer.answering import Citation, Result, Step
@@ -117,3 +118,18 @@ def test_personal_data_in_earlier_questions_is_refused(client) -> None:
     history = [{"question": "Meine Mail ist max@beispiel.de", "answer": "x"}]
     body = {"question": "Und weiter?", "history": history}
     assert http.post("/antragshelfer/api/frage", json=body).status_code == 422
+
+
+def test_savings_are_reported(client, tmp_path) -> None:
+    http, _, _ = client
+    store = AnswerStore(tmp_path / "kosten" / api.MEMORY_FILE)
+    store.log("model", Decimal("0.010"))
+    store.log(MEMORY, Decimal("0.002"))
+    body = http.get("/antragshelfer/api/ersparnis").json()
+    assert body == {
+        "requests": 2,
+        "from_memory": 1,
+        "spent_usd": "0.012000",
+        "saved_usd": "0.008000",
+        "saved_share": 0.4,
+    }

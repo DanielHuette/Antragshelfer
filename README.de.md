@@ -71,6 +71,12 @@ Der Prüfsatz (`data/pruefsatz.jsonl`) enthält 76 echte Fragen aus den Fragen-u
 
 Richtig beantwortet je Sprache im Betrieb: ar 100,0 %, de 100,0 %, en 100,0 %, ru 100,0 %, tr 100,0 %, uk 88,9 %. Alle Ergebnisse: [`results/benchmark.de.md`](results/benchmark.de.md), Rohantworten und Bewertungen in [`results/raw`](results/raw).
 
+## Kostenwächter
+
+Wiederholte Fragen beantwortet ein Antwortspeicher, der [Kostenwächter](https://github.com/DanielHuette/Kostenwaechter). Claude Haiku schreibt beim ohnehin nötigen Lesen der Frage eine kurze deutsche Kernfrage ohne persönliche Angaben; eine Stichwortsuche wählt die drei ähnlichsten gespeicherten Kernfragen, und Claude Haiku entscheidet streng, ob eine davon genau dasselbe meint. Wenn ja, kommt die gespeicherte Antwort mit ihren Zitaten zurück, bei Bedarf von Claude Haiku übersetzt, und Programmcode prüft, dass jede Zahl gleich bleibt. Gespeichert werden nur vollständig belegte Antworten, nie ein Einzelfall, und der Speicher wird jeden Monat geleert, wenn die Quellen neu geladen werden.
+
+Gemessen an 156 Fragen (Prüfsatz plus umformulierte Wiederholungen in sechs Sprachen und Nachfragen im Gespräch), im selben Lauf einmal neu und einmal mit Speicher beantwortet: beide Male 97,7 % richtig und 0 erfunden, 10,82 $ gegenüber 6,86 $ je 1.000 Fragen. 70 Antworten kamen aus dem Speicher, zu 3,2 % des Preises einer neuen Antwort, und keine von 8 Fragen, die fast gleich klingen, aber etwas anderes fragen, bekam eine gespeicherte Antwort. Einzelheiten: [`results/kostenwaechter.json`](results/kostenwaechter.json); die Ersparnis bei echten Besucherfragen zeigt die [Vorführseite](https://daniel-huette.repocity.io/antragshelfer/#entwickler) laufend an.
+
 ## Formular-Begleiter (Modus 2)
 
 Eine Begleiterin führt Antragsteller Frage für Frage durch die echten amtlichen Formulare: Hauptantrag, Weiterbewilligungsantrag und alle 17 Formulare und Anlagen, Stand 10/2026, zusammen 737 nummerierte Fragen. Die Seite zeigt die echte Formularseite mit den gerade gefragten Feldern markiert; die Begleiterin erklärt die Frage in der Sprache des Antragstellers, zeigt den amtlichen Ausfüllhinweis und einen Tipp, folgt den Sprungangaben des Formulars („weiter mit 42“) und nimmt jede Anlage, die eine Antwort verlangt, in die Liste auf. Die Eingaben bleiben im Browser; pdf-lib füllt dort das amtliche PDF zum Herunterladen. Auf Arabisch begleitet ein Mann.

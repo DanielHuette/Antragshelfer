@@ -11,9 +11,11 @@ def test_publish_page_copies_every_page_file(tmp_path: Path, monkeypatch) -> Non
     (code / "web" / "schrift" / "roboto.woff2").write_bytes(b"font")
     (code / "results").mkdir()
     (code / "results" / "summary.json").write_text("{}", encoding="utf-8")
+    (code / "results" / "kostenwaechter.json").write_text("[]", encoding="utf-8")
     target = tmp_path / "web"
     monkeypatch.setattr(deploy, "WEB_DIR", target)
     deploy.publish_page(code)
+    assert (target / "kostenwaechter.json").read_text(encoding="utf-8") == "[]"
     assert (target / "index.html").read_text(encoding="utf-8") == "<html>"
     assert (target / "schrift" / "roboto.woff2").read_bytes() == b"font"
     assert (target / "messung.json").read_text(encoding="utf-8") == "{}"
@@ -26,6 +28,7 @@ def test_publish_page_removes_files_the_page_no_longer_has(tmp_path: Path, monke
     (code / "web" / "index.html").write_text("<html>", encoding="utf-8")
     (code / "results").mkdir()
     (code / "results" / "summary.json").write_text("{}", encoding="utf-8")
+    (code / "results" / "kostenwaechter.json").write_text("{}", encoding="utf-8")
     target = tmp_path / "web"
     (target / "schrift").mkdir(parents=True)
     (target / "schrift" / "alt.woff2").write_bytes(b"alt")
@@ -34,6 +37,7 @@ def test_publish_page_removes_files_the_page_no_longer_has(tmp_path: Path, monke
     deploy.publish_page(code)
     assert sorted(p.name for p in target.rglob("*")) == [
         "index.html",
+        "kostenwaechter.json",
         "messung.json",
         "status.json",
     ]

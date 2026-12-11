@@ -18,10 +18,16 @@ ist oder eingesetzt werden muss, ob eine Entscheidung rechtmäßig ist, ob sie z
 Erfolg hätte. Alle anderen Fragen sind allgemein ("general"), auch wenn sie in Ich-Form gestellt \
 sind oder die eigene Lage beschreiben, zum Beispiel „Ich ziehe zu meinem Partner. Ändert sich \
 etwas?“ oder „Ich habe geerbt. Muss ich das melden?“.
+Schreibe schließlich die Kernfrage: die Frage als kurze, vollständige deutsche Frage in \
+Standardsprache. Sie muss ohne das bisherige Gespräch verständlich sein. Bezieht sich die Frage \
+auf das Gespräch (zum Beispiel „Und was ist mit Kindern?“), setze den Bezug ausdrücklich ein. \
+Lass Namen und andere persönliche Angaben weg, behalte aber jede Bedingung, Richtung und \
+Einschränkung der Frage.
 Antworte nur mit einem JSON-Objekt:
 {"language": "<Sprachcode der Frage nach ISO 639-1, zum Beispiel de, en, uk, ar, tr, ru>",
  "case": "general" | "individual",
- "searches": ["<deutsche Suchanfrage, höchstens 20 Wörter>", "..."]}"""
+ "searches": ["<deutsche Suchanfrage, höchstens 20 Wörter>", "..."],
+ "core": "<Kernfrage auf Deutsch>"}"""
 
 ANSWER_SYSTEM = """Du beantwortest Fragen zum Grundsicherungsgeld (früher Bürgergeld) \
 ausschließlich aus den mitgelieferten Quellenstellen. Du kennst sonst nichts.

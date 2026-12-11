@@ -1,8 +1,12 @@
 import re
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
+
+from kostenwaechter import MEMORY, Ask, Kostenwaechter
+from kostenwaechter import Reply as MemoryReply
 
 from antragshelfer.errors import ProviderError, ResponseFormatError
 from antragshelfer.models import FIRST_ANSWER, HAIKU, SONNET, Gateway, ModelSpec
@@ -24,6 +28,9 @@ INDIVIDUAL_CASE = "individual_case"
 UNDERSTOOD = "understood"
 UNREADABLE = "unreadable"
 UNAVAILABLE = "unavailable"
+RECALLED = "recalled"
+NOT_RECALLED = "not_recalled"
+ANSWERED_ANEW = "model"
 STATUSES = frozenset({ANSWERED, NOT_COVERED, INDIVIDUAL_CASE})
 SEARCH_LIMIT = 14
 MAX_SEARCHES = 4
@@ -41,6 +48,7 @@ QUERY_MAX_TOKENS = 400
 ANSWER_MAX_TOKENS = 2500
 VERIFY_MAX_TOKENS = 3000
 VERIFY_TASK = "verify"
+MEMORY_MAX_TOKENS = 2500
 EXTRA_SEARCH_LIMIT = 6
 SPACES = re.compile(r"\s+")
 MIN_QUOTE_CHARS = 20
@@ -64,6 +72,7 @@ class Query:
     language: str
     searches: tuple[str, ...]
     individual: bool = False
+    core: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,14 +145,19 @@ def query_from_payload(payload: dict[str, Any]) -> Query:
     if not LANGUAGE_CODE.fullmatch(language):
         raise ResponseFormatError(f"language must be a two-letter code, got {language!r}")
     searches = payload.get("searches")
-    if not isinstance(searches, list) or not 1 <= len(searches) <= MAX_SEARCHES:
-        raise ResponseFormatError(f"searches must list 1 to {MAX_SEARCHES} texts, got {searches!r}")
+    if not isinstance(searches, list) or not searches:
+        raise ResponseFormatError(f"searches must list at least one text, got {searches!r}")
+    searches = searches[:MAX_SEARCHES]
     if not all(isinstance(search, str) and search.strip() for search in searches):
         raise ResponseFormatError(f"every search must be non-empty text, got {searches!r}")
     case = payload.get("case")
     if case not in CASES:
         raise ResponseFormatError(f"case must be one of {sorted(CASES)}, got {case!r}")
-    return Query(language, tuple(search.strip() for search in searches), case == INDIVIDUAL)
+    core = _text(payload, "core")
+    if not core:
+        raise ResponseFormatError("core must not be empty")
+    searches_text = tuple(search.strip() for search in searches)
+    return Query(language, searches_text, case == INDIVIDUAL, core)
 
 
 def draft_from_payload(payload: dict[str, Any]) -> Draft:
@@ -245,6 +259,14 @@ def abstain_message(language: str) -> str:
     return ABSTAIN_MESSAGES.get(language, ABSTAIN_MESSAGES[DEFAULT_LANGUAGE])
 
 
+def memory_ask(gateway: Gateway) -> Ask:
+    def ask(task: str, system: str, user: str) -> MemoryReply:
+        reply = gateway.ask(task, HAIKU, system, user, MEMORY_MAX_TOKENS)
+        return MemoryReply(reply.text, reply.cost_usd)
+
+    return ask
+
+
 class Helper:
     def __init__(
         self,
@@ -254,9 +276,12 @@ class Helper:
         second: ModelSpec | None = SONNET,
         *,
         escalate_on_doubt: bool = True,
+        memory: Kostenwaechter | None = None,
     ) -> None:
         self._gateway = gateway
         self._index = index
+        self._memory = memory
+        self._passages_by_id = {passage.id: passage for passage in index.passages}
         self._chain = (first,) if second is None else (first, second)
         self._escalate_on_doubt = escalate_on_doubt
 
@@ -272,16 +297,65 @@ class Helper:
 
     def ask(self, question: str, history: Sequence[Turn] = ()) -> Result:
         query, cost, latency = self.understand(question, history)
-        result = self.answer(question, query, self.search(query), history)
-        return Result(
+        recalled, memory_step = self.recall(query)
+        result = recalled or self.answer(question, query, self.search(query), history)
+        steps = [Step(HAIKU.key, UNDERSTOOD, (), cost, latency)]
+        if memory_step is not None:
+            steps.append(memory_step)
+        if recalled is None:
+            steps += result.steps
+            self._remember(query, result)
+        total = Result(
             result.status,
             result.answer,
             result.language,
             result.citations,
-            (Step(HAIKU.key, UNDERSTOOD, (), cost, latency), *result.steps),
-            result.cost_usd + cost,
-            result.latency_ms + latency,
+            tuple(steps),
+            sum((step.cost_usd for step in steps), Decimal(0)),
+            sum(step.latency_ms for step in steps),
         )
+        if self._memory is not None:
+            self._memory.record(MEMORY if recalled else ANSWERED_ANEW, total.cost_usd)
+        return total
+
+    def recall(self, query: Query) -> tuple[Result | None, Step | None]:
+        if self._memory is None or query.individual:
+            return None, None
+        started = time.perf_counter()
+        found = self._memory.lookup(query.core, query.language)
+        latency = (time.perf_counter() - started) * 1000
+        citations = None if found.entry is None else self._stored_citations(found.entry.data)
+        if found.entry is None or citations is None:
+            return None, Step(MEMORY, NOT_RECALLED, (), found.cost_usd, latency)
+        step = Step(MEMORY, RECALLED, (), found.cost_usd, latency)
+        result = Result(
+            ANSWERED, found.answer, query.language, citations, (step,), found.cost_usd, latency
+        )
+        return result, step
+
+    def _stored_citations(self, data: dict[str, Any]) -> tuple[Citation, ...] | None:
+        citations = []
+        for item in data.get("citations", []):
+            passage = self._passages_by_id.get(item["source"])
+            evidence = Evidence(item["source"], item["quote"])
+            if passage is None or quote_problem(evidence, self._passages_by_id) is not None:
+                return None
+            citations.append(Citation(passage, item["quote"]))
+        return tuple(citations) or None
+
+    def _remember(self, query: Query, result: Result) -> None:
+        if self._memory is None or query.individual or result.status != ANSWERED:
+            return
+        last = result.steps[-1]
+        if not result.citations or not last.backed or last.escalate:
+            return
+        data = {
+            "citations": [
+                {"source": citation.passage.id, "quote": citation.quote}
+                for citation in result.citations
+            ]
+        }
+        self._memory.remember(query.core, result.language, result.answer, data)
 
     def answer(
         self,

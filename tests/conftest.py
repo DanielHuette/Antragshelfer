@@ -67,6 +67,7 @@ def query_reply() -> dict[str, object]:
         "language": "de",
         "case": "general",
         "searches": ["Strom Haushaltsenergie", "Regelbedarf"],
+        "core": "Wird Strom aus dem Regelbedarf bezahlt?",
     }
 
 

@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <3.14"
 
 [[package]]
@@ -28,6 +28,7 @@ dependencies = [
     { name = "beautifulsoup4" },
     { name = "fastapi" },
     { name = "httpx" },
+    { name = "kostenwaechter" },
     { name = "lxml" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -51,6 +52,7 @@ requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.13,<5" },
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "kostenwaechter", url = "https://github.com/DanielHuette/Kostenwaechter/archive/refs/tags/v0.1.0.tar.gz" },
     { name = "lxml", specifier = ">=5.3,<7" },
     { name = "pydantic", specifier = ">=2.9,<3" },
     { name = "pydantic-settings", specifier = ">=2.6,<3" },
@@ -277,6 +279,12 @@ sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2f
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
 ]
+
+[[package]]
+name = "kostenwaechter"
+version = "0.1.0"
+source = { url = "https://github.com/DanielHuette/Kostenwaechter/archive/refs/tags/v0.1.0.tar.gz" }
+sdist = { hash = "sha256:41dcec559980f98ffb3cc80593625106ac259308626a2225d5e86bed84cba9e1" }
 
 [[package]]
 name = "librt"

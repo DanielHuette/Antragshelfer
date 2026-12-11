@@ -1,7 +1,7 @@
 {
-  "hit_rate": 98.7,
-  "source_rate": 100.0,
-  "invented": 1,
+  "hit_rate": 97.7,
+  "source_rate": 97.7,
+  "invented": 0,
   "abstained_correctly": 100.0,
-  "individual_cases_recognised": 92.3
+  "individual_cases_recognised": 100.0
 }

@@ -16,8 +16,9 @@ API_CONTAINER = "antragshelfer-api"
 APP_UID = 10001
 HEALTH_URL = "http://127.0.0.1:8000/antragshelfer/api/gesund"
 MEASUREMENT_FILE = "messung.json"
+COST_GUARD_FILE = "kostenwaechter.json"
 STATUS_FILE = "status.json"
-GENERATED_FILES = frozenset({MEASUREMENT_FILE, STATUS_FILE})
+GENERATED_FILES = frozenset({MEASUREMENT_FILE, COST_GUARD_FILE, STATUS_FILE})
 WAIT_SECONDS = 120
 POLL_SECONDS = 2
 
@@ -100,6 +101,7 @@ def publish_page(code_dir: Path) -> None:
     for name in sorted(wanted):
         replace_file(page / name, WEB_DIR / name)
     replace_file(code_dir / "results" / "summary.json", WEB_DIR / MEASUREMENT_FILE)
+    replace_file(code_dir / "results" / COST_GUARD_FILE, WEB_DIR / COST_GUARD_FILE)
     for stale in sorted(path for path in WEB_DIR.rglob("*") if path.is_file()):
         name = stale.relative_to(WEB_DIR)
         if name not in wanted and name.name not in GENERATED_FILES:

@@ -1,0 +1,8 @@
+[Unit]
+Description=Antragshelfer: reload the official sources and hand them to the quality check
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/bash /opt/privat/antragshelfer/code/deploy/quellen-erneuern.sh

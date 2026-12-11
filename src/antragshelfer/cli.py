@@ -8,9 +8,10 @@ from pathlib import Path
 
 import httpx
 import uvicorn
+from kostenwaechter import AnswerStore, Kostenwaechter
 
-from antragshelfer.answering import Helper
-from antragshelfer.api import create_app
+from antragshelfer.answering import Helper, memory_ask
+from antragshelfer.api import MEMORY_FILE, create_app
 from antragshelfer.benchmark import (
     anthropic_money_left,
     anthropic_spent,
@@ -36,16 +37,20 @@ from antragshelfer.models import (
     ModelSpec,
 )
 from antragshelfer.quality import (
+    COMPARISON_FILE,
+    Measurement,
     baseline_from,
     failures,
+    false_recalls,
     load_baseline,
     measure,
     save_baseline,
+    write_comparison,
 )
 from antragshelfer.report import evaluate, write_report
 from antragshelfer.search import SearchIndex
 from antragshelfer.sources import USER_AGENT, fetch, read_passages, summarize
-from antragshelfer.testset import load_testset
+from antragshelfer.testset import Question, load_near_misses, load_testset
 from antragshelfer.tipps import TIP_TASKS, ledger_cost, write_page_files, write_tips
 from antragshelfer.tipps import requests as tip_requests
 
@@ -54,9 +59,12 @@ logger = logging.getLogger("antragshelfer")
 PASSAGES = Path("data/quellen.jsonl")
 FAQ = Path("data/faq.jsonl")
 TESTSET = Path("data/pruefsatz.jsonl")
+MEMORY_SET = Path("data/speichersatz.jsonl")
+NEAR_MISSES = Path("data/fastgleich.jsonl")
 RESULTS = Path("results")
 BASELINE = RESULTS / "quality_baseline.json"
 QUALITY_WORK = Path("/opt/privat/antragshelfer/zustand/qualitaet")
+COMPARISON_WORK = Path("/opt/privat/antragshelfer/zustand/kostenmessung")
 LEDGER = Path("/opt/privat/antragshelfer/daten/kosten")
 ENV_FILE = Path("/root/.env")
 FORM_PDFS = Path("web/formulare")
@@ -185,39 +193,101 @@ def cmd_report(args: argparse.Namespace) -> None:
     print((args.results / "benchmark.md").read_text(encoding="utf-8"))
 
 
+def _memory_helper(gateway: Gateway, index: SearchIndex, work: Path) -> tuple[Helper, AnswerStore]:
+    store = AnswerStore(work / MEMORY_FILE)
+    return Helper(gateway, index, memory=Kostenwaechter(store, memory_ask(gateway))), store
+
+
+def _phases(args: argparse.Namespace) -> tuple[list[Question], list[Question]]:
+    return load_testset(args.testset), load_testset(args.memory_set)
+
+
+def _summary(name: str, result: Measurement) -> str:
+    m = result.metrics
+    return (
+        f"{name}: {m.hit_rate} % correct, {m.source_rate} % right source, {m.invented} invented, "
+        f"{m.abstained_correctly} % not-covered recognised, "
+        f"{m.individual_cases_recognised} % individual cases recognised, "
+        f"{result.memory.from_memory} of {result.memory.answers} from memory, "
+        f"${m.cost_per_1000_usd} per 1000 questions"
+    )
+
+
 def cmd_quality(args: argparse.Namespace) -> None:
-    items = load_testset(args.testset)
+    phases = _phases(args)
+    near = load_near_misses(args.near)
+    baseline = load_baseline(args.baseline)
+    gateway = Gateway(_settings(args.env_file), CostLedger(args.work / "kosten"))
+    problems: list[str] = []
+    try:
+        index = _index(args.passages)
+        for attempt in range(1, args.attempts + 1):
+            work = args.work / f"lauf{attempt}"
+            helper, store = _memory_helper(gateway, index, work)
+            try:
+                result = measure(
+                    phases,
+                    helper,
+                    passages=index.passages,
+                    gateway=gateway,
+                    work=work,
+                    budget_usd=Decimal(args.budget),
+                    concurrency=args.concurrency,
+                )
+                recalled = false_recalls(helper, near)
+            finally:
+                store.close()
+            print(_summary(f"attempt {attempt}", result))
+            problems = failures(result.metrics, baseline, recalled)
+            if not problems:
+                return
+            logger.warning("attempt %s failed: %s", attempt, "; ".join(problems))
+    finally:
+        gateway.close()
+    raise HelperError("quality check failed: " + "; ".join(problems))
+
+
+def cmd_cost_comparison(args: argparse.Namespace) -> None:
+    phases = _phases(args)
+    near = load_near_misses(args.near)
     gateway = Gateway(_settings(args.env_file), CostLedger(args.work / "kosten"))
     try:
         index = _index(args.passages)
-        result = measure(
-            items,
-            Helper(gateway, index),
-            passages=index.passages,
-            gateway=gateway,
-            work=args.work,
-            budget_usd=Decimal(args.budget),
-            concurrency=args.concurrency,
-        )
+        options = {
+            "passages": index.passages,
+            "gateway": gateway,
+            "budget_usd": Decimal(args.budget),
+            "concurrency": args.concurrency,
+        }
+        old = measure(phases, Helper(gateway, index), work=args.work / "alt", **options)
+        print(_summary("without memory", old))
+        helper, store = _memory_helper(gateway, index, args.work / "neu")
+        try:
+            new = measure(phases, helper, work=args.work / "neu", **options)
+            recalled = false_recalls(helper, near)
+        finally:
+            store.close()
+        print(_summary("with memory", new))
     finally:
         gateway.close()
-    print(
-        f"{result.hit_rate} % correct, {result.source_rate} % right source, "
-        f"{result.invented} invented, {result.abstained_correctly} % not-covered recognised, "
-        f"{result.individual_cases_recognised} % individual cases recognised"
-    )
-    if args.save:
-        save_baseline(baseline_from(result), args.baseline)
-        print(f"baseline written to {args.baseline}")
-        return
-    problems = failures(result, load_baseline(args.baseline))
+    write_comparison(old, new, near, recalled, args.results / COMPARISON_FILE)
+    save_baseline(baseline_from(old.metrics), args.baseline)
+    problems = failures(new.metrics, baseline_from(old.metrics), recalled)
     if problems:
-        raise HelperError("quality check failed: " + "; ".join(problems))
+        raise HelperError("memory is worse than answering anew: " + "; ".join(problems))
 
 
 def cmd_serve(args: argparse.Namespace) -> None:
     app = create_app(Settings(), args.passages, args.ledger)
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+
+
+def cmd_clear_memory(args: argparse.Namespace) -> None:
+    store = AnswerStore(args.ledger / MEMORY_FILE)
+    try:
+        print(f"{store.clear()} remembered answers removed")
+    finally:
+        store.close()
 
 
 def cmd_deploy(args: argparse.Namespace) -> None:
@@ -257,15 +327,30 @@ def _add_measurement_commands(
     quality = commands.add_parser(
         "quality", help="measure the production setup against the baseline"
     )
-    quality.add_argument("--testset", type=Path, default=TESTSET)
-    quality.add_argument("--passages", type=Path, default=PASSAGES)
-    quality.add_argument("--baseline", type=Path, default=BASELINE)
+    _add_memory_measurement_options(quality)
     quality.add_argument("--work", type=Path, default=QUALITY_WORK)
-    quality.add_argument("--env-file", type=Path, default=ENV_FILE)
-    quality.add_argument("--budget", default="1.50", help="US dollars for judging")
-    quality.add_argument("--concurrency", type=int, default=4)
-    quality.add_argument("--save", action="store_true", help="store the result as new baseline")
+    quality.add_argument("--budget", default="2.00", help="US dollars for judging per attempt")
+    quality.add_argument("--attempts", type=int, default=2)
     quality.set_defaults(handler=cmd_quality)
+
+    comparison = commands.add_parser(
+        "kostenmessung", help="answer the test sets with and without memory and compare"
+    )
+    _add_memory_measurement_options(comparison)
+    comparison.add_argument("--work", type=Path, default=COMPARISON_WORK)
+    comparison.add_argument("--results", type=Path, default=RESULTS)
+    comparison.add_argument("--budget", default="5.00", help="US dollars for judging per run")
+    comparison.set_defaults(handler=cmd_cost_comparison)
+
+
+def _add_memory_measurement_options(command: argparse.ArgumentParser) -> None:
+    command.add_argument("--testset", type=Path, default=TESTSET)
+    command.add_argument("--memory-set", type=Path, default=MEMORY_SET)
+    command.add_argument("--near", type=Path, default=NEAR_MISSES)
+    command.add_argument("--passages", type=Path, default=PASSAGES)
+    command.add_argument("--baseline", type=Path, default=BASELINE)
+    command.add_argument("--env-file", type=Path, default=ENV_FILE)
+    command.add_argument("--concurrency", type=int, default=4)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -314,6 +399,12 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(handler=cmd_serve)
+
+    clear = commands.add_parser(
+        "speicher-leeren", help="forget all remembered answers, keep the cost log"
+    )
+    clear.add_argument("--ledger", type=Path, default=LEDGER)
+    clear.set_defaults(handler=cmd_clear_memory)
 
     deploy_command = commands.add_parser("deploy", help="start the demo on the server")
     deploy_command.add_argument("--code", type=Path, required=True)

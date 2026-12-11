@@ -7,9 +7,10 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from kostenwaechter import AnswerStore, Kostenwaechter
 from pydantic import BaseModel, Field
 
-from antragshelfer.answering import UNDERSTOOD, Helper, Result
+from antragshelfer.answering import UNDERSTOOD, Helper, Result, memory_ask
 from antragshelfer.config import Settings
 from antragshelfer.errors import ProviderError
 from antragshelfer.models import CostLedger, Gateway
@@ -20,6 +21,7 @@ from antragshelfer.sources import read_passages
 logger = logging.getLogger(__name__)
 
 API_PREFIX = "/antragshelfer/api"
+MEMORY_FILE = "antwortspeicher.sqlite3"
 MIN_QUESTION_CHARS = 5
 MAX_QUESTION_CHARS = 500
 MAX_ANSWER_CHARS = 2000
@@ -70,6 +72,14 @@ class AnswerOut(BaseModel):
     seconds: float
 
 
+class SavingsOut(BaseModel):
+    requests: int
+    from_memory: int
+    spent_usd: str
+    saved_usd: str
+    saved_share: float
+
+
 def contains_personal_data(text: str) -> bool:
     return any(pattern.search(text) for pattern in PERSONAL_DATA)
 
@@ -103,18 +113,31 @@ def create_app(settings: Settings, passages_path: Path, ledger_dir: Path) -> Fas
     index = SearchIndex(list(read_passages(passages_path)))
     ledger = CostLedger(ledger_dir)
     gateway = Gateway(settings, ledger)
-    helper = Helper(gateway, index)
+    store = AnswerStore(ledger_dir / MEMORY_FILE)
+    helper = Helper(gateway, index, memory=Kostenwaechter(store, memory_ask(gateway)))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         gateway.close()
+        store.close()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
     @app.get(f"{API_PREFIX}/gesund")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get(f"{API_PREFIX}/ersparnis")
+    def savings() -> SavingsOut:
+        total = store.savings()
+        return SavingsOut(
+            requests=total.requests,
+            from_memory=total.from_memory,
+            spent_usd=f"{total.spent_usd:.6f}",
+            saved_usd=f"{total.saved_usd:.6f}",
+            saved_share=round(total.saved_share, 4),
+        )
 
     @app.post(f"{API_PREFIX}/frage")
     def ask(body: QuestionIn) -> AnswerOut:

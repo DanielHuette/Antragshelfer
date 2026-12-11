@@ -1,0 +1,58 @@
+{
+  "questions": 156,
+  "without_memory": {
+    "key": "gemini_flash>sonnet",
+    "label": "Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
+    "questions": 156,
+    "failures": 0,
+    "hit_rate": 97.7,
+    "source_rate": 97.7,
+    "invented": 0,
+    "invented_rate": 0.0,
+    "abstained_correctly": 100.0,
+    "individual_cases_recognised": 100.0,
+    "escalated": 26.9,
+    "cost_per_1000_usd": 10.824,
+    "latency_p50_ms": 8374,
+    "latency_p95_ms": 18574,
+    "hit_rate_by_language": {
+      "ar": 100.0,
+      "de": 98.6,
+      "en": 91.7,
+      "ru": 100.0,
+      "tr": 100.0,
+      "uk": 91.7
+    }
+  },
+  "with_memory": {
+    "key": "gemini_flash>sonnet",
+    "label": "Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
+    "questions": 156,
+    "failures": 0,
+    "hit_rate": 97.7,
+    "source_rate": 96.1,
+    "invented": 0,
+    "invented_rate": 0.0,
+    "abstained_correctly": 100.0,
+    "individual_cases_recognised": 92.3,
+    "escalated": 19.2,
+    "cost_per_1000_usd": 6.86,
+    "latency_p50_ms": 5290,
+    "latency_p95_ms": 15876,
+    "hit_rate_by_language": {
+      "ar": 100.0,
+      "de": 97.3,
+      "en": 100.0,
+      "ru": 100.0,
+      "tr": 100.0,
+      "uk": 91.7
+    }
+  },
+  "from_memory": 70,
+  "memory_answer_cost_usd": "0.000387",
+  "fresh_answer_cost_usd": "0.012130",
+  "memory_answer_cost_share": 0.0319,
+  "saved_share": 0.3662,
+  "near_misses": 8,
+  "recalled_wrongly": []
+}

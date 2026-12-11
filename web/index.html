@@ -287,7 +287,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <div class="kachel" data-auf>
 <h3 data-i="w3_titel">Datenschutz</h3>
 <ul>
-<li data-i="w3_a"><b>Fragen stellen:</b> Ihre Frage geht verschlüsselt an diesen Server und zur Beantwortung über den Vermittler OpenRouter an Google sowie an Anthropic (beide USA). Sie wird <u>nicht gespeichert</u>; gespeichert wird nur, was eine Anfrage gekostet hat – ohne Frage und ohne Antwort.</li>
+<li data-i="w3_a"><b>Fragen stellen:</b> Ihre Frage geht verschlüsselt an diesen Server und zur Beantwortung über den Vermittler OpenRouter an Google sowie an Anthropic (beide USA). Ihre Frage selbst wird <u>nicht gespeichert</u>. Damit gleiche Fragen günstiger beantwortet werden, speichert der Helfer eine allgemeine Kurzfassung der Frage ohne persönliche Angaben und die belegte Antwort; Fragen zum eigenen Einzelfall nie. Dieser Speicher wird jeden Monat geleert. Außerdem wird gespeichert, was eine Anfrage gekostet hat.</li>
 <li data-i="w3_b"><b>Antrag ausfüllen:</b> Ihre Eingaben <u>verlassen Ihr Gerät nicht</u>. Das ausgefüllte PDF entsteht in Ihrem Browser.</li>
 <li data-i="w3_c">Kein Konto, keine Cookies, keine Werbung, keine Besucheranalyse, keine fremden Schriften oder Dienste im Browser.</li>
 <li data-i="w3_d">Fragen mit Kontonummer, E-Mail-Adresse oder Telefonnummer werden abgewiesen.</li>
@@ -313,12 +313,16 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <h3 data-auf>So entsteht eine Antwort im Chat</h3>
 <ol class="schritte-technik" data-auf>
 <li>Claude Haiku erkennt die Sprache und macht aus der Frage, mit Blick auf das bisherige Gespräch, zwei bis vier deutsche Suchanfragen mit den amtlichen Fachwörtern.</li>
-<li>Eine Stichwortsuche führt die Treffer aller Suchanfragen zusammen und liefert die 14 passendsten Stellen aus Gesetz, Merkblättern und Seiten der Bundesagentur.</li>
+<li>Der Kostenwächter schaut nach, ob dieselbe Frage schon einmal belegt beantwortet wurde, auch in einer anderen Sprache oder anders formuliert. Dafür schreibt Claude Haiku im selben Schritt eine allgemeine deutsche Kernfrage ohne persönliche Angaben; eine Stichwortsuche wählt die drei ähnlichsten gespeicherten Kernfragen, und Claude Haiku entscheidet streng, ob eine davon genau dasselbe meint. Wenn ja, kommt die gespeicherte Antwort mit ihren Zitaten, bei Bedarf von Claude Haiku übersetzt; Programmcode prüft, dass dabei jede Zahl gleich bleibt. Einzelfallfragen kommen nie in den Speicher.</li>
+<li>Sonst führt eine Stichwortsuche die Treffer aller Suchanfragen zusammen und liefert die 14 passendsten Stellen aus Gesetz, Merkblättern und Seiten der Bundesagentur.</li>
 <li>Gemini 3.8 Flash (über OpenRouter) antwortet nur aus diesen Stellen und nennt zu jeder Aussage ein wörtliches Zitat; Einzelfälle gibt es an die Beratung weiter.</li>
 <li>Programmcode prüft, ob jedes Zitat wörtlich in der genannten Quelle steht. Fehlt ein Zitat, ist es falsch, ist Gemini unsicher, findet nichts oder antwortet in der falschen Sprache, antwortet Claude Sonnet neu.</li>
 <li>Claude Haiku prüft danach jeden Satz der Antwort gegen die amtlichen Stellen. Fehlt einem Satz der Beleg, sucht der Helfer in allen 913 Stellen danach und hängt die gefundene Fundstelle an. Findet sich keine, schreibt Claude Sonnet die Antwort neu; was auch Sonnet nicht belegen kann, fällt weg.</li>
 <li>Kann auch Sonnet nichts belegen, sagt der Chatbot, dass er keine sichere Antwort hat.</li>
 </ol>
+<h3 data-auf>Kostenwächter</h3>
+<p class="unter" data-auf id="kosten-text"></p>
+<div class="zahlen" id="kostenzahlen"></div>
 <h3 data-auf>So entstehen die Tipps im Formular-Modus</h3>
 <ol class="schritte-technik" data-auf>
 <li>Programmcode liest aus den 17 amtlichen PDF-Formularen jede nummerierte Frage, ihre Felder, Antwortmöglichkeiten, Sprungverweise („weiter mit …“), Anlagenverweise und Verweise auf die amtlichen Ausfüllhinweise.</li>
@@ -594,8 +598,32 @@ async function loadMeasurement() {
   const combos = measured.systems.filter((m) => m.key.includes('>'));
   document.getElementById('kombinationen').innerHTML = tableRows(combos, p.key);
   document.getElementById('einzeln').innerHTML = tableRows(measured.systems.filter((m) => !m.key.includes('>')), null);
-  document.getElementById('messung-methode').textContent = `Preise geprüft am ${measured.prices_checked}. Ob eine Antwort richtig ist und ob sie etwas erfindet, bewertet Claude Sonnet anhand der Musterantwort und der zitierten Quellenstellen. Ob die Quelle stimmt und ob Zitate wörtlich stehen, prüft Programmcode. Kombinationen sind aus den gespeicherten Antworten der Einzelmodelle berechnet. Wiederholte Läufe derselben Lösung schwanken, weil die Modelle nicht jedes Mal gleich antworten: zwischen 72 und 84 % richtig, 92 bis 100 % richtige Quelle und 0 bis 4 erfundene Antworten je 86 Fragen.`;
+  document.getElementById('messung-methode').textContent = `Preise geprüft am ${measured.prices_checked}. Ob eine Antwort richtig ist und ob sie etwas erfindet, bewertet Claude Sonnet anhand der Musterantwort und der zitierten Quellenstellen. Ob die Quelle stimmt und ob Zitate wörtlich stehen, prüft Programmcode. Kombinationen sind aus den gespeicherten Antworten der Einzelmodelle berechnet.`;
   document.getElementById('quellen').innerHTML = '<tr><th>Quelle</th><th class="num">Abschnitte</th><th>Stand</th></tr>' + measured.sources.map((s) => `<tr><td><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.title)}</a></td><td class="num">${s.passages}</td><td>${escape(s.stand)}</td></tr>`).join('');
+}
+async function loadCostGuard() {
+  let measured;
+  let live = null;
+  try {
+    const [file, api] = await Promise.all([fetch('kostenwaechter.json'), fetch(`${API}/ersparnis`)]);
+    if (!file.ok) return;
+    measured = await file.json();
+    if (api.ok) live = await api.json();
+  } catch (error) {
+    return;
+  }
+  const before = measured.without_memory;
+  const after = measured.with_memory;
+  const figures = [
+    figure(measured.memory_answer_cost_share * 100, percent, 'kostet eine Antwort aus dem Speicher im Vergleich zu einer neu erzeugten'),
+  ];
+  if (live && live.requests) {
+    figures.push(figure(live.saved_share * 100, percent, `Modellkosten gespart bei ${live.requests.toLocaleString('de-DE')} echten Anfragen, davon ${live.from_memory.toLocaleString('de-DE')} aus dem Speicher`));
+  }
+  document.getElementById('kostenzahlen').replaceChildren(...figures);
+  reveal(figures);
+  const wrong = measured.recalled_wrongly.length;
+  document.getElementById('kosten-text').textContent = `Gemessen auf ${measured.questions} Fragen: dem Prüfsatz und zusätzlich umformulierten Wiederholungen in sechs Sprachen sowie Nachfragen im Gespräch. Ohne Speicher: ${percent(before.hit_rate)} richtig, ${before.invented} erfunden, ${dollar(before.cost_per_1000_usd)} je 1.000 Fragen. Mit Speicher: ${percent(after.hit_rate)} richtig, ${after.invented} erfunden, ${dollar(after.cost_per_1000_usd)} je 1.000 Fragen; ${measured.from_memory} Antworten kamen aus dem Speicher. Von ${measured.near_misses} Fragen, die fast gleich klingen, aber etwas anderes fragen, hat der Speicher ${wrong === 0 ? 'keine' : wrong} fälschlich beantwortet. Der Speicher wird jeden Monat geleert, wenn die Quellen neu geladen werden.`;
 }
 async function loadTipFigures() {
   try {
@@ -642,6 +670,7 @@ document.querySelectorAll('.mm-liste a[href^="#"]').forEach((link) => link.addEv
 }));
 
 loadMeasurement();
+loadCostGuard();
 loadTipFigures();
 trackSections();
 reveal(document.querySelectorAll('[data-auf]'));

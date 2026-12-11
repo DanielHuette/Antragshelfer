@@ -1,0 +1,9 @@
+[Unit]
+Description=Antragshelfer: reload the official sources once a month
+
+[Timer]
+OnCalendar=*-*-01 03:17
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -54,7 +55,14 @@ def _row(**changes: object) -> dict[str, object]:
 
 @pytest.mark.parametrize(
     "changes",
-    [{"kind": "other"}, {"sources": []}, {"kind": "not_covered"}, {"sources": "SGB II"}],
+    [
+        {"kind": "other"},
+        {"sources": []},
+        {"kind": "not_covered"},
+        {"sources": "SGB II"},
+        {"history": "Frage?"},
+        {"history": [{"question": "Frage?"}]},
+    ],
 )
 def test_item_from_row_rejects_inconsistent_rows(changes: dict[str, object]) -> None:
     with pytest.raises(HelperError):
@@ -77,3 +85,18 @@ def test_testset_covers_all_kinds_and_languages() -> None:
     items = load_testset(DATA / "pruefsatz.jsonl")
     assert {item.kind for item in items} == {"answerable", "not_covered", "individual_case"}
     assert {item.language for item in items} == {"de", "en", "uk", "ar", "tr", "ru"}
+
+
+def test_item_from_row_reads_the_conversation() -> None:
+    item = item_from_row(_row(history=[{"question": "Wer zahlt?", "answer": "Das Amt."}]))
+    assert [(turn.question, turn.answer) for turn in item.history] == [("Wer zahlt?", "Das Amt.")]
+    assert item_from_row(_row()).history == ()
+
+
+def test_load_testset_joins_files_and_rejects_duplicates(tmp_path: Path) -> None:
+    first, second = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    first.write_text(json.dumps(_row(id="a")) + "\n", encoding="utf-8")
+    second.write_text(json.dumps(_row(id="b")) + "\n", encoding="utf-8")
+    assert [item.id for item in load_testset(first, second)] == ["a", "b"]
+    with pytest.raises(HelperError, match="duplicate"):
+        load_testset(first, first)

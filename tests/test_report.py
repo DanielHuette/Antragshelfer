@@ -85,11 +85,11 @@ def test_quality_passes_within_tolerance() -> None:
     assert (
         failures(
             _measured(
-                hit_rate=82.0,
-                source_rate=80.0,
-                invented=5,
-                abstained_correctly=90.0,
-                individual_cases_recognised=90.0,
+                hit_rate=88.0,
+                source_rate=88.0,
+                invented=1,
+                abstained_correctly=98.0,
+                individual_cases_recognised=98.0,
             ),
             _baseline(),
         )
@@ -100,13 +100,14 @@ def test_quality_passes_within_tolerance() -> None:
 def test_quality_fails_just_outside_tolerance() -> None:
     problems = failures(
         _measured(
-            hit_rate=81.9,
-            source_rate=79.9,
-            invented=6,
-            abstained_correctly=89.9,
-            individual_cases_recognised=89.9,
+            hit_rate=87.9,
+            source_rate=87.9,
+            invented=2,
+            abstained_correctly=97.9,
+            individual_cases_recognised=97.9,
             failures=1,
         ),
         _baseline(),
+        ["faq01_nah"],
     )
-    assert len(problems) == 6
+    assert len(problems) == 7

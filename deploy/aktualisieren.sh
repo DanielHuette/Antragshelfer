@@ -6,7 +6,7 @@ main() {
   code="$root/code"
   state="$root/zustand"
   env_file=/root/.env
-  decision_files=(src/antragshelfer/prompts.py src/antragshelfer/answering.py src/antragshelfer/models.py src/antragshelfer/search.py data/quellen.jsonl data/pruefsatz.jsonl results/quality_baseline.json)
+  decision_files=(src/antragshelfer/prompts.py src/antragshelfer/answering.py src/antragshelfer/models.py src/antragshelfer/search.py data/quellen.jsonl data/pruefsatz.jsonl results/quality_baseline.json uv.lock data/speichersatz.jsonl data/fastgleich.jsonl)
 
   mkdir -p "$state"
   cd "$code"
@@ -30,6 +30,9 @@ main() {
     uv run antragshelfer quality --env-file "$env_file" --work "$state/qualitaet"
   fi
   uv run antragshelfer deploy --code "$code" --env-file "$env_file"
+  if [[ "$live" != none ]] && ! git diff --quiet "$live" "$target" -- data/quellen.jsonl; then
+    uv run antragshelfer speicher-leeren
+  fi
   uv run antragshelfer status passed "$target"
   echo "$target" > "$state/live"
 }

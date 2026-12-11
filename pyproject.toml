@@ -10,6 +10,7 @@ dependencies = [
     "beautifulsoup4>=4.13,<5",
     "fastapi>=0.115,<1",
     "httpx>=0.28,<1",
+    "kostenwaechter",
     "lxml>=5.3,<7",
     "pydantic>=2.9,<3",
     "pydantic-settings>=2.6,<3",
@@ -17,6 +18,9 @@ dependencies = [
     "tenacity>=9,<10",
     "uvicorn>=0.32,<1",
 ]
+
+[tool.uv.sources]
+kostenwaechter = { url = "https://github.com/DanielHuette/Kostenwaechter/archive/refs/tags/v0.1.0.tar.gz" }
 
 [project.scripts]
 antragshelfer = "antragshelfer.cli:main"

@@ -26,26 +26,39 @@ from antragshelfer.search import SearchIndex
 
 
 def test_query_from_payload_reads_language_and_searches() -> None:
-    payload = {"language": "UK", "case": "general", "searches": [" Strom ", "Haushaltsenergie"]}
-    assert query_from_payload(payload) == Query("uk", ("Strom", "Haushaltsenergie"), False)
+    payload = {
+        "language": "UK",
+        "case": "general",
+        "searches": [" Strom ", "Haushaltsenergie"],
+        "core": " Zahlt man Strom selbst? ",
+    }
+    assert query_from_payload(payload) == Query(
+        "uk", ("Strom", "Haushaltsenergie"), False, "Zahlt man Strom selbst?"
+    )
+
+
+def test_query_from_payload_keeps_the_first_four_searches() -> None:
+    payload = {"language": "de", "case": "general", "searches": list("abcde"), "core": "c"}
+    assert query_from_payload(payload).searches == ("a", "b", "c", "d")
 
 
 def test_query_from_payload_reads_an_individual_case() -> None:
-    payload = {"language": "de", "case": "individual", "searches": ["Vermögen"]}
+    payload = {"language": "de", "case": "individual", "searches": ["Vermögen"], "core": "x"}
     assert query_from_payload(payload).individual is True
 
 
 @pytest.mark.parametrize(
     "payload",
     [
-        {"language": "deu", "case": "general", "searches": ["x"]},
-        {"language": "de", "case": "general", "searches": [" "]},
-        {"language": "de", "case": "general", "searches": []},
-        {"language": "de", "case": "general", "searches": ["a", "b", "c", "d", "e"]},
-        {"language": "de", "case": "general", "searches": "x"},
-        {"case": "general", "searches": ["x"]},
-        {"language": "de", "searches": ["x"]},
-        {"language": "de", "case": "personal", "searches": ["x"]},
+        {"language": "deu", "case": "general", "searches": ["x"], "core": "c"},
+        {"language": "de", "case": "general", "searches": [" "], "core": "c"},
+        {"language": "de", "case": "general", "searches": [], "core": "c"},
+        {"language": "de", "case": "general", "searches": "x", "core": "c"},
+        {"case": "general", "searches": ["x"], "core": "c"},
+        {"language": "de", "searches": ["x"], "core": "c"},
+        {"language": "de", "case": "personal", "searches": ["x"], "core": "c"},
+        {"language": "de", "case": "general", "searches": ["x"]},
+        {"language": "de", "case": "general", "searches": ["x"], "core": " "},
     ],
 )
 def test_query_from_payload_rejects_bad_fields(payload: dict[str, object]) -> None:
