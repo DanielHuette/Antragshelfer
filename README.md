@@ -8,7 +8,7 @@ Two ways of help with the German Grundsicherungsgeld. **Mode 1** is a chatbot th
 
 ![Demo: a question in Ukrainian is answered with quotes from the law](docs/demo.gif)
 
-**Measured on 101 questions:** the system in production answers **92.1 %** of the real questions correctly, cites the right source in **100.0 %** of its answers, invents **0** answers, recognises **75.0 %** of the questions the sources cannot answer and **92.3 %** of the individual cases, and costs **$10.40 per 1,000 questions**, 55 % less than Claude Sonnet alone (97.4 % correct, 0 invented, $23.01). The first model is Gemini 3.8 Flash; Claude Sonnet only steps in when Gemini is unsure, finds nothing or cannot back its answer. Claude Haiku alone: 72.4 % correct, 2 invented, $1.80. Repeated runs vary because the models do not answer identically each time; with Claude Haiku as first model, several runs ranged from 82.6 to 97.1 % correct, which is why production now starts with Gemini. Invented answers are mostly an unsupported side sentence next to a correct core answer.
+**Measured on 101 questions:** the system in production answers **98.7 %** of the real questions correctly, cites the right source in **100.0 %** of its answers, invents **0** answers, recognises **100.0 %** of the questions the sources cannot answer and **92.3 %** of the individual cases, and costs **$11.25 per 1,000 questions**, 51 % less than Claude Sonnet alone (97.4 % correct, 0 invented, $23.01). The first model is Gemini 3.8 Flash; Claude Sonnet only steps in when Gemini is unsure, finds nothing or cannot back its answer. Claude Haiku alone: 72.4 % correct, 2 invented, $1.80. Repeated runs vary because the models do not answer identically each time; with Claude Haiku as first model, several runs ranged from 82.6 to 97.1 % correct, which is why production now starts with Gemini. Invented answers are mostly an unsupported side sentence next to a correct core answer.
 
 ## How a question is answered
 
@@ -49,17 +49,17 @@ The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the quest
 
 | System | Correct answers | Right source | Invented | Not in sources: said so | Individual case recognised | Cost per 1,000 questions | Median time |
 |---|---:|---:|---:|---:|---:|---:|---:|
+| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(production)** | 98.7 % | 100.0 % | 0 | 100.0 % | 92.3 % | $11.25 | 7.9 s |
 | DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 100.0 % | 0 | 100.0 % | 92.3 % | $12.14 | 9.9 s |
 | GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 2 | 100.0 % | 92.3 % | $5.90 | 4.9 s |
 | Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5 | 98.7 % | 98.7 % | 4 | 91.7 % | 92.3 % | $12.03 | 5.9 s |
 | Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 | 97.4 % | 100.0 % | 0 | 100.0 % | 92.3 % | $22.04 | 35.3 s |
 | Claude Sonnet 5.5 | 97.4 % | 100.0 % | 0 | 100.0 % | 92.3 % | $23.01 | 8.8 s |
+| Gemini 3.8 Flash | 96.1 % | 100.0 % | 0 | 100.0 % | 92.3 % | $4.70 | 6.9 s |
 | Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 3 | 100.0 % | 92.3 % | $11.11 | 11.7 s |
 | Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5 | 96.1 % | 100.0 % | 5 | 100.0 % | 92.3 % | $14.61 | 11.7 s |
 | Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5 | 93.4 % | 100.0 % | 1 | 100.0 % | 100.0 % | $12.66 | 7.6 s |
-| Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5 **(production)** | 92.1 % | 100.0 % | 0 | 75.0 % | 92.3 % | $10.40 | 7.2 s |
 | Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5 | 92.1 % | 100.0 % | 1 | 100.0 % | 100.0 % | $10.27 | 7.4 s |
-| Gemini 3.8 Flash | 89.5 % | 100.0 % | 0 | 75.0 % | 92.3 % | $4.34 | 6.6 s |
 | GPT-5.6 Luna | 85.5 % | 98.5 % | 2 | 100.0 % | 92.3 % | $1.36 | 4.3 s |
 | Claude Haiku 5.5 | 72.4 % | 100.0 % | 2 | 100.0 % | 100.0 % | $1.80 | 5.5 s |
 | DeepSeek V4.1 Flash | 64.5 % | 100.0 % | 0 | 100.0 % | 38.5 % | $1.55 | 9.1 s |
@@ -69,7 +69,7 @@ The test set (`data/pruefsatz.jsonl`) has 76 real questions taken from the quest
 | Qwen 3.8 Flash | 14.5 % | 100.0 % | 0 | 100.0 % | 0.0 % | $1.53 | 27.2 s |
 
 
-Correct answers per language in production: ar 100.0 %, de 100.0 %, en 100.0 %, ru 100.0 %, tr 100.0 %, uk 83.3 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
+Correct answers per language in production: ar 100.0 %, de 100.0 %, en 100.0 %, ru 100.0 %, tr 100.0 %, uk 88.9 %. Full results: [`results/benchmark.md`](results/benchmark.md), raw answers and verdicts in [`results/raw`](results/raw).
 
 ## Form guide (mode 2)
 

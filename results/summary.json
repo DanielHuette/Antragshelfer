@@ -17,8 +17,8 @@
     ]
   },
   "spending_usd": {
-    "Anthropic": "5.92",
-    "OpenRouter": "1.15"
+    "Anthropic": "5.95",
+    "OpenRouter": "1.19"
   },
   "sources": [
     {
@@ -62,16 +62,16 @@
     "key": "gemini_flash>sonnet",
     "label": "Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
     "questions": 101,
-    "failures": 8,
-    "hit_rate": 92.1,
+    "failures": 0,
+    "hit_rate": 98.7,
     "source_rate": 100.0,
     "invented": 0,
     "invented_rate": 0.0,
-    "abstained_correctly": 75.0,
+    "abstained_correctly": 100.0,
     "individual_cases_recognised": 92.3,
-    "escalated": 27.7,
-    "cost_per_1000_usd": 10.405,
-    "latency_p50_ms": 7245,
+    "escalated": 30.7,
+    "cost_per_1000_usd": 11.249,
+    "latency_p50_ms": 7946,
     "latency_p95_ms": 19150,
     "hit_rate_by_language": {
       "ar": 100.0,
@@ -79,10 +79,34 @@
       "en": 100.0,
       "ru": 100.0,
       "tr": 100.0,
-      "uk": 83.3
+      "uk": 88.9
     }
   },
   "systems": [
+    {
+      "key": "gemini_flash>sonnet",
+      "label": "Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 101,
+      "failures": 0,
+      "hit_rate": 98.7,
+      "source_rate": 100.0,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 92.3,
+      "escalated": 30.7,
+      "cost_per_1000_usd": 11.249,
+      "latency_p50_ms": 7946,
+      "latency_p95_ms": 19150,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 100.0,
+        "en": 100.0,
+        "ru": 100.0,
+        "tr": 100.0,
+        "uk": 88.9
+      }
+    },
     {
       "key": "deepseek_flash>sonnet",
       "label": "DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
@@ -204,6 +228,30 @@
       }
     },
     {
+      "key": "gemini_flash",
+      "label": "Gemini 3.8 Flash",
+      "questions": 101,
+      "failures": 0,
+      "hit_rate": 96.1,
+      "source_rate": 100.0,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 92.3,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 4.696,
+      "latency_p50_ms": 6928,
+      "latency_p95_ms": 10742,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 96.8,
+        "en": 88.9,
+        "ru": 100.0,
+        "tr": 100.0,
+        "uk": 88.9
+      }
+    },
+    {
       "key": "gemma>sonnet",
       "label": "Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5",
       "questions": 101,
@@ -276,30 +324,6 @@
       }
     },
     {
-      "key": "gemini_flash>sonnet",
-      "label": "Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
-      "questions": 101,
-      "failures": 8,
-      "hit_rate": 92.1,
-      "source_rate": 100.0,
-      "invented": 0,
-      "invented_rate": 0.0,
-      "abstained_correctly": 75.0,
-      "individual_cases_recognised": 92.3,
-      "escalated": 27.7,
-      "cost_per_1000_usd": 10.405,
-      "latency_p50_ms": 7245,
-      "latency_p95_ms": 19150,
-      "hit_rate_by_language": {
-        "ar": 100.0,
-        "de": 100.0,
-        "en": 100.0,
-        "ru": 100.0,
-        "tr": 100.0,
-        "uk": 83.3
-      }
-    },
-    {
       "key": "haiku>sonnet@belege",
       "label": "Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5",
       "questions": 101,
@@ -321,30 +345,6 @@
         "ru": 77.8,
         "tr": 100.0,
         "uk": 88.9
-      }
-    },
-    {
-      "key": "gemini_flash",
-      "label": "Gemini 3.8 Flash",
-      "questions": 101,
-      "failures": 8,
-      "hit_rate": 89.5,
-      "source_rate": 100.0,
-      "invented": 0,
-      "invented_rate": 0.0,
-      "abstained_correctly": 75.0,
-      "individual_cases_recognised": 92.3,
-      "escalated": 0.0,
-      "cost_per_1000_usd": 4.343,
-      "latency_p50_ms": 6625,
-      "latency_p95_ms": 10678,
-      "hit_rate_by_language": {
-        "ar": 100.0,
-        "de": 96.6,
-        "en": 88.9,
-        "ru": 100.0,
-        "tr": 100.0,
-        "uk": 83.3
       }
     },
     {
