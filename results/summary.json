@@ -1,0 +1,499 @@
+{
+  "prices_checked": "2026-12-11",
+  "testset": {
+    "questions": 86,
+    "kinds": {
+      "answerable": 61,
+      "not_covered": 13,
+      "individual_case": 12
+    },
+    "languages": [
+      "ar",
+      "de",
+      "en",
+      "tr",
+      "uk"
+    ]
+  },
+  "spending_usd": {
+    "Anthropic": "3.24",
+    "OpenRouter": "0.66"
+  },
+  "sources": [
+    {
+      "title": "Zweites Buch Sozialgesetzbuch (SGB II)",
+      "url": "https://www.gesetze-im-internet.de/sgb_2/",
+      "stand": "zuletzt geändert durch Art. 1a G v. 16.4.2026 I Nr. 107",
+      "passages": 504
+    },
+    {
+      "title": "Erstes Buch Sozialgesetzbuch, §§ 60 bis 67 (SGB I)",
+      "url": "https://www.gesetze-im-internet.de/sgb_1/",
+      "stand": "Zuletzt geändert durch Art. 3 G v. 22.7.2026 I Nr. 223",
+      "passages": 13
+    },
+    {
+      "title": "Zehntes Buch Sozialgesetzbuch, § 44 (SGB X)",
+      "url": "https://www.gesetze-im-internet.de/sgb_10/",
+      "stand": "zuletzt geändert durch Art. 2 G v. 15.10.2026 I Nr. 307",
+      "passages": 4
+    },
+    {
+      "title": "Seiten der Bundesagentur für Arbeit",
+      "url": "https://www.arbeitsagentur.de/grundsicherung",
+      "stand": "abgerufen am 11.12.2026",
+      "passages": 246
+    },
+    {
+      "title": "Merkblatt Grundsicherungsgeld",
+      "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+      "stand": "Stand der Datei 27.08.2026",
+      "passages": 98
+    },
+    {
+      "title": "Merkblatt Zuschuss zur Kranken- und Pflegeversicherung",
+      "url": "https://www.arbeitsagentur.de/datei/merkblatt-zuschusskvpv_ba034865.pdf",
+      "stand": "Stand der Datei 16.06.2026",
+      "passages": 6
+    }
+  ],
+  "production": {
+    "key": "haiku>sonnet",
+    "label": "Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5",
+    "questions": 86,
+    "failures": 0,
+    "hit_rate": 83.6,
+    "source_rate": 98.1,
+    "invented": 0,
+    "invented_rate": 0.0,
+    "abstained_correctly": 100.0,
+    "individual_cases_recognised": 100.0,
+    "escalated": 36.0,
+    "cost_per_1000_usd": 7.224,
+    "latency_p50_ms": 3674,
+    "latency_p95_ms": 10196,
+    "hit_rate_by_language": {
+      "ar": 100.0,
+      "de": 82.8,
+      "en": 75.0,
+      "tr": 87.5,
+      "uk": 75.0
+    }
+  },
+  "systems": [
+    {
+      "key": "qwen_flash>sonnet",
+      "label": "Qwen 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 90.2,
+      "source_rate": 98.2,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 58.3,
+      "escalated": 91.9,
+      "cost_per_1000_usd": 16.388,
+      "latency_p50_ms": 23904,
+      "latency_p95_ms": 28816,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 93.1,
+        "en": 87.5,
+        "tr": 87.5,
+        "uk": 75.0
+      }
+    },
+    {
+      "key": "sonnet",
+      "label": "Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 88.5,
+      "source_rate": 98.2,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 58.3,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 16.659,
+      "latency_p50_ms": 4842,
+      "latency_p95_ms": 7321,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 89.7,
+        "en": 87.5,
+        "tr": 87.5,
+        "uk": 75.0
+      }
+    },
+    {
+      "key": "gemma>sonnet",
+      "label": "Gemma 4 31B, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 83.6,
+      "source_rate": 94.3,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 75.0,
+      "escalated": 36.0,
+      "cost_per_1000_usd": 7.206,
+      "latency_p50_ms": 10100,
+      "latency_p95_ms": 28497,
+      "hit_rate_by_language": {
+        "ar": 75.0,
+        "de": 89.7,
+        "en": 75.0,
+        "tr": 87.5,
+        "uk": 75.0
+      }
+    },
+    {
+      "key": "haiku>sonnet",
+      "label": "Claude Haiku 5.5, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 83.6,
+      "source_rate": 98.1,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 36.0,
+      "cost_per_1000_usd": 7.224,
+      "latency_p50_ms": 3674,
+      "latency_p95_ms": 10196,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 82.8,
+        "en": 75.0,
+        "tr": 87.5,
+        "uk": 75.0
+      }
+    },
+    {
+      "key": "gemini_flash>sonnet",
+      "label": "Gemini 3.8 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 82.0,
+      "source_rate": 98.1,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 2.3,
+      "cost_per_1000_usd": 3.244,
+      "latency_p50_ms": 3909,
+      "latency_p95_ms": 7858,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 75.9,
+        "en": 87.5,
+        "tr": 100.0,
+        "uk": 62.5
+      }
+    },
+    {
+      "key": "deepseek_flash>sonnet",
+      "label": "DeepSeek V4.1 Flash, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 82.0,
+      "source_rate": 98.1,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 66.7,
+      "escalated": 53.5,
+      "cost_per_1000_usd": 10.223,
+      "latency_p50_ms": 9608,
+      "latency_p95_ms": 13869,
+      "hit_rate_by_language": {
+        "ar": 87.5,
+        "de": 89.7,
+        "en": 75.0,
+        "tr": 87.5,
+        "uk": 50.0
+      }
+    },
+    {
+      "key": "gemini_flash",
+      "label": "Gemini 3.8 Flash",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 80.3,
+      "source_rate": 98.0,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 2.803,
+      "latency_p50_ms": 3909,
+      "latency_p95_ms": 6665,
+      "hit_rate_by_language": {
+        "ar": 100.0,
+        "de": 72.4,
+        "en": 87.5,
+        "tr": 100.0,
+        "uk": 62.5
+      }
+    },
+    {
+      "key": "gpt_luna>sonnet",
+      "label": "GPT-5.6 Luna, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 78.7,
+      "source_rate": 96.2,
+      "invented": 1,
+      "invented_rate": 1.9,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 4.7,
+      "cost_per_1000_usd": 1.432,
+      "latency_p50_ms": 3617,
+      "latency_p95_ms": 7032,
+      "hit_rate_by_language": {
+        "ar": 75.0,
+        "de": 82.8,
+        "en": 87.5,
+        "tr": 87.5,
+        "uk": 50.0
+      }
+    },
+    {
+      "key": "mistral_small>sonnet",
+      "label": "Mistral Small 2603, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 78.7,
+      "source_rate": 98.1,
+      "invented": 3,
+      "invented_rate": 5.4,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 75.0,
+      "escalated": 50.0,
+      "cost_per_1000_usd": 9.861,
+      "latency_p50_ms": 9023,
+      "latency_p95_ms": 14856,
+      "hit_rate_by_language": {
+        "ar": 87.5,
+        "de": 75.9,
+        "en": 87.5,
+        "tr": 75.0,
+        "uk": 75.0
+      }
+    },
+    {
+      "key": "haiku>sonnet@belege",
+      "label": "Claude Haiku 5.5, unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 77.0,
+      "source_rate": 94.5,
+      "invented": 8,
+      "invented_rate": 14.5,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 2.3,
+      "cost_per_1000_usd": 1.289,
+      "latency_p50_ms": 3420,
+      "latency_p95_ms": 4859,
+      "hit_rate_by_language": {
+        "ar": 87.5,
+        "de": 72.4,
+        "en": 75.0,
+        "tr": 100.0,
+        "uk": 62.5
+      }
+    },
+    {
+      "key": "gpt_luna",
+      "label": "GPT-5.6 Luna",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 73.8,
+      "source_rate": 95.9,
+      "invented": 1,
+      "invented_rate": 2.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 0.63,
+      "latency_p50_ms": 3580,
+      "latency_p95_ms": 5876,
+      "hit_rate_by_language": {
+        "ar": 75.0,
+        "de": 79.3,
+        "en": 75.0,
+        "tr": 87.5,
+        "uk": 37.5
+      }
+    },
+    {
+      "key": "haiku",
+      "label": "Claude Haiku 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 73.8,
+      "source_rate": 94.3,
+      "invented": 8,
+      "invented_rate": 15.1,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 0.864,
+      "latency_p50_ms": 3408,
+      "latency_p95_ms": 4515,
+      "hit_rate_by_language": {
+        "ar": 87.5,
+        "de": 69.0,
+        "en": 62.5,
+        "tr": 100.0,
+        "uk": 62.5
+      }
+    },
+    {
+      "key": "llama>sonnet",
+      "label": "Llama 4 Maverick, unsure or unbacked answers to Claude Sonnet 5.5",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 54.1,
+      "source_rate": 97.4,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 8.1,
+      "cost_per_1000_usd": 2.686,
+      "latency_p50_ms": 3954,
+      "latency_p95_ms": 8783,
+      "hit_rate_by_language": {
+        "ar": 37.5,
+        "de": 65.5,
+        "en": 25.0,
+        "tr": 75.0,
+        "uk": 37.5
+      }
+    },
+    {
+      "key": "llama",
+      "label": "Llama 4 Maverick",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 44.3,
+      "source_rate": 96.9,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 100.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 1.035,
+      "latency_p50_ms": 3954,
+      "latency_p95_ms": 5840,
+      "hit_rate_by_language": {
+        "ar": 37.5,
+        "de": 48.3,
+        "en": 25.0,
+        "tr": 62.5,
+        "uk": 37.5
+      }
+    },
+    {
+      "key": "gemma",
+      "label": "Gemma 4 31B",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 41.0,
+      "source_rate": 92.6,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 75.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 0.782,
+      "latency_p50_ms": 9815,
+      "latency_p95_ms": 26647,
+      "hit_rate_by_language": {
+        "ar": 37.5,
+        "de": 44.8,
+        "en": 25.0,
+        "tr": 50.0,
+        "uk": 37.5
+      }
+    },
+    {
+      "key": "deepseek_flash",
+      "label": "DeepSeek V4.1 Flash",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 29.5,
+      "source_rate": 100.0,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 25.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 1.015,
+      "latency_p50_ms": 6506,
+      "latency_p95_ms": 9111,
+      "hit_rate_by_language": {
+        "ar": 37.5,
+        "de": 37.9,
+        "en": 0.0,
+        "tr": 12.5,
+        "uk": 37.5
+      }
+    },
+    {
+      "key": "mistral_small",
+      "label": "Mistral Small 2603",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 21.3,
+      "source_rate": 100.0,
+      "invented": 3,
+      "invented_rate": 18.8,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 75.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 0.932,
+      "latency_p50_ms": 6702,
+      "latency_p95_ms": 10200,
+      "hit_rate_by_language": {
+        "ar": 25.0,
+        "de": 10.3,
+        "en": 50.0,
+        "tr": 37.5,
+        "uk": 12.5
+      }
+    },
+    {
+      "key": "qwen_flash",
+      "label": "Qwen 3.8 Flash",
+      "questions": 86,
+      "failures": 0,
+      "hit_rate": 6.6,
+      "source_rate": 100.0,
+      "invented": 0,
+      "invented_rate": 0.0,
+      "abstained_correctly": 100.0,
+      "individual_cases_recognised": 0.0,
+      "escalated": 0.0,
+      "cost_per_1000_usd": 1.019,
+      "latency_p50_ms": 19888,
+      "latency_p95_ms": 25290,
+      "hit_rate_by_language": {
+        "ar": 0.0,
+        "de": 10.3,
+        "en": 0.0,
+        "tr": 0.0,
+        "uk": 12.5
+      }
+    }
+  ]
+}

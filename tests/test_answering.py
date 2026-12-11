@@ -170,3 +170,40 @@ def test_helper_without_second_model_abstains_on_doubt(scripted, passages, answe
     result = helper.answer("Strom?", Query("de", "Strom"), passages)
     assert result.status == ANSWERED
     assert result.steps[-1].escalate is True
+
+
+def test_needs_second_model_can_ignore_doubt() -> None:
+    doubtful = Draft(ANSWERED, "a", (), False)
+    assert needs_second_model(doubtful, [], on_doubt=False) is False
+    assert needs_second_model(doubtful, ["x"], on_doubt=False) is True
+
+
+def test_helper_can_keep_doubtful_backed_answers(scripted, passages, answered) -> None:
+    gateway = scripted({"haiku": [{**answered, "confident": False}]})
+    helper = Helper(gateway, SearchIndex(passages), escalate_on_doubt=False)
+    result = helper.answer("Strom?", Query("de", "Strom"), passages)
+    assert result.status == ANSWERED
+    assert [step.model for step in result.steps] == ["haiku"]
+    assert result.steps[-1].backed is True
+
+
+def test_draft_from_payload_strips_brackets_around_sources(answered) -> None:
+    payload = {**answered, "evidence": [{"source": "[SGB II § 20 Abs. 1]", "quote": "q"}]}
+    assert draft_from_payload(payload).evidence[0].source == "SGB II § 20 Abs. 1"
+
+
+def test_helper_shows_only_checked_quotes_beside_a_referral(scripted, passages) -> None:
+    case = {
+        "status": INDIVIDUAL_CASE,
+        "answer": "Das hängt von Ihrem Fall ab.",
+        "evidence": [
+            {"source": "SGB II § 99", "quote": "eine Regel, die es nicht gibt, gar nicht"},
+            {"source": "SGB II § 20 Abs. 1", "quote": "Haushaltsenergie ohne die auf die Heizung"},
+        ],
+        "confident": True,
+    }
+    gateway = scripted({"haiku": [case]})
+    helper = Helper(gateway, SearchIndex(passages))
+    result = helper.answer("Steht mir das zu?", Query("de", "Strom"), passages)
+    assert result.status == INDIVIDUAL_CASE
+    assert [c.passage.id for c in result.citations] == ["SGB II § 20 Abs. 1"]

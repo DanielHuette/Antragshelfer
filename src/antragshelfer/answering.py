@@ -59,6 +59,7 @@ class Step:
     cost_usd: Decimal
     latency_ms: float
     escalate: bool = False
+    backed: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,12 +113,24 @@ def draft_from_payload(payload: dict[str, Any]) -> Draft:
     for item in raw_evidence:
         if not isinstance(item, dict):
             raise ResponseFormatError("every evidence entry must be an object")
-        evidence.append(Evidence(_text(item, "source"), _text(item, "quote")))
+        source = _text(item, "source").removeprefix("[").removesuffix("]").strip()
+        evidence.append(Evidence(source, _text(item, "quote")))
     return Draft(status, answer, tuple(evidence), confident)
 
 
 def quote_key(text: str) -> str:
     return normalize(text.translate(QUOTE_MARKS)).casefold()
+
+
+def quote_problem(item: Evidence, passages_by_id: dict[str, Passage]) -> str | None:
+    passage = passages_by_id.get(item.source)
+    if passage is None:
+        return f"unknown source {item.source!r}"
+    if len(item.quote) < MIN_QUOTE_CHARS:
+        return f"quote from {item.source!r} is too short"
+    if quote_key(item.quote) not in quote_key(passage.text):
+        return f"quote not found in {item.source!r}"
+    return None
 
 
 def evidence_problems(draft: Draft, passages: Sequence[Passage]) -> list[str]:
@@ -126,22 +139,19 @@ def evidence_problems(draft: Draft, passages: Sequence[Passage]) -> list[str]:
     if not draft.evidence:
         return ["answer without evidence"]
     by_id = {passage.id: passage for passage in passages}
-    problems = []
-    for item in draft.evidence:
-        passage = by_id.get(item.source)
-        if passage is None:
-            problems.append(f"unknown source {item.source!r}")
-        elif len(item.quote) < MIN_QUOTE_CHARS:
-            problems.append(f"quote from {item.source!r} is too short")
-        elif quote_key(item.quote) not in quote_key(passage.text):
-            problems.append(f"quote not found in {item.source!r}")
-    return problems
+    return [
+        problem for item in draft.evidence if (problem := quote_problem(item, by_id)) is not None
+    ]
 
 
-def needs_second_model(draft: Draft | None, problems: Sequence[str]) -> bool:
+def needs_second_model(
+    draft: Draft | None, problems: Sequence[str], *, on_doubt: bool = True
+) -> bool:
     if draft is None:
         return True
-    return draft.status == ANSWERED and (bool(problems) or not draft.confident)
+    if draft.status != ANSWERED:
+        return False
+    return bool(problems) or (on_doubt and not draft.confident)
 
 
 def abstain_message(language: str) -> str:
@@ -155,10 +165,13 @@ class Helper:
         index: SearchIndex,
         first: ModelSpec = HAIKU,
         second: ModelSpec | None = SONNET,
+        *,
+        escalate_on_doubt: bool = True,
     ) -> None:
         self._gateway = gateway
         self._index = index
         self._chain = (first,) if second is None else (first, second)
+        self._escalate_on_doubt = escalate_on_doubt
 
     def understand(self, question: str) -> tuple[Query, Decimal, float]:
         reply = self._gateway.ask(
@@ -189,7 +202,7 @@ class Helper:
         for spec in self._chain:
             draft, problems, step = self._draft(spec, question, query.language, passages)
             steps.append(step)
-            if not needs_second_model(draft, problems):
+            if not needs_second_model(draft, problems, on_doubt=self._escalate_on_doubt):
                 break
         cost = sum((step.cost_usd for step in steps), Decimal(0))
         latency = sum(step.latency_ms for step in steps)
@@ -204,7 +217,11 @@ class Helper:
                 latency,
             )
         by_id = {passage.id: passage for passage in passages}
-        citations = tuple(Citation(by_id[item.source], item.quote) for item in draft.evidence)
+        citations = tuple(
+            Citation(by_id[item.source], item.quote)
+            for item in draft.evidence
+            if quote_problem(item, by_id) is None
+        )
         return Result(
             draft.status, draft.answer, query.language, citations, tuple(steps), cost, latency
         )
@@ -218,7 +235,7 @@ class Helper:
             draft = draft_from_payload(reply.payload)
         except ResponseFormatError as error:
             step = Step(
-                spec.key, "unreadable", (str(error),), reply.cost_usd, reply.latency_ms, True
+                spec.key, "unreadable", (str(error),), reply.cost_usd, reply.latency_ms, True, False
             )
             return None, [str(error)], step
         problems = evidence_problems(draft, passages)
@@ -229,5 +246,6 @@ class Helper:
             reply.cost_usd,
             reply.latency_ms,
             needs_second_model(draft, problems),
+            not problems,
         )
         return draft, problems, step

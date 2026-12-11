@@ -42,7 +42,7 @@ from antragshelfer.quality import (
 )
 from antragshelfer.report import evaluate, write_report
 from antragshelfer.search import SearchIndex
-from antragshelfer.sources import fetch, read_passages
+from antragshelfer.sources import fetch, read_passages, summarize
 from antragshelfer.testset import load_testset
 
 logger = logging.getLogger("antragshelfer")
@@ -90,7 +90,9 @@ def cmd_ask(args: argparse.Namespace) -> None:
     print(f"[{result.status}] {result.answer}")
     for citation in result.citations:
         print(f"- {citation.passage.id}: „{citation.quote}“")
-    print(f"models: {', '.join(step.model for step in result.steps)}; ${result.cost_usd:.6f}")
+    for step in result.steps:
+        print(f"{step.model}: {step.status} {'; '.join(step.problems)}".rstrip())
+    print(f"cost: ${result.cost_usd:.6f}")
 
 
 def cmd_benchmark(args: argparse.Namespace) -> None:
@@ -119,7 +121,14 @@ def cmd_benchmark(args: argparse.Namespace) -> None:
                 concurrency=args.concurrency,
             )
             print(f"{spec.key}: {answered} of {len(items)} questions answered")
-        judged = judge_answers(items, raw, gateway, anthropic_left, args.concurrency)
+        judged = judge_answers(
+            items,
+            index.passages,
+            raw=raw,
+            gateway=gateway,
+            money_left=anthropic_left,
+            concurrency=args.concurrency,
+        )
         print(f"{judged} answers judged")
     finally:
         gateway.close()
@@ -133,7 +142,8 @@ def cmd_report(args: argparse.Namespace) -> None:
         Decimal(0),
     )
     spending = {ANTHROPIC: f"{anthropic_spent(raw):.2f}", OPENROUTER: f"{openrouter:.2f}"}
-    write_report(evaluate(raw, items), items, spending, args.results)
+    sources = summarize(read_passages(args.passages))
+    write_report(evaluate(raw, items), items, sources, spending, args.results)
     print((args.results / "benchmark.md").read_text(encoding="utf-8"))
 
 
@@ -141,9 +151,11 @@ def cmd_quality(args: argparse.Namespace) -> None:
     items = load_testset(args.testset)
     gateway = Gateway(_settings(args.env_file), CostLedger(args.work / "kosten"))
     try:
+        index = _index(args.passages)
         result = measure(
             items,
-            Helper(gateway, _index(args.passages)),
+            Helper(gateway, index),
+            passages=index.passages,
             gateway=gateway,
             work=args.work,
             budget_usd=Decimal(args.budget),
@@ -200,6 +212,7 @@ def _add_measurement_commands(
 
     report = commands.add_parser("report", help="write results/summary.json and the tables")
     report.add_argument("--testset", type=Path, default=TESTSET)
+    report.add_argument("--passages", type=Path, default=PASSAGES)
     report.add_argument("--results", type=Path, default=RESULTS)
     report.set_defaults(handler=cmd_report)
 
@@ -259,6 +272,8 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    for noisy in ("httpx", "dotenv.main"):
+        logging.getLogger(noisy).setLevel(logging.ERROR)
     args = parser().parse_args(argv)
     try:
         args.handler(args)

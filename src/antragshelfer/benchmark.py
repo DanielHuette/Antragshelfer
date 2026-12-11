@@ -14,13 +14,14 @@ from antragshelfer.errors import BudgetExceededError, ProviderError
 from antragshelfer.models import ANTHROPIC, HAIKU, SONNET, Gateway, ModelSpec
 from antragshelfer.prompts import JUDGE_SYSTEM, judge_prompt
 from antragshelfer.search import SearchIndex
+from antragshelfer.sources import Passage
 from antragshelfer.testset import ANSWERABLE, Question
 
 logger = logging.getLogger(__name__)
 
 QUERIES_FILE = "queries.jsonl"
 JUDGE_FILE = "judge.jsonl"
-JUDGE_MAX_TOKENS = 400
+JUDGE_MAX_TOKENS = 1000
 
 MoneyLeft = Callable[[], Decimal]
 
@@ -59,6 +60,7 @@ def result_record(item: Question, result: Result) -> dict[str, Any]:
         "answer": result.answer,
         "citations": [{"source": c.passage.id, "quote": c.quote} for c in result.citations],
         "escalate": last.escalate,
+        "backed": last.backed,
         "steps": [
             {**asdict(step), "cost_usd": str(step.cost_usd), "problems": list(step.problems)}
             for step in result.steps
@@ -140,17 +142,20 @@ def run_model(
 
 
 def judge_key(item_id: str, answer: str) -> str:
-    digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()[:16]
+    digest = hashlib.sha256(f"{JUDGE_SYSTEM}\n{answer}".encode()).hexdigest()[:16]
     return f"{item_id}:{digest}"
 
 
 def judge_answers(
     items: Sequence[Question],
+    passages: Sequence[Passage],
+    *,
     raw: Path,
     gateway: Gateway,
     money_left: MoneyLeft,
     concurrency: int,
 ) -> int:
+    by_passage = {passage.id: passage for passage in passages}
     store = RecordFile(raw / JUDGE_FILE)
     by_id = {item.id: item for item in items}
     wanted: dict[str, tuple[Question, dict[str, Any]]] = {}
@@ -168,8 +173,8 @@ def judge_answers(
     def judge(key: str, item: Question, record: dict[str, Any]) -> None:
         if money_left() <= 0:
             raise BudgetExceededError("Anthropic budget used up while judging")
-        quotes = [citation["quote"] for citation in record["citations"]]
-        prompt = judge_prompt(item.question, item.reference, record["answer"], quotes)
+        cited = list({c["source"]: by_passage[c["source"]] for c in record["citations"]}.values())
+        prompt = judge_prompt(item.question, item.reference, record["answer"], cited)
         reply = gateway.ask("judge", SONNET, JUDGE_SYSTEM, prompt, JUDGE_MAX_TOKENS)
         verdict = reply.payload
         if not isinstance(verdict.get("correct"), bool) or not isinstance(

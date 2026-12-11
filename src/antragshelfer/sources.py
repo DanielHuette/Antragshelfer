@@ -36,6 +36,7 @@ INDEX_HEADING = "Stichwortverzeichnis"
 @dataclass(frozen=True, slots=True)
 class LawSource:
     name: str
+    title: str
     slug: str
     paragraphs: frozenset[str] | None
 
@@ -49,9 +50,14 @@ class PdfSource:
 
 
 LAWS = (
-    LawSource("SGB II", "sgb_2", None),
-    LawSource("SGB I", "sgb_1", frozenset(f"§ {number}" for number in range(60, 68))),
-    LawSource("SGB X", "sgb_10", frozenset({"§ 44"})),
+    LawSource("SGB II", "Zweites Buch Sozialgesetzbuch", "sgb_2", None),
+    LawSource(
+        "SGB I",
+        "Erstes Buch Sozialgesetzbuch, §§ 60 bis 67",
+        "sgb_1",
+        frozenset(f"§ {number}" for number in range(60, 68)),
+    ),
+    LawSource("SGB X", "Zehntes Buch Sozialgesetzbuch, § 44", "sgb_10", frozenset({"§ 44"})),
 )
 PDFS = (
     PdfSource("Merkblatt Grundsicherungsgeld", "/datei/merkblatt-sgb2_ba043375.pdf", 100, True),
@@ -71,6 +77,14 @@ class Passage:
     text: str
     url: str
     stand: str
+
+
+@dataclass(frozen=True, slots=True)
+class SourceSummary:
+    title: str
+    url: str
+    stand: str
+    passages: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,9 +131,9 @@ def law_passages(source: LawSource, xml: bytes) -> list[Passage]:
     root = etree.fromstring(xml)
     stand = next(
         (
-            normalize(comment.text or "")
-            for comment in root.iterfind("norm/metadaten/standangabe/standkommentar")
-            if (comment.text or "").startswith("zuletzt geändert")
+            normalize(entry.findtext("standkommentar") or "")
+            for entry in root.iterfind("norm/metadaten/standangabe")
+            if entry.findtext("standtyp") == "Stand"
         ),
         "",
     )
@@ -363,6 +377,23 @@ def collect(client: httpx.Client, today: date) -> tuple[list[Passage], list[FaqE
     for pdf in PDFS:
         passages.extend(pdf_passages(pdf, _get(client, f"{BA_BASE}{pdf.path}").content))
     return drop_repeated(passages), faqs
+
+
+def summarize(passages: Iterable[Passage]) -> list[SourceSummary]:
+    laws = {law.name: law for law in LAWS}
+    groups: dict[str, SourceSummary] = {}
+    for passage in passages:
+        if passage.id.startswith("BA: "):
+            key, title, url = "BA", "Seiten der Bundesagentur für Arbeit", f"{BA_BASE}{BA_START}"
+        elif " §" in passage.id:
+            law = laws[passage.id.split(" §")[0]]
+            key, title, url = law.name, f"{law.title} ({law.name})", f"{LAW_BASE}/{law.slug}/"
+        else:
+            key, title, url = passage.title, passage.title, passage.url
+        known = groups.get(key)
+        count = 1 if known is None else known.passages + 1
+        groups[key] = SourceSummary(title, url, passage.stand, count)
+    return list(groups.values())
 
 
 def write_jsonl(rows: Iterable[Passage | FaqEntry], path: Path) -> None:

@@ -16,6 +16,7 @@ from antragshelfer.benchmark import (
 from antragshelfer.errors import HelperError
 from antragshelfer.models import Gateway
 from antragshelfer.report import PRODUCTION, Metrics, metrics
+from antragshelfer.sources import Passage
 from antragshelfer.testset import Question
 
 RECORDS_FILE = "production.jsonl"
@@ -37,6 +38,7 @@ def measure(
     items: Sequence[Question],
     helper: Helper,
     *,
+    passages: Sequence[Passage],
     gateway: Gateway,
     work: Path,
     budget_usd: Decimal,
@@ -59,7 +61,9 @@ def measure(
         )
         return budget_usd - spent
 
-    judge_answers(items, work, gateway, money_left, concurrency)
+    judge_answers(
+        items, passages, raw=work, gateway=gateway, money_left=money_left, concurrency=concurrency
+    )
     queries = {item.id: {"cost_usd": "0", "latency_ms": 0} for item in items}
     return metrics(PRODUCTION, store.records, items, read_records(work / JUDGE_FILE), queries)
 

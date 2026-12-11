@@ -31,6 +31,14 @@ def test_combine_takes_the_second_answer_only_for_escalated_questions() -> None:
     assert combined["b"]["status"] == "not_covered"
 
 
+def test_combine_on_evidence_only_keeps_backed_doubtful_answers() -> None:
+    first = {"a": {**_record("a", "answered"), "escalate": True, "backed": True}}
+    second = {"a": _record("a", "answered", "besser")}
+    assert combine(first, second, on_doubt=False)["a"]["answer"] == "x"
+    first["a"]["backed"] = False
+    assert combine(first, second, on_doubt=False)["a"]["answer"] == "besser"
+
+
 def test_metrics_count_hits_sources_and_inventions() -> None:
     items = [
         _item("a", "answerable"),

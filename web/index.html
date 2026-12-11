@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Antragshelfer Grundsicherungsgeld – Daniel Hütte</title>
+<meta name="description" content="Beantwortet Fragen zum Grundsicherungsgeld nur aus amtlichen Quellen, belegt jede Aussage mit einem wörtlichen Zitat und sagt, wenn die Quellen die Frage nicht beantworten. Trefferquote, richtige Quellen und erfundene Antworten sind gemessen.">
+<style>
+:root { --ground:#f9fbfc; --paper:#ffffff; --text:#020e25; --soft:#2b2b2b; --muted:#595959; --edge:#dee2e6; --edge-strong:#adb5bd; --red:#b30920; --red-fill:linear-gradient(135deg,#d70a11,#b30920); --red-tint:rgba(179,9,32,.06); --good:#1f8904; --warn:#b30920; --note:#ffe900; --radius:6px; }
+* { box-sizing:border-box; margin:0; }
+html { background:var(--ground); }
+body { font-family:Arial,"Helvetica Neue",Helvetica,"Segoe UI",sans-serif; font-size:17px; line-height:1.55; color:var(--text); background:var(--ground); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+a { color:var(--red); }
+ul { list-style:none; padding:0; }
+:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+.wrap { width:min(1040px,100% - 48px); margin-inline:auto; }
+.mono { font-size:13px; font-weight:700; letter-spacing:.02em; color:var(--muted); }
+.bar { position:sticky; top:0; z-index:10; border-bottom:1px solid var(--edge); background:var(--paper); }
+.bar .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; height:60px; }
+.bar strong a { font-weight:700; color:var(--text); text-decoration:none; white-space:nowrap; }
+.bar nav a { padding:8px 12px; font-size:15px; text-decoration:none; color:var(--text); white-space:nowrap; }
+.bar nav a:hover { color:var(--red); text-decoration:underline; }
+.head { padding:56px 0 40px; background:var(--red-fill); color:#fff; }
+.head .mono { color:rgba(255,255,255,.85); border-bottom:1px solid rgba(255,255,255,.6); padding-bottom:6px; display:inline-block; }
+.head h1 { margin-top:16px; font-size:clamp(32px,5vw,54px); font-weight:700; letter-spacing:-.01em; line-height:1.08; text-wrap:balance; }
+.head .lead { max-width:66ch; margin-top:18px; font-size:18px; color:#fff; }
+.figures { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:28px; }
+.figure { padding:14px 16px; border-radius:var(--radius); background:var(--paper); color:var(--text); }
+.figure b { display:block; font-size:26px; font-weight:700; color:var(--red); }
+.figure span { font-size:14px; color:var(--muted); }
+section.block { padding:36px 0; }
+.block h2 { font-size:clamp(23px,2.6vw,30px); font-weight:700; line-height:1.2; padding-bottom:8px; border-bottom:2px solid var(--text); }
+.block > .wrap > p { max-width:70ch; margin-top:14px; color:var(--soft); }
+.panel { margin-top:22px; padding:24px; border-radius:var(--radius); border:1px solid var(--edge); background:var(--paper); }
+textarea { width:100%; min-height:110px; padding:12px 14px; border-radius:var(--radius); border:1px solid var(--edge-strong); background:var(--paper); color:var(--text); font:inherit; resize:vertical; }
+textarea:focus { border-color:var(--red); outline:none; }
+.samples { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-top:14px; }
+.samples button { text-align:left; padding:10px 14px; border-radius:var(--radius); border:1px solid var(--edge); background:var(--ground); color:var(--soft); font:inherit; font-size:15px; cursor:pointer; }
+.samples button:hover { border-color:var(--red); }
+.samples button strong { display:block; color:var(--text); }
+.hint { margin-top:12px; font-size:14px; color:var(--muted); }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 22px; border-radius:var(--radius); border:1px solid var(--red); background:var(--paper); color:var(--red); font:inherit; font-weight:700; font-size:16px; text-decoration:none; cursor:pointer; }
+.btn.primary { color:#fff; background:var(--red); }
+.head .btn { border-color:#fff; color:#fff; background:transparent; }
+.head .btn.primary { background:#fff; color:var(--red); }
+.btn:disabled { opacity:.55; cursor:wait; }
+.actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; align-items:center; }
+.result { margin-top:22px; }
+.verdict { padding:18px 20px; border-radius:var(--radius); border:1px solid var(--edge); border-left:5px solid var(--edge-strong); background:var(--paper); }
+.verdict h3 { font-size:20px; font-weight:700; }
+.verdict.answered { border-left-color:var(--good); }
+.verdict.answered h3 { color:var(--good); }
+.verdict.not_covered, .verdict.individual_case { border-left-color:var(--note); }
+.answer { margin-top:10px; color:var(--text); white-space:pre-line; }
+.quotes { display:grid; gap:10px; margin-top:16px; }
+.quote { padding:12px 16px; border-left:3px solid var(--red); background:var(--ground); }
+.quote q { display:block; color:var(--soft); font-style:italic; }
+.quote a { display:inline-block; margin-top:6px; font-size:14px; }
+.quote small { display:block; font-size:13px; color:var(--muted); }
+.notice { margin-top:14px; padding:12px 16px; border-left:5px solid var(--note); background:var(--ground); color:var(--soft); font-size:15px; }
+table { width:100%; border-collapse:collapse; margin-top:14px; font-size:15.5px; }
+th, td { padding:9px 10px; border-bottom:1px solid var(--edge-strong); text-align:left; vertical-align:top; }
+th { color:var(--text); font-weight:700; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.scroll { overflow-x:auto; }
+.steps { counter-reset:step; display:grid; gap:10px; margin-top:22px; padding:0; list-style:none; }
+.steps li { counter-increment:step; position:relative; padding:14px 18px 14px 58px; border-radius:var(--radius); border:1px solid var(--edge); background:var(--paper); color:var(--soft); }
+.steps li::before { content:counter(step); position:absolute; left:16px; top:13px; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--red); color:#fff; font-size:14px; font-weight:700; }
+.steps strong { color:var(--text); }
+tr.mark td { background:var(--red-tint); font-weight:700; }
+.foot { padding:24px 0 80px; color:var(--muted); font-size:15px; border-top:1px solid var(--edge); }
+@media (max-width:760px) { body { font-size:16.5px; } .head { padding:40px 0 28px; } .figures { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><strong><a href="/">Daniel Hütte</a></strong><nav aria-label="Seitenbereiche"><a href="#ausprobieren">Ausprobieren</a><a href="#messung">Messung</a><a href="/#projekte">Alle Projekte</a></nav></div></header>
+<main>
+<section class="head"><div class="wrap">
+<span class="mono">Eigenes Projekt · KI-Auskunft mit Quellenangabe</span>
+<h1>KI-Antragshelfer Grundsicherungsgeld</h1>
+<p class="lead">Beantwortet Fragen zum Grundsicherungsgeld (früher Bürgergeld) auf Deutsch, Ukrainisch, Arabisch, Türkisch und Englisch, aber nur aus amtlichen Quellen: dem Zweiten Buch Sozialgesetzbuch, den Merkblättern und den Seiten der Bundesagentur für Arbeit. Jede Aussage ist mit einem wörtlichen Zitat belegt. Steht die Antwort nicht in den Quellen, sagt der Helfer das. Fragen zum eigenen Einzelfall gibt er an das Jobcenter oder eine Beratungsstelle weiter.</p>
+<div class="figures" id="kopfzahlen"></div>
+<div class="actions"><a class="btn primary" href="#ausprobieren">Frage stellen</a><a class="btn" href="https://github.com/DanielHuette/Antragshelfer" target="_blank" rel="noopener">Quelltext auf GitHub</a></div>
+</div></section>
+
+<section class="block" id="ausprobieren"><div class="wrap">
+<h2>Selbst ausprobieren</h2>
+<p>Stellen Sie eine allgemeine Frage in einer der fünf Sprachen oder nehmen Sie ein Beispiel. Bitte keine persönlichen Daten eingeben. Die Frage wird nicht gespeichert.</p>
+<div class="panel">
+<label class="mono" for="frage">Ihre Frage</label>
+<textarea id="frage" maxlength="500" dir="auto" placeholder="Zum Beispiel: Wer bezahlt meine Nebenkosten?" style="margin-top:8px"></textarea>
+<div class="samples">
+<button type="button" data-question="Wenn ich etwas dazuverdiene, bekomme ich dann weniger Grundsicherungsgeld?"><strong>Deutsch</strong>Dazuverdienen</button>
+<button type="button" data-question="Хто оплачує комунальні платежі (Nebenkosten) за квартиру?"><strong>Українська</strong>Nebenkosten der Wohnung</button>
+<button type="button" data-question="هل أحصل على Kindergeld إذا كنت أتقاضى Grundsicherungsgeld؟"><strong>العربية</strong>Kindergeld</button>
+<button type="button" data-question="Bir randevuyu kaçırırsam yardım ne kadar ve ne süreyle kesilir?"><strong>Türkçe</strong>Termin verpasst</button>
+<button type="button" data-question="Who pays for dentures?"><strong>English</strong>Steht nicht in den Quellen</button>
+<button type="button" data-question="Meine Wohnung in Münster kostet 540 Euro kalt für 52 Quadratmeter. Ist das angemessen?"><strong>Einzelfall</strong>Wird an die Beratung verwiesen</button>
+</div>
+<div class="actions"><button class="btn primary" type="button" id="fragen">Fragen</button><span class="hint" id="meldung" role="status"></span></div>
+<div class="result" id="ergebnis" aria-live="polite"></div>
+<p class="notice">Die Antworten erzeugt eine KI. Sie sind allgemeine Auskünfte aus amtlichen Texten und keine Rechtsberatung. Verbindlich entscheidet Ihr Jobcenter.</p>
+</div>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>So entsteht eine Antwort</h2>
+<ol class="steps">
+<li><strong>Frage verstehen.</strong> Claude Haiku erkennt die Sprache und macht aus der Frage deutsche Suchbegriffe mit den amtlichen Fachwörtern.</li>
+<li><strong>Quellen suchen.</strong> Eine Stichwortsuche findet die zehn passendsten Stellen aus Gesetz, Merkblättern und Seiten der Bundesagentur. Hier rät kein Modell.</li>
+<li><strong>Antworten mit Zitat.</strong> Claude Haiku antwortet nur aus diesen Stellen und nennt zu jeder Aussage ein wörtliches Zitat. Ist die Frage ein Einzelfall, verweist es an die Beratung.</li>
+<li><strong>Zitate nachprüfen.</strong> Programmcode prüft, ob jedes Zitat wörtlich in der genannten Quelle steht. Fehlt ein Zitat, ist es falsch oder ist Haiku unsicher, beantwortet Claude Sonnet dieselbe Frage neu.</li>
+<li><strong>Lieber nichts als etwas Falsches.</strong> Kann auch Sonnet seine Antwort nicht belegen, sagt der Helfer, dass er keine sichere Antwort hat, und verweist an das Jobcenter.</li>
+</ol>
+</div></section>
+
+<section class="block" id="messung"><div class="wrap">
+<h2>Messung</h2>
+<p id="messung-text"></p>
+<h3 style="margin-top:26px;font-size:19px">Kombinationen</h3>
+<div class="scroll"><table id="kombinationen"></table></div>
+<h3 style="margin-top:26px;font-size:19px">Einzelne Modelle</h3>
+<div class="scroll"><table id="einzeln"></table></div>
+<p class="hint" id="messung-methode"></p>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Quellen</h2>
+<div class="scroll"><table id="quellen"></table></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">Ein privates Projekt von Daniel Hütte, kein Angebot der Bundesagentur für Arbeit oder eines Jobcenters. Keine Rechtsberatung: Die Auskünfte ersetzen nicht die Beratung durch das Jobcenter oder eine Beratungsstelle.</div></footer>
+
+<script>
+const API = '/antragshelfer/api';
+const dollar = (value, digits = 2) => `${Number(value).toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits })} $`;
+const percent = (value) => `${Number(value).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+const seconds = (ms) => `${(ms / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} s`;
+const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const HEADINGS = {
+  answered: 'Antwort aus den Quellen',
+  not_covered: 'Steht nicht in den Quellen',
+  individual_case: 'Einzelfall: bitte beraten lassen',
+};
+const MODEL_NAMES = { haiku: 'Claude Haiku', sonnet: 'Claude Sonnet' };
+const LANGUAGES = { de: 'Deutsch', en: 'Englisch', uk: 'Ukrainisch', ar: 'Arabisch', tr: 'Türkisch' };
+
+const field = document.getElementById('frage');
+document.querySelectorAll('.samples button').forEach((button) => button.addEventListener('click', () => {
+  field.value = button.dataset.question;
+  ask();
+}));
+document.getElementById('fragen').addEventListener('click', ask);
+
+function showAnswer(result) {
+  const quotes = result.citations.map((c) => `
+    <div class="quote"><q>${escape(c.quote)}</q>
+    <a href="${escape(c.url)}" target="_blank" rel="noopener">${escape(c.source)}</a>
+    <small>${escape(c.stand)}</small></div>`).join('');
+  document.getElementById('ergebnis').innerHTML = `
+    <div class="verdict ${escape(result.status)}">
+      <h3>${HEADINGS[result.status] || ''}</h3>
+      <p class="answer" dir="auto">${escape(result.answer)}</p>
+      ${quotes ? `<div class="quotes">${quotes}</div>` : ''}
+    </div>
+    <table>
+      <tr><th>Beantwortet von</th><td>${escape(result.models.map((m) => MODEL_NAMES[m] || m).join(', danach '))}</td></tr>
+      <tr><th>Kosten dieser Frage</th><td>${dollar(result.cost_usd, 4)}</td></tr>
+      <tr><th>Dauer</th><td>${result.seconds.toLocaleString('de-DE')} s</td></tr>
+    </table>`;
+}
+
+async function ask() {
+  const button = document.getElementById('fragen');
+  const message = document.getElementById('meldung');
+  const question = field.value.trim();
+  message.textContent = '';
+  if (question.length < 5) { message.textContent = 'Bitte eine Frage mit mindestens 5 Zeichen eingeben.'; return; }
+  button.disabled = true;
+  message.textContent = 'Suche in den Quellen …';
+  try {
+    const response = await fetch(`${API}/frage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+    const answer = await response.json();
+    if (!response.ok) { message.textContent = answer.error || 'Die Frage konnte nicht beantwortet werden.'; return; }
+    message.textContent = '';
+    showAnswer(answer);
+  } catch (error) {
+    message.textContent = 'Der Server ist gerade nicht erreichbar.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function figure(value, label) {
+  return `<div class="figure"><b>${value}</b><span>${label}</span></div>`;
+}
+
+const germanLabel = (label) => label
+  .replace(', unsure or unbacked answers to ', ', unsichere oder unbelegte Antworten an ')
+  .replace(', unbacked answers to ', ', nur unbelegte Antworten an ');
+
+function tableRows(rows, markKey) {
+  const head = '<tr><th>System</th><th class="num">Richtig beantwortet</th><th class="num">Richtige Quelle</th><th class="num">Erfunden</th><th class="num">Fehlende Antwort erkannt</th><th class="num">Einzelfall erkannt</th><th class="num">Kosten je 1.000 Fragen</th><th class="num">Antwortzeit</th></tr>';
+  return head + rows.map((m) => `<tr${m.key === markKey ? ' class="mark"' : ''}><td>${escape(germanLabel(m.label))}</td><td class="num">${percent(m.hit_rate)}</td><td class="num">${percent(m.source_rate)}</td><td class="num">${m.invented}</td><td class="num">${percent(m.abstained_correctly)}</td><td class="num">${percent(m.individual_cases_recognised)}</td><td class="num">${dollar(m.cost_per_1000_usd)}</td><td class="num">${seconds(m.latency_p50_ms)}</td></tr>`).join('');
+}
+
+async function loadMeasurement() {
+  let measured;
+  try {
+    const response = await fetch('messung.json');
+    if (!response.ok) return;
+    measured = await response.json();
+  } catch (error) {
+    return;
+  }
+  const p = measured.production;
+  const t = measured.testset;
+  document.getElementById('kopfzahlen').innerHTML = [
+    figure(percent(p.hit_rate), `richtig beantwortet (${t.kinds.answerable} Fragen mit Antwort in den Quellen)`),
+    figure(percent(p.source_rate), 'der Antworten zitieren die richtige Quelle'),
+    figure(p.invented, `erfundene Antworten bei ${t.questions} Fragen`),
+    figure(dollar(p.cost_per_1000_usd), 'je 1.000 Fragen'),
+  ].join('');
+  const languages = Object.entries(p.hit_rate_by_language).map(([code, value]) => `${LANGUAGES[code] || code} ${percent(value)}`).join(', ');
+  document.getElementById('messung-text').textContent = `${t.questions} Fragen: ${t.kinds.answerable} echte Fragen aus den Fragen-und-Antworten-Bereichen der Bundesagentur mit deren Antwort als Muster (die Musterantworten selbst sind nicht im Suchbestand), ${t.kinds.not_covered} Fragen, deren Antwort nicht in den Quellen steht, und ${t.kinds.individual_case} Fragen zum eigenen Einzelfall, in den Sprachen ${t.languages.map((code) => LANGUAGES[code] || code).join(', ')}. Die Lösung im Betrieb (markiert) beantwortet ${percent(p.hit_rate)} richtig, erfindet ${p.invented} Antworten, erkennt ${percent(p.abstained_correctly)} der nicht beantwortbaren Fragen und ${percent(p.individual_cases_recognised)} der Einzelfälle und kostet ${dollar(p.cost_per_1000_usd)} je 1.000 Fragen. Richtig beantwortet je Sprache: ${languages}.`;
+  const combos = measured.systems.filter((m) => m.key.includes('>'));
+  document.getElementById('kombinationen').innerHTML = tableRows(combos, p.key);
+  document.getElementById('einzeln').innerHTML = tableRows(measured.systems.filter((m) => !m.key.includes('>')), null);
+  document.getElementById('messung-methode').textContent = `Preise geprüft am ${measured.prices_checked}. Ob eine Antwort richtig ist und ob sie etwas erfindet, bewertet Claude Sonnet anhand der Musterantwort und der zitierten Quellenstellen. Ob die Quelle stimmt und ob Zitate wörtlich stehen, prüft Programmcode. Kombinationen sind aus den gespeicherten Antworten der Einzelmodelle berechnet.`;
+  document.getElementById('quellen').innerHTML = '<tr><th>Quelle</th><th class="num">Abschnitte</th><th>Stand</th></tr>' + measured.sources.map((s) => `<tr><td><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.title)}</a></td><td class="num">${s.passages}</td><td>${escape(s.stand)}</td></tr>`).join('');
+}
+loadMeasurement();
+</script>
+</body>
+</html>

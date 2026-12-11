@@ -15,9 +15,11 @@ from antragshelfer.models import (
     PRICES_CHECKED,
     SONNET,
 )
+from antragshelfer.sources import SourceSummary
 from antragshelfer.testset import ANSWERABLE, INDIVIDUAL_CASE_ITEM, NOT_COVERED_ITEM, Question
 from antragshelfer.testset import cites_expected_source as cites_expected
 
+EVIDENCE_ONLY = "@belege"
 PRODUCTION = f"{HAIKU.key}>{SONNET.key}"
 Records = Mapping[str, dict[str, Any]]
 
@@ -45,10 +47,11 @@ def percent(part: int, whole: int) -> float:
     return round(100 * part / whole, 1) if whole else 0.0
 
 
-def combine(first: Records, second: Records) -> dict[str, dict[str, Any]]:
+def combine(first: Records, second: Records, *, on_doubt: bool = True) -> dict[str, dict[str, Any]]:
     combined: dict[str, dict[str, Any]] = {}
     for key, record in first.items():
-        if "error" in record or not record["escalate"]:
+        hand_over = record.get("escalate") if on_doubt else not record.get("backed", True)
+        if "error" in record or not hand_over:
             combined[key] = {**record, "escalated": False}
             continue
         follow_up = second[key]
@@ -64,8 +67,10 @@ def combine(first: Records, second: Records) -> dict[str, dict[str, Any]]:
 def label_for(key: str) -> str:
     if ">" not in key:
         return MODELS_BY_KEY[key].label
-    first, second = key.split(">")
-    return f"{MODELS_BY_KEY[first].label}, unsure cases to {MODELS_BY_KEY[second].label}"
+    chain, _, rule = key.partition("@")
+    first, second = chain.split(">")
+    cases = "unbacked answers" if rule else "unsure or unbacked answers"
+    return f"{MODELS_BY_KEY[first].label}, {cases} to {MODELS_BY_KEY[second].label}"
 
 
 def metrics(
@@ -151,9 +156,10 @@ def evaluate(raw: Path, items: Sequence[Question]) -> list[Metrics]:
     if SONNET.key in systems:
         for first in (HAIKU, *COMPARED_MODELS):
             if first.key in systems:
-                key = f"{first.key}>{SONNET.key}"
-                combined = combine(systems[first.key], systems[SONNET.key])
-                results.append(metrics(key, combined, items, judgments, queries))
+                for on_doubt in (True, False) if first == HAIKU else (True,):
+                    key = f"{first.key}>{SONNET.key}" + ("" if on_doubt else EVIDENCE_ONLY)
+                    combined = combine(systems[first.key], systems[SONNET.key], on_doubt=on_doubt)
+                    results.append(metrics(key, combined, items, judgments, queries))
     return sorted(results, key=lambda m: (-m.hit_rate, m.invented, m.cost_per_1000_usd))
 
 
@@ -184,7 +190,11 @@ def table(results: Sequence[Metrics], language: str) -> list[str]:
 
 
 def write_report(
-    results: Sequence[Metrics], items: Sequence[Question], spending: dict[str, str], out: Path
+    results: Sequence[Metrics],
+    items: Sequence[Question],
+    sources: Sequence[SourceSummary],
+    spending: dict[str, str],
+    out: Path,
 ) -> None:
     counts = {
         kind: sum(1 for item in items if item.kind == kind)
@@ -195,6 +205,7 @@ def write_report(
         "prices_checked": PRICES_CHECKED,
         "testset": {"questions": len(items), "kinds": counts, "languages": languages},
         "spending_usd": spending,
+        "sources": [asdict(source) for source in sources],
         "production": asdict(by_key(results, PRODUCTION)),
         "systems": [asdict(result) for result in results],
     }

@@ -11,6 +11,7 @@ from antragshelfer.sources import (
     law_passages,
     normalize,
     split_long,
+    summarize,
 )
 
 LAW_XML = """<dokumente>
@@ -45,7 +46,7 @@ def test_normalize(raw: str, expected: str) -> None:
 
 
 def test_law_passages_follow_the_absaetze() -> None:
-    passages = law_passages(LawSource("SGB II", "sgb_2", None), LAW_XML)
+    passages = law_passages(LawSource("SGB II", "Zweites Buch", "sgb_2", None), LAW_XML)
     assert [p.id for p in passages] == ["SGB II § 20 Abs. 1", "SGB II § 20 Abs. 2", "SGB II § 21"]
     assert (
         passages[0].text
@@ -56,7 +57,9 @@ def test_law_passages_follow_the_absaetze() -> None:
 
 
 def test_law_passages_keep_only_selected_paragraphs() -> None:
-    passages = law_passages(LawSource("SGB II", "sgb_2", frozenset({"§ 21"})), LAW_XML)
+    passages = law_passages(
+        LawSource("SGB II", "Zweites Buch", "sgb_2", frozenset({"§ 21"})), LAW_XML
+    )
     assert [p.id for p in passages] == ["SGB II § 21"]
 
 
@@ -148,3 +151,17 @@ def test_drop_repeated_removes_copies_and_numbers_equal_ids() -> None:
     copy = Passage("B", "T", "eins", "u", "s")
     same_id = Passage("A", "T", "zwei", "u", "s")
     assert [p.id for p in drop_repeated([first, copy, same_id])] == ["A", "A (2)"]
+
+
+def test_summarize_groups_by_document() -> None:
+    passages = [
+        Passage("SGB II § 20 Abs. 1", "SGB II § 20", "a", "u1", "Gesetz"),
+        Passage("SGB II § 21", "SGB II § 21", "b", "u2", "Gesetz"),
+        Passage("BA: Wohnen – Miete", "Wohnen", "c", "u3", "abgerufen"),
+        Passage("Merkblatt X, Seite 1", "Merkblatt X", "d", "u4", "Datei"),
+    ]
+    assert [(s.title, s.passages, s.stand) for s in summarize(passages)] == [
+        ("Zweites Buch Sozialgesetzbuch (SGB II)", 2, "Gesetz"),
+        ("Seiten der Bundesagentur für Arbeit", 1, "abgerufen"),
+        ("Merkblatt X", 1, "Datei"),
+    ]
