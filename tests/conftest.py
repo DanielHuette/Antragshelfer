@@ -6,6 +6,8 @@ import pytest
 from antragshelfer.models import ModelSpec, Reply
 from antragshelfer.sources import Passage
 
+STROM_ANSWER = "Strom zahlen Sie aus dem Regelbedarf."
+
 
 class ScriptedGateway:
     def __init__(self, answers: dict[str, list[dict[str, object] | str]]) -> None:
@@ -45,9 +47,10 @@ def passages() -> list[Passage]:
 def answered() -> dict[str, object]:
     return {
         "status": "answered",
-        "answer": "Strom zahlen Sie aus dem Regelbedarf.",
-        "evidence": [
+        "sentences": [
             {
+                "text": STROM_ANSWER,
+                "de": STROM_ANSWER,
                 "source": "SGB II § 20 Abs. 1",
                 "quote": "Haushaltsenergie ohne die auf die Heizung entfallenden Anteile",
             }
@@ -58,7 +61,7 @@ def answered() -> dict[str, object]:
 
 @pytest.fixture
 def checked() -> dict[str, object]:
-    return {"sentences": []}
+    return {"covered": [True]}
 
 
 @pytest.fixture

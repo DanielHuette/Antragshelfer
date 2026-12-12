@@ -79,8 +79,7 @@ def test_individual_case_is_never_stored_or_looked_up(build, store, query_reply)
     individual = {**query_reply, "case": "individual"}
     case = {
         "status": "individual_case",
-        "answer": "Das prüft Ihr Jobcenter.",
-        "evidence": [],
+        "sentences": [{"text": "Das prüft Ihr Jobcenter.", "de": "Das prüft Ihr Jobcenter."}],
         "confident": True,
     }
     _, assistant = build({"haiku": [individual], "gemini_flash": [case]})
@@ -97,12 +96,12 @@ def test_doubtful_answer_is_not_stored(build, store, answered, query_reply, chec
 
 
 def test_answer_with_removed_sentence_is_not_stored(build, store, answered, query_reply) -> None:
-    longer = {**answered, "answer": f"{answered['answer']} Das Amt zahlt jede Stromrechnung."}
-    sentence = {"sentence": "Das Amt zahlt jede Stromrechnung.", "source": None, "quote": None}
-    unbacked = {"sentences": [{**sentence, "search": ""}]}
+    extra = "Das Amt zahlt jede Stromrechnung."
+    longer = {**answered, "sentences": [*answered["sentences"], {"text": extra, "de": extra}]}
+    unbacked = {"covered": [True, False]}
     _, assistant = build({"haiku": [query_reply, unbacked], "gemini_flash": [longer]}, second=None)
     result = assistant.ask("Was ist mit Strom?")
-    assert result.answer == answered["answer"]
+    assert result.answer == "Strom zahlen Sie aus dem Regelbedarf."
     assert store.core_questions() == []
 
 
@@ -113,7 +112,7 @@ def test_stored_answer_with_unknown_source_is_answered_anew(
     store.add(query_reply["core"], "de", "Alt.", unknown)
     _, assistant = build({"haiku": [query_reply, MATCH, checked], "gemini_flash": [answered]})
     result = assistant.ask("Was ist mit Strom?")
-    assert result.answer == answered["answer"]
+    assert result.answer == "Strom zahlen Sie aus dem Regelbedarf."
     assert ("memory", NOT_RECALLED) in [(step.model, step.status) for step in result.steps]
     assert result.cost_usd == Decimal("0.004")
 

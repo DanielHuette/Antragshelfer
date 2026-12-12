@@ -50,8 +50,6 @@ ANSWER_MAX_TOKENS = 2500
 VERIFY_MAX_TOKENS = 3000
 VERIFY_TASK = "verify"
 MEMORY_MAX_TOKENS = 2500
-EXTRA_SEARCH_LIMIT = 6
-SPACES = re.compile(r"\s+")
 MIN_QUOTE_CHARS = 20
 LANGUAGE_CODE = re.compile(r"[a-z]{2}")
 DEFAULT_LANGUAGE = "de"
@@ -83,17 +81,15 @@ class Evidence:
 
 
 @dataclass(frozen=True, slots=True)
-class Check:
-    sentence: str
+class Sentence:
+    text: str
+    german: str
     evidence: Evidence | None
-    search: str
 
 
 @dataclass(frozen=True, slots=True)
 class Verification:
-    evidence: tuple[Evidence, ...]
     unbacked: tuple[str, ...]
-    passages: tuple[Passage, ...]
     cost_usd: Decimal
     latency_ms: float
 
@@ -101,9 +97,19 @@ class Verification:
 @dataclass(frozen=True, slots=True)
 class Draft:
     status: str
-    answer: str
-    evidence: tuple[Evidence, ...]
+    sentences: tuple[Sentence, ...]
     confident: bool
+
+    @property
+    def answer(self) -> str:
+        return " ".join(sentence.text for sentence in self.sentences)
+
+    @property
+    def evidence(self) -> tuple[Evidence, ...]:
+        return tuple(dict.fromkeys(s.evidence for s in self.sentences if s.evidence is not None))
+
+    def without(self, texts: Sequence[str]) -> str:
+        return " ".join(s.text for s in self.sentences if s.text not in texts)
 
 
 @dataclass(frozen=True, slots=True)
@@ -161,50 +167,39 @@ def query_from_payload(payload: dict[str, Any]) -> Query:
     return Query(language, searches_text, case == INDIVIDUAL, core)
 
 
+def _sentence(item: object) -> Sentence:
+    if not isinstance(item, dict):
+        raise ResponseFormatError("every sentence entry must be an object")
+    text, german = _text(item, "text"), _text(item, "de")
+    if not text or not german:
+        raise ResponseFormatError("every sentence needs its text and its German version")
+    source, quote = item.get("source"), item.get("quote")
+    if isinstance(source, str) and isinstance(quote, str) and source.strip() and quote.strip():
+        source = source.strip().removeprefix("[").removesuffix("]").strip()
+        return Sentence(text, german, Evidence(source, quote.strip()))
+    return Sentence(text, german, None)
+
+
 def draft_from_payload(payload: dict[str, Any]) -> Draft:
     status = _text(payload, "status")
     if status not in STATUSES:
         raise ResponseFormatError(f"status must be one of {sorted(STATUSES)}, got {status!r}")
-    answer = _text(payload, "answer")
-    if not answer:
-        raise ResponseFormatError("answer must not be empty")
     confident = payload.get("confident")
     if not isinstance(confident, bool):
         raise ResponseFormatError(f"confident must be true or false, got {confident!r}")
-    raw_evidence = payload.get("evidence", [])
-    if not isinstance(raw_evidence, list):
-        raise ResponseFormatError("evidence must be a list")
-    evidence = []
-    for item in raw_evidence:
-        if not isinstance(item, dict):
-            raise ResponseFormatError("every evidence entry must be an object")
-        source = _text(item, "source").removeprefix("[").removesuffix("]").strip()
-        evidence.append(Evidence(source, _text(item, "quote")))
-    return Draft(status, answer, tuple(evidence), confident)
-
-
-def checks_from_payload(payload: dict[str, Any]) -> list[Check]:
     raw = payload.get("sentences")
-    if not isinstance(raw, list):
-        raise ResponseFormatError(f"sentences must be a list, got {raw!r}")
-    checks = []
-    for item in raw:
-        if not isinstance(item, dict):
-            raise ResponseFormatError("every sentence entry must be an object")
-        sentence = _text(item, "sentence")
-        source, quote = item.get("source"), item.get("quote")
-        evidence = None
-        if isinstance(source, str) and isinstance(quote, str) and source and quote:
-            evidence = Evidence(source.removeprefix("[").removesuffix("]").strip(), quote)
-        search = item.get("search")
-        checks.append(Check(sentence, evidence, search.strip() if isinstance(search, str) else ""))
-    return checks
+    if not isinstance(raw, list) or not raw:
+        raise ResponseFormatError("sentences must be a non-empty list")
+    return Draft(status, tuple(_sentence(item) for item in raw), confident)
 
 
-def without_sentences(answer: str, sentences: Sequence[str]) -> str:
-    for sentence in sentences:
-        answer = answer.replace(sentence, " ")
-    return SPACES.sub(" ", answer).strip()
+def coverage_from_payload(payload: dict[str, Any], expected: int) -> list[bool]:
+    covered = payload.get("covered")
+    if not isinstance(covered, list) or not all(isinstance(item, bool) for item in covered):
+        raise ResponseFormatError(f"covered must be a list of true or false, got {covered!r}")
+    if len(covered) != expected:
+        raise ResponseFormatError(f"covered has {len(covered)} entries for {expected} sentences")
+    return covered
 
 
 def quote_key(text: str) -> str:
@@ -392,16 +387,14 @@ class Helper:
                 step = Step(spec.key, UNAVAILABLE, (str(error),), Decimal(0), 0.0, True, False)
             steps.append(step)
             unbacked = () if verification is None else verification.unbacked
-            if verification is not None and draft is not None:
-                known.update((passage.id, passage) for passage in verification.passages)
-                draft = Draft(draft.status, draft.answer, verification.evidence, draft.confident)
             if not needs_second_model(
                 draft, [*problems, *unbacked], on_doubt=self._escalate_on_doubt
             ):
                 break
         cost = sum((step.cost_usd for step in steps), Decimal(0))
         latency = sum(step.latency_ms for step in steps)
-        answer = "" if draft is None else without_sentences(draft.answer, unbacked)
+        lead_dropped = draft is not None and draft.sentences[0].text in unbacked
+        answer = "" if draft is None or lead_dropped else draft.without(unbacked)
         if draft is None or problems or not answer:
             return Result(
                 NOT_COVERED,
@@ -413,63 +406,30 @@ class Helper:
                 latency,
             )
         citations = tuple(
-            Citation(known[item.source], item.quote)
-            for item in draft.evidence
-            if quote_problem(item, known) is None
+            Citation(known[s.evidence.source], s.evidence.quote)
+            for s in draft.sentences
+            if s.evidence is not None
+            and s.text not in unbacked
+            and quote_problem(s.evidence, known) is None
         )
         return Result(draft.status, answer, query.language, citations, tuple(steps), cost, latency)
 
     def verify(self, draft: Draft, passages: Sequence[Passage]) -> Verification:
         known = {passage.id: passage for passage in passages}
-        checks, cost, latency = self._checks(draft.answer, passages)
-        evidence = list(draft.evidence)
-        open_checks = []
-        for check in checks:
-            if check.evidence is not None and quote_problem(check.evidence, known) is None:
-                evidence.append(check.evidence)
-            else:
-                open_checks.append(check)
-        extra: list[Passage] = []
-        searches = [check.search for check in open_checks if check.search]
-        if open_checks and searches:
-            extra = [
-                passage
-                for passage in self._index.search_many(searches, EXTRA_SEARCH_LIMIT)
-                if passage.id not in known
-            ]
-            text = " ".join(check.sentence for check in open_checks)
-            second, more_cost, more_latency = self._checks(text, [*passages, *extra])
-            cost += more_cost
-            latency += more_latency
-            known.update((passage.id, passage) for passage in extra)
-            backed = {
-                check.sentence
-                for check in second
-                if check.evidence is not None and quote_problem(check.evidence, known) is None
-            }
-            evidence += [
-                check.evidence
-                for check in second
-                if check.sentence in backed and check.evidence is not None
-            ]
-            open_checks = [check for check in open_checks if check.sentence not in backed]
-        unique = tuple(dict.fromkeys(evidence))
-        used = {item.source for item in unique}
-        return Verification(
-            unique,
-            tuple(check.sentence for check in open_checks),
-            tuple(passage for passage in extra if passage.id in used),
-            cost,
-            latency,
-        )
-
-    def _checks(
-        self, answer: str, passages: Sequence[Passage]
-    ) -> tuple[list[Check], Decimal, float]:
+        pairs = [
+            (s.german, None if s.evidence is None else s.evidence.quote) for s in draft.sentences
+        ]
         reply = self._gateway.ask(
-            VERIFY_TASK, HAIKU, VERIFY_SYSTEM, verify_prompt(answer, passages), VERIFY_MAX_TOKENS
+            VERIFY_TASK, HAIKU, VERIFY_SYSTEM, verify_prompt(pairs), VERIFY_MAX_TOKENS
         )
-        return checks_from_payload(reply.payload), reply.cost_usd, reply.latency_ms
+        covered = coverage_from_payload(reply.payload, len(draft.sentences))
+        unbacked = tuple(
+            sentence.text
+            for sentence, backed in zip(draft.sentences, covered, strict=True)
+            if not backed
+            or (sentence.evidence is not None and quote_problem(sentence.evidence, known))
+        )
+        return Verification(unbacked, reply.cost_usd, reply.latency_ms)
 
     def _draft(
         self,
@@ -499,9 +459,6 @@ class Helper:
             else:
                 cost += verification.cost_usd
                 latency += verification.latency_ms
-                problems += [
-                    sentence for sentence in verification.unbacked if sentence not in draft.answer
-                ]
         unbacked = () if verification is None else verification.unbacked
         notes = [*problems, *(f"unbacked: {sentence}" for sentence in unbacked)]
         step = Step(

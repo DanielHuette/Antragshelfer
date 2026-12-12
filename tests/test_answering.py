@@ -11,13 +11,13 @@ from antragshelfer.answering import (
     Evidence,
     Helper,
     Query,
+    Sentence,
     abstain_message,
     draft_from_payload,
     evidence_problems,
     language_problems,
     needs_second_model,
     query_from_payload,
-    without_sentences,
 )
 from antragshelfer.errors import ProviderError, ResponseFormatError
 from antragshelfer.models import Reply
@@ -78,11 +78,12 @@ def test_draft_from_payload_reads_everything(answered: dict[str, object]) -> Non
     "change",
     [
         {"status": "maybe"},
-        {"answer": ""},
         {"confident": "yes"},
-        {"evidence": "SGB II"},
-        {"evidence": ["SGB II"]},
-        {"evidence": [{"source": "x"}]},
+        {"sentences": []},
+        {"sentences": "Strom."},
+        {"sentences": ["Strom."]},
+        {"sentences": [{"text": "Strom."}]},
+        {"sentences": [{"text": "", "de": "Strom."}]},
     ],
 )
 def test_draft_from_payload_rejects_bad_fields(
@@ -93,7 +94,11 @@ def test_draft_from_payload_rejects_bad_fields(
 
 
 def _draft(source: str, quote: str, status: str = ANSWERED) -> Draft:
-    return Draft(status, "Antwort", (Evidence(source, quote),), True)
+    return Draft(status, (Sentence("Antwort", "Antwort", Evidence(source, quote)),), True)
+
+
+def _plain(status: str, confident: bool = True, text: str = "a") -> Draft:
+    return Draft(status, (Sentence(text, text, None),), confident)
 
 
 def test_evidence_problems_accepts_a_verbatim_quote(passages) -> None:
@@ -126,21 +131,20 @@ def test_evidence_problems_quote_length_limit(passages) -> None:
 
 
 def test_evidence_problems_requires_evidence_for_answers(passages) -> None:
-    draft = Draft(ANSWERED, "Antwort", (), True)
-    assert evidence_problems(draft, passages) == ["answer without evidence"]
-    assert evidence_problems(Draft(NOT_COVERED, "Nein", (), True), passages) == []
+    assert evidence_problems(_plain(ANSWERED), passages) == ["answer without evidence"]
+    assert evidence_problems(_plain(NOT_COVERED), passages) == []
 
 
 @pytest.mark.parametrize(
     ("draft", "problems", "expected"),
     [
         (None, [], True),
-        (Draft(ANSWERED, "a", (), True), [], False),
-        (Draft(ANSWERED, "a", (), True), ["x"], True),
-        (Draft(ANSWERED, "a", (), False), [], True),
-        (Draft(NOT_COVERED, "a", (), False), [], True),
-        (Draft(INDIVIDUAL_CASE, "a", (), False), [], False),
-        (Draft(INDIVIDUAL_CASE, "a", (), True), ["x"], True),
+        (_plain(ANSWERED), [], False),
+        (_plain(ANSWERED), ["x"], True),
+        (_plain(ANSWERED, False), [], True),
+        (_plain(NOT_COVERED, False), [], True),
+        (_plain(INDIVIDUAL_CASE, False), [], False),
+        (_plain(INDIVIDUAL_CASE), ["x"], True),
     ],
 )
 def test_needs_second_model(draft, problems, expected) -> None:
@@ -170,7 +174,8 @@ def test_helper_stops_after_a_backed_first_answer(
 def test_helper_asks_the_second_model_when_a_quote_is_wrong(
     scripted, passages, answered, query_reply, checked
 ) -> None:
-    wrong = {**answered, "evidence": [{"source": "SGB II § 20 Abs. 1", "quote": "erfunden " * 4}]}
+    sentence = {"text": "Strom.", "de": "Strom.", "source": "SGB II § 20 Abs. 1"}
+    wrong = {**answered, "sentences": [{**sentence, "quote": "erfunden " * 4}]}
     gateway = scripted(
         {"haiku": [query_reply, checked], "gemini_flash": [wrong], "sonnet": [answered]}
     )
@@ -182,7 +187,7 @@ def test_helper_asks_the_second_model_when_a_quote_is_wrong(
 def test_helper_abstains_when_no_model_can_back_its_answer(
     scripted, passages, answered, query_reply
 ) -> None:
-    wrong = {**answered, "evidence": []}
+    wrong = {**answered, "sentences": [{"text": "Strom.", "de": "Strom."}]}
     gateway = scripted({"haiku": [query_reply], "gemini_flash": [wrong], "sonnet": ["kein JSON"]})
     result = Helper(gateway, SearchIndex(passages)).ask("Was ist mit Strom?")
     assert result.status == NOT_COVERED
@@ -195,8 +200,7 @@ def test_helper_keeps_an_individual_case_from_the_first_model(
 ) -> None:
     case = {
         "status": INDIVIDUAL_CASE,
-        "answer": "Fragen Sie Ihr Jobcenter.",
-        "evidence": [],
+        "sentences": [{"text": "Fragen Sie Ihr Jobcenter.", "de": "Fragen Sie Ihr Jobcenter."}],
         "confident": False,
     }
     gateway = scripted({"haiku": [query_reply], "gemini_flash": [case]})
@@ -208,7 +212,11 @@ def test_helper_keeps_an_individual_case_from_the_first_model(
 def test_helper_lets_the_second_model_check_a_not_covered_draft(
     scripted, passages, query_reply
 ) -> None:
-    gap = {"status": NOT_COVERED, "answer": "Weiß ich nicht.", "evidence": [], "confident": True}
+    gap = {
+        "status": NOT_COVERED,
+        "sentences": [{"text": "Weiß ich nicht.", "de": "Weiß ich nicht."}],
+        "confident": True,
+    }
     gateway = scripted({"haiku": [query_reply], "gemini_flash": [gap], "sonnet": [gap]})
     result = Helper(gateway, SearchIndex(passages)).ask("Was gilt?")
     assert result.status == NOT_COVERED
@@ -218,8 +226,7 @@ def test_helper_lets_the_second_model_check_a_not_covered_draft(
 def test_helper_keeps_a_referral_when_doubt_is_ignored(scripted, passages, query_reply) -> None:
     case = {
         "status": NOT_COVERED,
-        "answer": "Fragen Sie Ihr Jobcenter.",
-        "evidence": [],
+        "sentences": [{"text": "Fragen Sie Ihr Jobcenter.", "de": "Fragen Sie Ihr Jobcenter."}],
         "confident": True,
     }
     gateway = scripted({"haiku": [query_reply], "gemini_flash": [case]})
@@ -239,7 +246,7 @@ def test_helper_without_second_model_abstains_on_doubt(
 
 
 def test_needs_second_model_can_ignore_doubt() -> None:
-    doubtful = Draft(ANSWERED, "a", (), False)
+    doubtful = _plain(ANSWERED, False)
     assert needs_second_model(doubtful, [], on_doubt=False) is False
     assert needs_second_model(doubtful, ["x"], on_doubt=False) is True
 
@@ -254,17 +261,28 @@ def test_helper_can_keep_doubtful_backed_answers(scripted, passages, answered, c
 
 
 def test_draft_from_payload_strips_brackets_around_sources(answered) -> None:
-    payload = {**answered, "evidence": [{"source": "[SGB II § 20 Abs. 1]", "quote": "q"}]}
-    assert draft_from_payload(payload).evidence[0].source == "SGB II § 20 Abs. 1"
+    sentence = {"text": "a", "de": "a", "source": "[SGB II § 20 Abs. 1]", "quote": "q"}
+    assert draft_from_payload({**answered, "sentences": [sentence]}).evidence[0].source == (
+        "SGB II § 20 Abs. 1"
+    )
 
 
 def test_helper_shows_only_checked_quotes_beside_a_referral(scripted, passages) -> None:
     case = {
         "status": INDIVIDUAL_CASE,
-        "answer": "Das hängt von Ihrem Fall ab.",
-        "evidence": [
-            {"source": "SGB II § 99", "quote": "eine Regel, die es nicht gibt, gar nicht"},
-            {"source": "SGB II § 20 Abs. 1", "quote": "Haushaltsenergie ohne die auf die Heizung"},
+        "sentences": [
+            {
+                "text": "Das hängt von Ihrem Fall ab.",
+                "de": "Das hängt von Ihrem Fall ab.",
+                "source": "SGB II § 99",
+                "quote": "eine Regel, die es nicht gibt, gar nicht",
+            },
+            {
+                "text": "Strom gehört zum Regelbedarf.",
+                "de": "Strom gehört zum Regelbedarf.",
+                "source": "SGB II § 20 Abs. 1",
+                "quote": "Haushaltsenergie ohne die auf die Heizung",
+            },
         ],
         "confident": True,
     }
@@ -305,29 +323,25 @@ def test_individual_flag_reaches_the_answer_prompt(passages) -> None:
     ],
 )
 def test_answer_in_german_to_a_foreign_question_is_a_problem(answer, language, expected) -> None:
-    draft = Draft(ANSWERED, answer, (), True)
-    assert bool(language_problems(draft, language)) is expected
+    assert bool(language_problems(_plain(ANSWERED, text=answer), language)) is expected
 
 
 def test_german_answer_to_a_turkish_question_goes_to_the_second_model(
     scripted, passages, query_reply, checked
 ) -> None:
-    german = {
-        "status": ANSWERED,
-        "answer": "Ja, die Kosten für Unterkunft und Heizung werden übernommen, wenn sie passen.",
-        "evidence": [
-            {
-                "source": "BA: Wohnen und Miete – Wohnen zur Miete",
-                "quote": "übernimmt Ihr Jobcenter die Kosten für Unterkunft und Heizung",
-            }
-        ],
-        "confident": True,
+    sentence = {
+        "text": "Ja, die Kosten für Unterkunft und Heizung werden übernommen, wenn sie passen.",
+        "de": "Ja, die Kosten für Unterkunft und Heizung werden übernommen, wenn sie passen.",
+        "source": "BA: Wohnen und Miete – Wohnen zur Miete",
+        "quote": "übernimmt Ihr Jobcenter die Kosten für Unterkunft und Heizung",
     }
-    turkish = {**german, "answer": "Evet, Jobcenter konut ve ısınma masraflarını üstlenir."}
+    german = {"status": ANSWERED, "sentences": [sentence], "confident": True}
+    turkish_text = "Evet, Jobcenter konut ve ısınma masraflarını üstlenir."
+    turkish = {**german, "sentences": [{**sentence, "text": turkish_text}]}
     query = {**query_reply, "language": "tr", "searches": ["Unterkunft Heizung"]}
     gateway = scripted({"haiku": [query, checked], "gemini_flash": [german], "sonnet": [turkish]})
     result = Helper(gateway, SearchIndex(passages)).ask("Kirayı kim öder?")
-    assert result.answer == turkish["answer"]
+    assert result.answer == turkish_text
 
 
 class _FailingFirstModel:
@@ -340,7 +354,7 @@ class _FailingFirstModel:
         if spec.key == "gemini_flash":
             raise ProviderError("status 429 from openrouter")
         if task == "verify":
-            return Reply('{"sentences": []}', 1, 1, Decimal("0.001"), 1.0)
+            return Reply('{"covered": [true]}', 1, 1, Decimal("0.001"), 1.0)
         return Reply(json.dumps(self._second, ensure_ascii=False), 1, 1, Decimal("0.001"), 1.0)
 
 
@@ -363,103 +377,101 @@ def test_unreachable_last_model_raises(passages) -> None:
         helper.answer("Strom?", Query("de", ("Strom",)), passages)
 
 
-TWO_SENTENCES = "Strom zahlen Sie aus dem Regelbedarf. Die Miete übernimmt das Jobcenter."
+ENERGY = "Strom zahlen Sie aus dem Regelbedarf."
+RENT = "Die Miete übernimmt das Jobcenter."
 ENERGY_QUOTE = "Haushaltsenergie ohne die auf die Heizung entfallenden Anteile"
 RENT_SOURCE = "BA: Wohnen und Miete – Wohnen zur Miete"
 RENT_QUOTE = "übernimmt Ihr Jobcenter die Kosten für Unterkunft und Heizung"
 
 
-def _two_sentence_answer() -> dict[str, object]:
-    evidence = [{"source": "SGB II § 20 Abs. 1", "quote": ENERGY_QUOTE}]
-    return {"status": ANSWERED, "answer": TWO_SENTENCES, "evidence": evidence, "confident": True}
+def _two_sentence_answer(rent_quote: str | None = RENT_QUOTE) -> dict[str, object]:
+    energy = {"text": ENERGY, "de": ENERGY, "source": "SGB II § 20 Abs. 1", "quote": ENERGY_QUOTE}
+    rent = {"text": RENT, "de": RENT, "source": RENT_SOURCE, "quote": rent_quote}
+    return {"status": ANSWERED, "sentences": [energy, rent], "confident": True}
 
 
-def _first_check() -> dict[str, object]:
-    return {
-        "sentences": [
-            {
-                "sentence": "Strom zahlen Sie aus dem Regelbedarf.",
-                "source": "SGB II § 20 Abs. 1",
-                "quote": ENERGY_QUOTE,
-                "search": None,
-            },
-            {
-                "sentence": "Die Miete übernimmt das Jobcenter.",
-                "source": None,
-                "quote": None,
-                "search": "Unterkunft Heizung Miete",
-            },
-        ]
-    }
-
-
-def _second_check(backed: bool) -> dict[str, object]:
-    entry = {"sentence": "Die Miete übernimmt das Jobcenter.", "search": None}
-    entry |= (
-        {"source": RENT_SOURCE, "quote": RENT_QUOTE} if backed else {"source": None, "quote": None}
-    )
-    return {"sentences": [entry]}
-
-
-def test_unbacked_sentence_keeps_its_place_when_another_source_backs_it(scripted, passages) -> None:
+def test_two_covered_sentences_stay_with_both_sources(scripted, passages) -> None:
     gateway = scripted(
-        {"gemini_flash": [_two_sentence_answer()], "haiku": [_first_check(), _second_check(True)]}
+        {"gemini_flash": [_two_sentence_answer()], "haiku": [{"covered": [True, True]}]}
     )
-    energy = [passage for passage in passages if passage.id == "SGB II § 20 Abs. 1"]
-    result = Helper(gateway, SearchIndex(passages)).answer(
-        "Strom und Miete?", Query("de", ("Strom",)), energy
+    result = Helper(gateway, SearchIndex(passages), second=None).answer(
+        "Strom und Miete?", Query("de", ("Strom",)), passages
     )
-    assert (result.status, result.answer) == (ANSWERED, TWO_SENTENCES)
+    assert (result.status, result.answer) == (ANSWERED, f"{ENERGY} {RENT}")
     assert [c.passage.id for c in result.citations] == ["SGB II § 20 Abs. 1", RENT_SOURCE]
-    assert ("answer", "sonnet") not in gateway.calls
 
 
-def test_sentence_no_source_backs_goes_to_the_second_model(
-    scripted, passages, answered, checked
-) -> None:
+def test_the_check_sees_each_german_sentence_beside_its_own_quote(passages) -> None:
+    prompts: list[str] = []
+
+    class Recording:
+        def ask(self, task: str, spec, system: str, user: str, max_tokens: int) -> Reply:
+            prompts.append(user)
+            text = '{"covered": [true, true]}' if task == "verify" else ""
+            if task == "answer":
+                arabic = _two_sentence_answer()
+                arabic["sentences"][0]["text"] = "الكهرباء من الاحتياج الأساسي."
+                arabic["sentences"][1]["text"] = "يتحمل مركز العمل الإيجار."
+                text = json.dumps(arabic, ensure_ascii=False)
+            return Reply(text, 1, 1, Decimal("0.001"), 1.0)
+
+    helper = Helper(Recording(), SearchIndex(passages), second=None)
+    helper.answer("Strom?", Query("ar", ("Strom",)), passages)
+    assert f"1. Satz: {ENERGY}\nZitat: {ENERGY_QUOTE}" in prompts[-1]
+    assert f"2. Satz: {RENT}" in prompts[-1]
+    assert "الكهرباء" not in prompts[-1]
+
+
+def test_uncovered_later_sentence_is_dropped(scripted, passages) -> None:
     gateway = scripted(
-        {
-            "gemini_flash": [_two_sentence_answer()],
-            "haiku": [_first_check(), _second_check(False), checked],
-            "sonnet": [answered],
-        }
+        {"gemini_flash": [_two_sentence_answer()], "haiku": [{"covered": [True, False]}]}
     )
-    energy = [passage for passage in passages if passage.id == "SGB II § 20 Abs. 1"]
-    result = Helper(gateway, SearchIndex(passages)).answer(
-        "Strom und Miete?", Query("de", ("Strom",)), energy
-    )
-    assert result.answer == answered["answer"]
-    assert gateway.calls[-2:] == [("answer", "sonnet"), ("verify", "haiku")]
-
-
-def test_last_model_loses_only_the_sentence_no_source_backs(scripted, passages) -> None:
-    gateway = scripted(
-        {"gemini_flash": [_two_sentence_answer()], "haiku": [_first_check(), _second_check(False)]}
-    )
-    energy = [passage for passage in passages if passage.id == "SGB II § 20 Abs. 1"]
     helper = Helper(gateway, SearchIndex(passages), second=None)
-    result = helper.answer("Strom und Miete?", Query("de", ("Strom",)), energy)
-    assert (result.status, result.answer) == (ANSWERED, "Strom zahlen Sie aus dem Regelbedarf.")
+    result = helper.answer("Strom und Miete?", Query("de", ("Strom",)), passages)
+    assert (result.status, result.answer) == (ANSWERED, ENERGY)
+    assert [c.passage.id for c in result.citations] == ["SGB II § 20 Abs. 1"]
     assert result.steps[-1].escalate is True
 
 
-def test_unreadable_check_means_no_answer(scripted, passages, answered) -> None:
-    gateway = scripted({"gemini_flash": [answered], "haiku": ["kein JSON"]})
+def test_uncovered_first_sentence_means_no_answer(scripted, passages) -> None:
+    gateway = scripted(
+        {"gemini_flash": [_two_sentence_answer()], "haiku": [{"covered": [False, True]}]}
+    )
     helper = Helper(gateway, SearchIndex(passages), second=None)
-    result = helper.answer("Strom?", Query("de", ("Strom",)), passages)
+    result = helper.answer("Strom und Miete?", Query("de", ("Strom",)), passages)
+    assert (result.status, result.answer) == (NOT_COVERED, abstain_message("de"))
+
+
+def test_quote_that_is_not_in_its_source_means_no_answer(scripted, passages) -> None:
+    draft = _two_sentence_answer()
+    draft["sentences"][1]["source"] = "SGB II § 20 Abs. 1"
+    gateway = scripted({"gemini_flash": [draft], "haiku": [{"covered": [True, True]}]})
+    helper = Helper(gateway, SearchIndex(passages), second=None)
+    result = helper.answer("Strom und Miete?", Query("de", ("Strom",)), passages)
     assert result.status == NOT_COVERED
 
 
-@pytest.mark.parametrize(
-    ("answer", "sentences", "expected"),
-    [
-        ("Eins. Zwei. Drei.", ["Zwei."], "Eins. Drei."),
-        ("Eins. Zwei.", [], "Eins. Zwei."),
-        ("Eins.", ["Eins."], ""),
-    ],
-)
-def test_without_sentences(answer, sentences, expected) -> None:
-    assert without_sentences(answer, sentences) == expected
+def test_uncovered_sentence_goes_to_the_second_model(scripted, passages, answered, checked) -> None:
+    gateway = scripted(
+        {
+            "gemini_flash": [_two_sentence_answer()],
+            "haiku": [{"covered": [True, False]}, checked],
+            "sonnet": [answered],
+        }
+    )
+    result = Helper(gateway, SearchIndex(passages)).answer(
+        "Strom und Miete?", Query("de", ("Strom",)), passages
+    )
+    assert result.answer == ENERGY
+    assert gateway.calls[-2:] == [("answer", "sonnet"), ("verify", "haiku")]
+
+
+@pytest.mark.parametrize("reply", ["kein JSON", {"covered": [True, True, True]}, {"covered": "ja"}])
+def test_unreadable_check_means_no_answer(scripted, passages, answered, reply) -> None:
+    gateway = scripted({"gemini_flash": [answered], "haiku": [reply]})
+    helper = Helper(gateway, SearchIndex(passages), second=None)
+    result = helper.answer("Strom?", Query("de", ("Strom",)), passages)
+    assert result.status == NOT_COVERED
 
 
 def _ba(number: int) -> Passage:
