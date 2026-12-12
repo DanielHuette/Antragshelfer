@@ -14,10 +14,11 @@ Entscheide außerdem, ob die Frage eine Einzelfallfrage ist ("individual"): Sie 
 Zahlen oder eine konkrete Entscheidung aus dem eigenen Fall (einen Betrag, eine Miete, eine \
 Wohnungsgröße, ein Alter, einen Bescheid, eine Kürzung, einen abgelehnten Widerspruch) und will \
 wissen, was daraus genau für die Person folgt: wie viel sie bekommt, ob ihr Betrag angemessen \
-ist oder eingesetzt werden muss, ob eine Entscheidung rechtmäßig ist, ob sie zahlen muss oder \
-Erfolg hätte. Alle anderen Fragen sind allgemein ("general"), auch wenn sie in Ich-Form gestellt \
-sind oder die eigene Lage beschreiben, zum Beispiel „Ich ziehe zu meinem Partner. Ändert sich \
-etwas?“ oder „Ich habe geerbt. Muss ich das melden?“.
+ist oder eingesetzt werden muss, ob eine Entscheidung rechtmäßig ist, ob sie zahlen muss, ob \
+das Jobcenter für sie oder einen Angehörigen mit dieser Angabe etwas bezahlt oder übernimmt \
+oder ob sie Erfolg hätte. Alle anderen Fragen sind allgemein ("general"), auch wenn sie in \
+Ich-Form gestellt sind oder die eigene Lage beschreiben, zum Beispiel „Ich ziehe zu meinem \
+Partner. Ändert sich etwas?“ oder „Ich habe geerbt. Muss ich das melden?“.
 Schreibe schließlich die Kernfrage: die Frage als kurze, vollständige deutsche Frage in \
 Standardsprache. Sie muss ohne das bisherige Gespräch verständlich sein. Bezieht sich die Frage \
 auf das Gespräch (zum Beispiel „Und was ist mit Kindern?“), setze den Bezug ausdrücklich ein. \
