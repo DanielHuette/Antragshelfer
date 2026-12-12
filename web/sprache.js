@@ -1,8 +1,9 @@
 const PAGE_TEXT = {
   de: {
     name: 'Deutsch', modus1: 'Fragen stellen', modus1_kurz: 'Fragen', modus2: 'Antrag ausfüllen', modus2_kurz: 'Antrag', menue: 'Menü',
-    startseite: 'Startseite', so_gehts: 'So geht’s', hinweise: 'Datenschutz &amp; Hinweise', entwickler: 'Für Entwickler', impressum: 'Impressum', projekte: 'Alle Projekte',
+    startseite: 'Startseite', so_gehts: 'So geht’s', hinweise: 'Datenschutz &amp; Hinweise', entwickler: 'Qualität &amp; Technik', impressum: 'Impressum', projekte: 'Alle Projekte',
     leiste_start: 'Start', leiste_wichtig: 'Wichtig',
+    marke_name: "Mehrsprachiger Antragshelfer <small>(inoffiziell)</small>", tour_sprache: "Wählen Sie hier Ihre Sprache. Die ganze Seite wechselt mit.", tour_fragen: "Modus 1: Stellen Sie Ihre Frage. Die Antwort kommt mit der Stelle aus Gesetz oder Merkblatt.", tour_antrag: "Modus 2: Ihre Begleiterin führt Sie Frage für Frage durch das echte Antragsformular.", tour_menue: "Im Menü finden Sie Datenschutz, Hinweise und das Impressum.", tour_weiter: "Weiter", tour_fertig: "Los geht’s", tour_ueberspringen: "Überspringen", tour_von: "von", tour_erneut: "Einführung erneut zeigen", app_installieren: "App herunterladen", app_hinweis: "Öffnen Sie im Browser das Menü (drei Punkte) und wählen Sie „App installieren“ oder „Zum Startbildschirm hinzufügen“.", farbe_wahl: "Farbe wählen", app_ios: "Tippen Sie unten auf „Teilen“ und dann auf „Zum Home-Bildschirm“.", app_ok: "Verstanden",
     vorzeile: 'Inoffizielle Hilfe zum Grundsicherungsgeld',
     h1: 'Fragen und Anträge zum Grundsicherungsgeld – <u>Schritt für Schritt</u>, in Ihrer Sprache.',
     unter: 'Stellen Sie einfach Ihre Frage, oder lassen Sie sich durch die <u>echten Antragsformulare</u> führen. Alles stützt sich auf amtliche Texte.',
@@ -52,8 +53,9 @@ const PAGE_TEXT = {
   },
   en: {
     name: 'English', modus1: 'Ask questions', modus1_kurz: 'Ask', modus2: 'Fill in a form', modus2_kurz: 'Form', menue: 'Menu',
-    startseite: 'Home', so_gehts: 'How it works', hinweise: 'Privacy &amp; notes', entwickler: 'For developers', impressum: 'Legal notice', projekte: 'All projects',
+    startseite: 'Home', so_gehts: 'How it works', hinweise: 'Privacy &amp; notes', entwickler: 'Quality &amp; technology', impressum: 'Legal notice', projekte: 'All projects',
     leiste_start: 'Start', leiste_wichtig: 'Important',
+    marke_name: "Multilingual application helper <small>(unofficial)</small>", tour_sprache: "Choose your language here. The whole page switches with it.", tour_fragen: "Mode 1: Ask your question. The answer comes with the passage from the law or leaflet.", tour_antrag: "Mode 2: Your guide takes you question by question through the real application form.", tour_menue: "In the menu you find privacy, notes and the legal notice.", tour_weiter: "Next", tour_fertig: "Let’s go", tour_ueberspringen: "Skip", tour_von: "of", tour_erneut: "Show the introduction again", app_installieren: "Get the app", app_hinweis: "Open the browser menu (three dots) and choose “Install app” or “Add to Home screen”.", farbe_wahl: "Choose colour", app_ios: "Tap “Share” at the bottom, then “Add to Home Screen”.", app_ok: "Got it",
     vorzeile: 'Unofficial help with Grundsicherungsgeld (basic income support)',
     h1: 'Questions and applications for Grundsicherungsgeld – <u>step by step</u>, in your language.',
     unter: 'Just ask your question, or let us guide you through the <u>real application forms</u>. Everything is based on official texts.',
@@ -103,8 +105,9 @@ const PAGE_TEXT = {
   },
   uk: {
     name: 'Українська', modus1: 'Поставити питання', modus1_kurz: 'Питання', modus2: 'Заповнити заяву', modus2_kurz: 'Заява', menue: 'Меню',
-    startseite: 'Головна', so_gehts: 'Як це працює', hinweise: 'Захист даних і примітки', entwickler: 'Для розробників', impressum: 'Вихідні дані', projekte: 'Усі проєкти',
+    startseite: 'Головна', so_gehts: 'Як це працює', hinweise: 'Захист даних і примітки', entwickler: 'Якість і техніка', impressum: 'Вихідні дані', projekte: 'Усі проєкти',
     leiste_start: 'Початок', leiste_wichtig: 'Важливо',
+    marke_name: "Багатомовний помічник із заяв <small>(неофіційний)</small>", tour_sprache: "Оберіть тут свою мову. Уся сторінка зміниться разом із нею.", tour_fragen: "Режим 1: поставте своє питання. Відповідь надійде з місцем у законі чи пам’ятці.", tour_antrag: "Режим 2: ваша супровідниця проведе вас питання за питанням через справжній бланк заяви.", tour_menue: "У меню ви знайдете захист даних, примітки та вихідні дані.", tour_weiter: "Далі", tour_fertig: "Почнімо", tour_ueberspringen: "Пропустити", tour_von: "з", tour_erneut: "Показати вступ знову", app_installieren: "Завантажити застосунок", app_hinweis: "Відкрийте меню браузера (три крапки) і виберіть «Установити застосунок» або «Додати на головний екран».", farbe_wahl: "Вибрати колір", app_ios: "Торкніться внизу «Поділитися», а потім «На екран „Додому“».", app_ok: "Зрозуміло",
     vorzeile: 'Неофіційна допомога щодо Grundsicherungsgeld (базова соціальна допомога)',
     h1: 'Питання та заяви щодо Grundsicherungsgeld – <u>крок за кроком</u>, вашою мовою.',
     unter: 'Просто поставте своє питання або пройдіть разом із нами <u>справжні бланки заяв</u>. Усе ґрунтується на офіційних текстах.',
@@ -154,8 +157,9 @@ const PAGE_TEXT = {
   },
   ru: {
     name: 'Русский', modus1: 'Задать вопрос', modus1_kurz: 'Вопросы', modus2: 'Заполнить заявление', modus2_kurz: 'Заявление', menue: 'Меню',
-    startseite: 'Главная', so_gehts: 'Как это работает', hinweise: 'Защита данных и примечания', entwickler: 'Для разработчиков', impressum: 'Выходные данные', projekte: 'Все проекты',
+    startseite: 'Главная', so_gehts: 'Как это работает', hinweise: 'Защита данных и примечания', entwickler: 'Качество и техника', impressum: 'Выходные данные', projekte: 'Все проекты',
     leiste_start: 'Начало', leiste_wichtig: 'Важно',
+    marke_name: "Многоязычный помощник по заявлениям <small>(неофициальный)</small>", tour_sprache: "Выберите здесь свой язык. Вся страница переключится вместе с ним.", tour_fragen: "Режим 1: задайте свой вопрос. Ответ придёт с местом в законе или памятке.", tour_antrag: "Режим 2: ваша помощница проведёт вас вопрос за вопросом по настоящему бланку заявления.", tour_menue: "В меню вы найдёте защиту данных, примечания и выходные данные.", tour_weiter: "Далее", tour_fertig: "Начнём", tour_ueberspringen: "Пропустить", tour_von: "из", tour_erneut: "Показать введение снова", app_installieren: "Скачать приложение", app_hinweis: "Откройте меню браузера (три точки) и выберите «Установить приложение» или «Добавить на главный экран».", farbe_wahl: "Выбрать цвет", app_ios: "Нажмите внизу «Поделиться», а затем «На экран „Домой“».", app_ok: "Понятно",
     vorzeile: 'Неофициальная помощь по Grundsicherungsgeld (базовое социальное пособие)',
     h1: 'Вопросы и заявления по Grundsicherungsgeld – <u>шаг за шагом</u>, на вашем языке.',
     unter: 'Просто задайте свой вопрос или пройдите вместе с нами <u>настоящие бланки заявлений</u>. Всё основано на официальных текстах.',
@@ -205,8 +209,9 @@ const PAGE_TEXT = {
   },
   ar: {
     name: 'العربية', modus1: 'طرح الأسئلة', modus1_kurz: 'أسئلة', modus2: 'تعبئة الطلب', modus2_kurz: 'الطلب', menue: 'القائمة',
-    startseite: 'الرئيسية', so_gehts: 'طريقة العمل', hinweise: 'حماية البيانات وملاحظات', entwickler: 'للمطورين', impressum: 'بيانات الناشر', projekte: 'كل المشاريع',
+    startseite: 'الرئيسية', so_gehts: 'طريقة العمل', hinweise: 'حماية البيانات وملاحظات', entwickler: 'الجودة والتقنية', impressum: 'بيانات الناشر', projekte: 'كل المشاريع',
     leiste_start: 'البداية', leiste_wichtig: 'مهم',
+    marke_name: "مساعد الطلبات متعدد اللغات <small>(غير رسمي)</small>", tour_sprache: "اختر لغتك من هنا. تتغير الصفحة كلها معها.", tour_fragen: "الوضع 1: اطرح سؤالك. تأتي الإجابة مع الموضع من القانون أو النشرة.", tour_antrag: "الوضع 2: يرافقك مرشدك سؤالاً بسؤال خلال استمارة الطلب الحقيقية.", tour_menue: "في القائمة تجد حماية البيانات والملاحظات وبيانات الناشر.", tour_weiter: "التالي", tour_fertig: "هيا نبدأ", tour_ueberspringen: "تخطٍّ", tour_von: "من", tour_erneut: "عرض المقدمة مرة أخرى", app_installieren: "تنزيل التطبيق", app_hinweis: "افتح قائمة المتصفح (النقاط الثلاث) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", farbe_wahl: "اختيار اللون", app_ios: "اضغط في الأسفل على «مشاركة» ثم على «إضافة إلى الشاشة الرئيسية».", app_ok: "فهمت",
     vorzeile: 'مساعدة غير رسمية حول Grundsicherungsgeld (إعانة الضمان الأساسي)',
     h1: 'أسئلة وطلبات حول Grundsicherungsgeld – <u>خطوة بخطوة</u>، بلغتك.',
     unter: 'اطرح سؤالك ببساطة، أو دعنا نرشدك خلال <u>استمارات الطلب الحقيقية</u>. كل شيء مبني على نصوص رسمية.',
@@ -256,8 +261,9 @@ const PAGE_TEXT = {
   },
   tr: {
     name: 'Türkçe', modus1: 'Soru sor', modus1_kurz: 'Soru', modus2: 'Başvuru doldur', modus2_kurz: 'Başvuru', menue: 'Menü',
-    startseite: 'Ana sayfa', so_gehts: 'Nasıl çalışır', hinweise: 'Veri koruma ve notlar', entwickler: 'Geliştiriciler için', impressum: 'Künye', projekte: 'Tüm projeler',
+    startseite: 'Ana sayfa', so_gehts: 'Nasıl çalışır', hinweise: 'Veri koruma ve notlar', entwickler: 'Kalite ve teknik', impressum: 'Künye', projekte: 'Tüm projeler',
     leiste_start: 'Başlangıç', leiste_wichtig: 'Önemli',
+    marke_name: "Çok dilli başvuru yardımcısı <small>(gayri resmî)</small>", tour_sprache: "Dilinizi buradan seçin. Tüm sayfa onunla birlikte değişir.", tour_fragen: "Mod 1: Sorunuzu sorun. Yanıt, kanun veya broşürdeki yeriyle birlikte gelir.", tour_antrag: "Mod 2: Rehberiniz sizi gerçek başvuru formunda soru soru yönlendirir.", tour_menue: "Menüde veri koruma, notlar ve künye bilgilerini bulursunuz.", tour_weiter: "İleri", tour_fertig: "Başlayalım", tour_ueberspringen: "Atla", tour_von: "/", tour_erneut: "Tanıtımı yeniden göster", app_installieren: "Uygulamayı indir", app_hinweis: "Tarayıcı menüsünü (üç nokta) açın ve “Uygulamayı yükle” veya “Ana ekrana ekle”yi seçin.", farbe_wahl: "Renk seç", app_ios: "Alttaki “Paylaş”a, ardından “Ana Ekrana Ekle”ye dokunun.", app_ok: "Anladım",
     vorzeile: 'Grundsicherungsgeld (temel güvence yardımı) için gayri resmî yardım',
     h1: 'Grundsicherungsgeld ile ilgili sorular ve başvurular – <u>adım adım</u>, kendi dilinizde.',
     unter: 'Sorunuzu sorun ya da <u>gerçek başvuru formlarında</u> size eşlik edelim. Her şey resmî metinlere dayanır.',

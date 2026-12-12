@@ -5,47 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Antragshelfer – Fragen und Anträge zum Grundsicherungsgeld</title>
 <meta name="description" content="Inoffizielle Hilfe zum Grundsicherungsgeld: Fragen stellen oder Schritt für Schritt durch die amtlichen Antragsformulare geführt werden, auf Deutsch, Ukrainisch, Russisch, Arabisch, Türkisch oder Englisch.">
-<script>document.documentElement.classList.add('js');</script>
+<meta name="theme-color" content="#dedad4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="schrift/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js');try{const f=localStorage.getItem('antragshelfer-farbe');if(f)document.documentElement.dataset.farbe=f;}catch{}</script>
 <link rel="stylesheet" href="bausteine/menue.css">
 <link rel="stylesheet" href="stil.css">
 <style>
-.kopf { padding: 120px 0 64px; }
-.einstieg { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; align-items: center; }
-.einstieg .unter { font-size: 19px; }
-.einstieg .marken { margin-top: 22px; }
-.modi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
-.modus { display: grid; gap: 6px; padding: 20px 22px; border-radius: var(--rund); text-decoration: none; background: var(--karte); border: 1px solid var(--linie); box-shadow: var(--schatten); transition: transform 220ms var(--weich), box-shadow 220ms var(--weich); }
-.modus:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -22px rgba(120, 64, 24, 0.6); }
-.modus small { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinte-leise); }
-.modus b { font-size: 22px; }
-.modus span { color: var(--tinte-leise); }
-.modus.zwei { background: var(--apricot-hell); }
-.modus em { justify-self: start; margin-top: 6px; font-style: normal; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: var(--gelb); }
-.modus.zwei em { background: var(--apricot-kraeftig); }
-.begleiterin { position: relative; }
-.begleiterin img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 28px; box-shadow: 0 40px 70px -36px rgba(120, 64, 24, 0.7); }
-.sprechblase { position: absolute; inset-inline-start: -36px; bottom: 34px; max-width: 290px; padding: 14px 18px; border-radius: 18px; border-end-start-radius: 4px; background: var(--karte); box-shadow: var(--schatten); font-size: 16px; }
-.sprechblase small { display: block; margin-top: 6px; font-size: 12px; color: var(--tinte-leise); }
+.kopf { min-height: 100svh; display: flex; align-items: center; padding: 180px 0 100px; }
+.einstieg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 64px; align-items: center; }
+.textkachel { padding: 48px 50px; }
+.einstieg h1 { max-width: 15ch; }
+.einstieg h1 u { color: var(--akzent-tief); }
+.einstieg .unter { margin-top: 24px; font-size: 19px; max-width: 40ch; }
+.begleiterin { justify-self: end; width: min(100%, 410px); border-radius: 26px; overflow: hidden; background: var(--kachel); border: 1.5px solid var(--rahmen); box-shadow: var(--schatten); }
+.begleiterin img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 20%; }
+.kurzchat { display: grid; gap: 12px; padding: 16px; }
+.kurzeingabe { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 15px; border-radius: 14px; background: var(--feld); border: 1px solid var(--kante); }
+.kurzeingabe input { flex: 1; min-width: 0; padding: 8px 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+.kurzeingabe input:focus { outline: none; }
+.kurzeingabe:focus-within { outline: 3px solid var(--akzent); outline-offset: 2px; }
+.kurzeingabe button { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 11px; background: var(--akzent); color: var(--akzent-text); cursor: pointer; }
+.kurzeingabe svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .kurzeingabe svg { transform: scaleX(-1); }
+.sprechblase { justify-self: start; max-width: 94%; padding: 12px 15px; border-radius: 4px 16px 16px 16px; background: var(--feld); font-size: 15px; line-height: 1.5; }
+[dir="rtl"] .sprechblase { border-radius: 16px 4px 16px 16px; }
 .zwei-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
 .ablauf { counter-reset: schritt; display: grid; gap: 16px; margin-top: 18px; padding: 0; list-style: none; }
 .ablauf li { counter-increment: schritt; position: relative; padding-left: 50px; }
-.ablauf li::before { content: counter(schritt); position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--gelb); font-weight: 800; }
+.ablauf li::before { content: counter(schritt); position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--feld); border: 1px solid var(--rahmen); color: var(--akzent-tief); font-size: 14px; font-weight: 700; }
+.ablauf b { font-weight: 600; }
 .ablauf b { display: block; }
 .kachel h3 { display: flex; align-items: center; gap: 10px; }
-.kachel .nummer { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--apricot); font-weight: 800; }
+.kachel .nummer { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--akzent); color: var(--akzent-text); font-weight: 700; }
+.zwei-spalten { gap: 28px; margin-top: 48px; }
 .chat-bereich { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: stretch; margin-top: 30px; }
 .beraterin { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; }
-.beraterin img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 50% 20%; border-radius: 28px; box-shadow: 0 40px 70px -36px rgba(120, 64, 24, 0.7); transition: opacity 300ms; }
+.beraterin img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 50% 20%; border-radius: 28px; box-shadow: var(--schatten); transition: opacity 300ms; }
 .beraterin .unter { margin-top: 0; }
 .hinweis-klein { margin-top: 10px; font-size: 15px; color: var(--tinte-leise); }
-.chat { display: flex; flex-direction: column; height: min(720px, calc(100svh - 150px)); min-height: 520px; border-radius: 22px; overflow: hidden; background: #fbd9bf; border: 2px solid var(--apricot-kraeftig); box-shadow: 0 30px 60px -30px rgba(160, 80, 30, 0.65); }
-.chat-kopf { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--apricot-kraeftig); }
+.chat { display: flex; flex-direction: column; height: min(720px, calc(100svh - 150px)); min-height: 520px; border-radius: 22px; overflow: hidden; background: var(--feld); border: 2px solid var(--akzent); box-shadow: 0 30px 60px -30px rgba(160, 80, 30, 0.65); }
+.chat-kopf { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--akzent); color: var(--akzent-text); }
 .chat-kopf img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
 .chat-kopf b { display: block; }
-.chat-kopf span { font-size: 13px; color: var(--tinte); }
+.chat-kopf span { font-size: 13px; opacity: 0.85; }
 .verlauf { flex: 1; overflow: auto; padding: 18px; display: grid; align-content: start; gap: 14px; }
 .frage-blase { justify-self: end; max-width: 85%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--gelb); }
-.antwort-blase { max-width: 94%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #fffdf9; box-shadow: 0 6px 16px -10px rgba(120, 64, 24, 0.5); }
+.antwort-blase { max-width: 94%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--kachel); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.5); }
 .antwort-blase b { display: block; font-size: 13px; color: var(--tinte-leise); }
 .antwort-text { white-space: pre-line; }
 .ki-hinweis { margin-top: 8px; font-size: 12px; color: var(--tinte-leise); }
@@ -57,53 +65,56 @@
 .warte i:nth-child(2) { animation-delay: 0.15s; } .warte i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes punkt { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
 .vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 10px; }
-.eingabe { display: flex; gap: 10px; align-items: flex-end; padding: 12px 18px 18px; border-top: 1px solid rgba(160, 80, 30, 0.25); background: #f9cfb0; }
-textarea { flex: 1; min-height: 54px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; color: var(--tinte); font: inherit; resize: vertical; }
+.eingabe { display: flex; gap: 10px; align-items: flex-end; padding: 12px 18px 18px; border-top: 1px solid var(--kante); background: var(--feld); }
+textarea { flex: 1; min-height: 54px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 14px; background: var(--kachel); color: var(--text); font: inherit; resize: vertical; }
 .meldung { padding: 0 18px 10px; font-size: 14px; }
 .ausfuellen { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 48px; align-items: center; margin-top: 10px; }
-.ausfuellen img { border-radius: 26px; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: var(--schatten); }
+.ausfuellen img { border-radius: 30px; aspect-ratio: 3 / 4; object-fit: cover; border: 1.5px solid var(--rahmen); box-shadow: var(--schatten); }
+.ausfuellen { gap: 72px; }
+.wichtig { gap: 26px; margin-top: 48px; }
 .wichtig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 30px; }
 .wichtig .kachel p, .wichtig .kachel li { margin-top: 8px; }
 .wichtig .kachel ul { padding-left: 20px; }
-.wichtig .inoffiziell { border-top: 5px solid var(--rot); }
+
 .wichtig small { display: block; margin-top: 10px; font-size: 13px; color: var(--tinte-leise); }
 .zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
-.zahl { padding: 18px; border-radius: var(--rund); background: var(--karte); border: 1px solid var(--linie); }
-.zahl b { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; }
+.zahl { padding: 20px; border-radius: var(--rund); background: var(--kachel); border: 1.5px solid var(--rahmen); box-shadow: var(--schatten); }
+.zahl b { display: block; font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 .zahl span { display: block; margin-top: 6px; font-size: 15px; color: var(--tinte-leise); }
 ol.schritte-technik { margin-top: 18px; padding-left: 22px; display: grid; gap: 8px; max-width: 78ch; }
 .entwickler h3 { margin-top: 30px; }
 table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; background: var(--karte); border-radius: 12px; overflow: hidden; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; }
-th { font-weight: 700; background: var(--gelb-hell); }
+th { font-weight: 600; background: var(--gelb-hell); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 .scroll { overflow-x: auto; }
 .klein { margin-top: 10px; font-size: 14px; max-width: 90ch; color: var(--tinte-leise); }
 @media (max-width: 960px) {
   .einstieg, .chat-bereich, .ausfuellen, .zwei-spalten, .wichtig { grid-template-columns: minmax(0, 1fr); }
-  .begleiterin { max-width: 380px; }
+  .einstieg { gap: 56px; }
+  .begleiterin { justify-self: center; max-width: 380px; }
+  .textkachel { padding: 34px 28px; }
+  .kopf { min-height: 0; }
   .beraterin { grid-template-rows: auto; }
   .beraterin img { min-height: 0; height: min(52svh, 420px); border-radius: 22px; object-position: 50% 15%; }
-  .sprechblase { inset-inline-start: auto; inset-inline-end: -8px; bottom: 18px; }
   .zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
-  .kopf { padding-top: 92px; }
-  .modi { grid-template-columns: minmax(0, 1fr); }
+  .kopf { padding: 150px 0 70px; }
+  .textkachel { padding: 28px 22px; }
   .chat { height: min(620px, calc(100svh - 110px)); min-height: 430px; }
   .zahlen { grid-template-columns: minmax(0, 1fr); }
   .ausfuellen img { max-width: 300px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .warte i { animation: none; opacity: 1; }
-  .modus { transition: none; }
 }
 
-.start { padding: 124px 0 70px; }
+.start { padding: 184px 0 70px; }
 .start-raster { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 46px; align-items: start; }
-.start-raster > img { position: sticky; top: 100px; }
-.start-raster img { border-radius: 28px; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: 0 40px 70px -36px rgba(120, 64, 24, 0.7); }
+.start-raster > img { position: sticky; top: 176px; }
+.start-raster img { border-radius: 28px; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: var(--schatten); }
 .wahl { display: grid; gap: 14px; margin-top: 26px; }
 .wahl button { display: grid; gap: 4px; padding: 18px 22px; text-align: start; border-radius: var(--rund); border: 1px solid var(--linie); background: var(--karte); box-shadow: var(--schatten); font: inherit; color: inherit; cursor: pointer; transition: transform 220ms var(--weich); }
 .wahl button:hover { transform: translateY(-3px); }
@@ -112,14 +123,14 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 .wahl .erst { background: var(--apricot-hell); }
 .anlagen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .start .marken { margin-top: 20px; }
-.arbeit { display: none; padding: 92px 0 40px; }
+.arbeit { display: none; padding: 170px 0 40px; }
 .arbeit.an { display: block; }
 .arbeit-raster { width: min(1400px, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr); gap: 24px; align-items: start; }
 .formular-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .formular-kopf h1 { font-size: clamp(22px, 2.2vw, 30px); }
 .fortschritt { height: 8px; border-radius: 999px; background: var(--apricot-hell); overflow: hidden; margin-bottom: 12px; }
 .fortschritt i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--apricot-kraeftig); transition: width 500ms var(--weich); }
-.blattansicht { position: relative; height: calc(100svh - 200px); min-height: 480px; overflow: auto; border-radius: 18px; background: #ede2d2; border: 1px solid var(--linie); padding: 14px; }
+.blattansicht { position: relative; height: calc(100svh - 200px); min-height: 480px; overflow: auto; border-radius: 18px; background: var(--feld); border: 1px solid var(--linie); padding: 14px; }
 .seite { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.35); }
 .seite canvas { display: block; width: 100%; height: auto; }
 .feldlage { position: absolute; inset: 0; }
@@ -127,7 +138,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 .feldlage input[type="checkbox"], .feldlage input[type="radio"] { padding: 0; accent-color: var(--apricot-kraeftig); }
 .feldlage .aktiv { background: rgba(249, 213, 110, 0.55); box-shadow: 0 0 0 2px var(--apricot-kraeftig); }
 .seitenzahl { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--tinte-leise); }
-.begleitung { position: sticky; top: 92px; display: grid; gap: 14px; max-height: calc(100svh - 104px); overflow: auto; padding: 4px 6px 12px; }
+.begleitung { position: sticky; top: 170px; display: grid; gap: 14px; max-height: calc(100svh - 182px); overflow: auto; padding: 4px 6px 12px; }
 .person { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: end; }
 .person img { width: 180px; height: 240px; object-fit: cover; object-position: 50% 15%; border-radius: 18px; box-shadow: var(--schatten); transition: opacity 260ms; }
 .person .name { font-size: 13px; color: var(--tinte-leise); }
@@ -143,16 +154,16 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 .blase details p { margin-top: 6px; }
 .eingaben { display: grid; gap: 10px; margin-top: 14px; }
 .eingaben label { display: grid; gap: 4px; font-size: 15px; }
-.eingaben input[type="text"], .eingaben textarea { padding: 9px 11px; border: 1px solid var(--linie); border-radius: 10px; background: #fff; font: inherit; color: var(--tinte); }
+.eingaben input[type="text"], .eingaben textarea { padding: 9px 11px; border: 1px solid var(--linie); border-radius: 10px; background: var(--kachel); font: inherit; color: var(--tinte); }
 .eingaben textarea { min-height: 70px; }
-.eingaben .wahlfeld { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--linie); background: #fff; cursor: pointer; }
+.eingaben .wahlfeld { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--linie); background: var(--kachel); cursor: pointer; }
 .wahlfeld input { margin-top: 4px; accent-color: var(--apricot-kraeftig); width: 18px; height: 18px; }
 .wahlfeld span small { display: block; color: var(--tinte-leise); font-size: 13px; }
 .tabelle { overflow-x: auto; }
 .tabelle table { border-collapse: collapse; font-size: 14px; }
 .tabelle th { text-align: start; padding: 4px 6px; font-weight: 600; }
 .tabelle td { padding: 3px; }
-.tabelle input { width: 9em; padding: 6px 8px; border: 1px solid var(--linie); border-radius: 8px; font: inherit; }
+.tabelle input { width: 9em; padding: 6px 8px; border: 1px solid var(--linie); border-radius: 8px; background: var(--kachel); color: var(--text); font: inherit; }
 .steuerung { display: flex; flex-wrap: wrap; gap: 8px; }
 .liste { padding: 14px 16px; border-radius: var(--rund); background: var(--karte); border: 1px solid var(--linie); font-size: 14px; }
 .liste ol { margin: 6px 0 0; padding-inline-start: 20px; }
@@ -173,20 +184,18 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
   .person img { width: 120px; height: 160px; }
 }
 #hauptseite[hidden], #modus2[hidden], #modus1[hidden], .bereich-leiste[hidden] { display: none; }
-.ansicht-start { padding-top: 104px; }
+.ansicht-start { padding-top: 176px; }
 .ansicht-start h2 { font-size: clamp(24px, 2.4vw, 32px); }
 .ansicht-start .chat-bereich { margin-top: 18px; }
-.ansicht-start .chat { height: max(480px, calc(100svh - 236px)); }
+.ansicht-start .chat { height: max(480px, calc(100svh - 300px)); }
 </style>
 </head>
 <body>
 <a class="zum-inhalt" href="#inhalt">Zum Inhalt</a>
 <nav class="mm" data-menue aria-label="Hauptmenü">
-<a class="mm-name" href="#oben" data-modus="0">Antragshelfer</a>
-<div class="schalter" aria-label="Modus wählen">
-<a href="#fragen" data-modus="1"><small>Modus 1</small><span class="lang" data-i="modus1">Fragen stellen</span><span class="kurz" data-i="modus1_kurz">Fragen</span></a>
-<a href="#antrag" data-modus="2"><small>Modus 2</small><span class="lang" data-i="modus2">Antrag ausfüllen</span><span class="kurz" data-i="modus2_kurz">Antrag</span></a>
-</div>
+<a class="mm-name" href="#oben" data-modus="0"><span data-i="marke_name">Mehrsprachiger Antragshelfer <small>(inoffiziell)</small></span></a>
+<a class="app-knopf" href="#" data-installieren data-i="app_installieren">App herunterladen</a>
+<div class="farbwahl"><button class="farbwahl-knopf" type="button" aria-expanded="false" aria-controls="farbliste" data-i-attr="aria-label:farbe_wahl" aria-label="Farbe wählen"><i></i></button><div class="farbwahl-liste" id="farbliste" hidden><button type="button" data-farbe="apricot" style="--a:#f6d9bf;--b:#ee915f" aria-pressed="false"></button><button type="button" data-farbe="salbei" style="--a:#bfd0b4;--b:#5f8a4e" aria-pressed="false"></button><button type="button" data-farbe="nachtblau" style="--a:#25315a;--b:#f09a62" aria-pressed="false"></button><button type="button" data-farbe="himmel" style="--a:#b9d3ee;--b:#2f7fd0" aria-pressed="false"></button><button type="button" data-farbe="stein" style="--a:#c9c3ba;--b:#d0783f" aria-pressed="false"></button><button type="button" data-farbe="anthrazit" style="--a:#3a3c41;--b:#ee915f" aria-pressed="false"></button><button type="button" data-farbe="tuerkis" style="--a:#9fdcdc;--b:#0e9a9a" aria-pressed="false"></button><button type="button" data-farbe="petrol" style="--a:#1f5560;--b:#1f6f7c" aria-pressed="false"></button></div></div>
 <label class="sprachwahl"><svg class="globus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z"/></svg><span class="sichtbar-nur-leser" data-i="sprache_wahl">Sprache wählen</span><select><option value="de">Deutsch</option></select></label>
 <button class="mm-knopf" type="button" aria-expanded="false" aria-controls="menueliste"><i></i><span data-i="menue">Menü</span></button>
 <ul class="mm-liste" id="menueliste">
@@ -195,9 +204,16 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <li><a href="#wichtig" data-i="hinweise">Datenschutz &amp; Hinweise</a></li>
 <li><a href="#entwickler" data-i="entwickler">Für Entwickler</a></li>
 <li><a href="#impressum" data-i="impressum">Impressum</a></li>
-<li class="mm-trenner"><a href="/#projekte" data-i="projekte">Alle Projekte</a></li>
+<li class="mm-nur-handy mm-trenner"><a href="#" data-einfuehrung data-i="tour_erneut">Einführung erneut zeigen</a></li>
+<li class="mm-nur-handy" data-installieren><a href="#" data-i="app_installieren">App herunterladen</a></li>
 </ul>
 </nav>
+<div class="modusleiste">
+<div class="schalter" aria-label="Modus wählen">
+<a href="#fragen" data-modus="1"><small>Modus 1</small><span class="lang" data-i="modus1">Fragen stellen</span><span class="kurz" data-i="modus1_kurz">Fragen</span></a>
+<a href="#antrag" data-modus="2"><small>Modus 2</small><span class="lang" data-i="modus2">Antrag ausfüllen</span><span class="kurz" data-i="modus2_kurz">Antrag</span></a>
+</div>
+</div>
 
 <ol class="bereich-leiste" aria-label="Bereiche dieser Seite">
 <li><a href="#oben"><span data-i="leiste_start">Start</span><i></i></a></li>
@@ -210,24 +226,16 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <main id="oben">
 <div id="hauptseite" data-direction>
 <section class="kopf" data-bereich><div class="blatt einstieg" id="inhalt">
-<div>
-<p class="vorzeile" data-laden data-i="vorzeile">Inoffizielle Hilfe zum Grundsicherungsgeld</p>
-<h1 data-laden style="animation-delay:.12s" data-i="h1">Fragen und Anträge zum Grundsicherungsgeld – <u>Schritt für Schritt</u>, in Ihrer Sprache.</h1>
-<p class="unter" data-laden style="animation-delay:.24s" data-i="unter">Stellen Sie einfach Ihre Frage, oder lassen Sie sich durch die <u>echten Antragsformulare</u> führen. Alles stützt sich auf amtliche Texte.</p>
-<div class="marken" data-laden style="animation-delay:.36s">
-<span class="marke" data-i="kostenlos">Kostenlos</span>
-<span class="marke" lang="mul">Deutsch · Українська · Русский · العربية · Türkçe · English</span>
-<span class="marke" data-i="ki_antworten">Antworten von einer KI</span>
-<span class="marke rot" data-i="inoffiziell">Inoffiziell – kein Angebot des Jobcenters</span>
+<div class="kachel textkachel" data-laden>
+<h1 data-i="h1">Fragen und Anträge zum Grundsicherungsgeld – <u>Schritt für Schritt</u>, in Ihrer Sprache.</h1>
+<p class="unter" data-i="unter">Stellen Sie einfach Ihre Frage, oder lassen Sie sich durch die <u>echten Antragsformulare</u> führen. Alles stützt sich auf amtliche Texte.</p>
 </div>
-<div class="modi">
-<a class="modus" href="#fragen" data-modus="1" data-laden style="animation-delay:.5s"><small>Modus 1</small><b data-i="modus1">Fragen stellen</b><span data-i="karte1">Sie fragen, der Chatbot antwortet mit der Stelle aus Gesetz oder Merkblatt.</span><em data-i="karte1_los">Zum Chat</em></a>
-<a class="modus zwei" href="#antrag" data-modus="2" data-laden style="animation-delay:.62s"><small>Modus 2</small><b data-i="modus2">Antrag ausfüllen</b><span data-i="karte2">Ihre Begleiterin führt Sie Frage für Frage durch das amtliche Formular.</span><em data-i="karte2_los">Antrag starten</em></a>
-</div>
-</div>
-<div class="begleiterin" data-laden style="animation-delay:.3s">
+<div class="begleiterin" data-laden style="animation-delay:.2s">
 <img src="bilder/frau_grundbild.webp" width="540" height="722" alt="Ihre Begleiterin, eine freundliche Frau mit Brille im Büro">
-<div class="sprechblase"><span data-i="begruessung">Guten Tag! Ich helfe Ihnen beim Grundsicherungsgeld – mit Fragen und beim Ausfüllen.</span><small data-i="bild_ki">Die Begleiterin ist ein KI-erzeugtes Bild, keine echte Person.</small></div>
+<form class="kurzchat" id="schnellfrage">
+<p class="sprechblase" data-i="begruessung">Guten Tag! Ich helfe Ihnen beim Grundsicherungsgeld – mit Fragen und beim Ausfüllen.</p>
+<div class="kurzeingabe"><input name="frage_kurz" type="text" maxlength="500" dir="auto" autocomplete="off" placeholder="Ihre Frage …" aria-label="Ihre Frage" data-i-attr="placeholder:c_feld;aria-label:c_feld_name"><button type="submit" data-i-attr="aria-label:c_senden" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7"/></svg></button></div>
+</form>
 </div>
 </div></section>
 
@@ -261,11 +269,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <p class="vorzeile" data-auf>Modus 2</p>
 <h2 data-auf data-i="a_titel">Antrag ausfüllen – mit Begleitung</h2>
 <p class="unter" data-auf data-i="a_text">Ihre Begleiterin geht mit Ihnen <u>jede Frage</u> des amtlichen Formulars durch: Hauptantrag, Weiterbewilligung und alle Anlagen, Stand 10/2026. Auf Arabisch begleitet Sie ein Berater.</p>
-<div class="marken" data-auf style="margin-top:18px">
-<span class="marke" data-i="a_marke1">Echte Formulare der Bundesagentur für Arbeit</span>
-<span class="marke" data-i="a_marke2">Ihre Eingaben bleiben auf Ihrem Gerät</span>
-</div>
-<p data-auf style="margin-top:26px"><a class="knopf haupt" href="#antrag" data-modus="2" data-i="a_los">Antrag jetzt ausfüllen</a></p>
+<p data-auf style="margin-top:34px"><a class="knopf haupt" href="#antrag" data-modus="2" data-i="a_los">Antrag jetzt ausfüllen</a></p>
 </div>
 </div></section>
 
@@ -306,7 +310,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 </div></section>
 
 <section class="tief entwickler" id="entwickler" data-bereich lang="de" dir="ltr"><div class="blatt">
-<p class="vorzeile" data-auf>Für Entwickler</p>
+<p class="vorzeile" data-auf>Qualität &amp; Technik</p>
 <h2 data-auf>Wie gut er ist und wie er arbeitet</h2>
 <p class="unter" data-auf id="messung-text"></p>
 <div class="zahlen" id="kopfzahlen"></div>
@@ -416,7 +420,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <div><b>Antragshelfer</b>Inoffizielle Hilfe zum Grundsicherungsgeld aus amtlichen Texten</div>
 <div><b>Kein Angebot einer Behörde</b>Privates Projekt von Daniel Hütte. Keine Rechtsberatung.</div>
 <div><b>KI-Hinweis</b>Antworten und Tipps erzeugt eine KI. Verbindlich entscheidet Ihr Jobcenter.</div>
-<div><b>Quelltext</b><a href="https://github.com/DanielHuette/Antragshelfer" target="_blank" rel="noopener">github.com/DanielHuette/Antragshelfer</a></div>
+<div><b>Quelltext</b><a href="https://github.com/DanielHuette/Antragshelfer" target="_blank" rel="noopener">github.com/DanielHuette/Antragshelfer</a><br><a href="#" data-einfuehrung data-i="tour_erneut">Einführung erneut zeigen</a><span> · <a href="#" data-installieren data-i="app_installieren">App herunterladen</a></span></div>
 <div class="impressum" id="impressum"><b>Impressum</b>Angaben gemäß § 5 Digitale-Dienste-Gesetz: Daniel Hütte, Inselgarten 25, 48151 Münster · E-Mail: <a href="mailto:dhuette@gmx.net">dhuette@gmx.net</a> · Verantwortlich für den Inhalt nach § 18 Absatz 2 Medienstaatsvertrag: Daniel Hütte, Anschrift wie oben.</div>
 </div></footer>
 
@@ -424,6 +428,7 @@ tr.mark td { font-weight: 700; background: var(--apricot-hell); }
 <script src="lib/pdf-lib.min.js"></script>
 <script type="module" src="sprache.js"></script>
 <script type="module" src="begleiter.js"></script>
+<script type="module" src="einfuehrung.js"></script>
 <script type="module">
 import { text } from './sprache.js';
 const API = '/antragshelfer/api';
@@ -665,6 +670,15 @@ document.querySelectorAll('[data-modus]').forEach((link) => link.addEventListene
   event.preventDefault();
   showView(Number(link.dataset.modus));
 }));
+document.getElementById('schnellfrage').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = event.currentTarget.elements.frage_kurz;
+  const question = input.value;
+  input.value = '';
+  showView(1);
+  if (question.trim()) send(question);
+  else field.focus();
+});
 document.querySelectorAll('.mm-liste a[href^="#"]').forEach((link) => link.addEventListener('click', () => {
   if (views[0].hidden) showView(0);
 }));
